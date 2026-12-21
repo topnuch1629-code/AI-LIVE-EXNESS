@@ -1,0 +1,115 @@
+import {test} from 'node:test'
+import assert from 'node:assert/strict'
+import {generateKeyPairSync,verify} from 'node:crypto'
+import {preferred} from '../public/js/language.mjs'
+import {handle,purge} from '../netlify/functions/partner.mjs'
+import {mockDB,mockArchive} from '../scripts/mock.mjs'
+import locale from '../netlify/functions/locale.mjs'
+const clock=Date.parse('2026-12-21T09:10:00Z')
+const base='https://unit.example',account='123456789'
+function setup(rows=[],remote=true,archive=mockArchive){
+ const db=mockDB()
+ const {privateKey,publicKey}=generateKeyPairSync('ed25519')
+ const env={ARENA_SESSION_KEY:'x'.repeat(40),ARENA_REVIEW_KEY:'y'.repeat(40),EXNESS_PARTNER_URL:'https://one.toexness.com/a/mock'}
+ if(remote)Object.assign(env,{EXNESS_REPORT_ID:'test',EXNESS_REPORT_ORIGIN:'https://reports.example',EXNESS_REPORT_PKCS8:privateKey.export({format:'der',type:'pkcs8'}).toString('base64')})
+ const calls=[]
+ const send=async(url,req)=>{
+   const payload=Buffer.from(req.headers['EXN-DATA'],'base64url')
+   calls.push({url,method:req.method,signed:verify(null,payload,publicKey,Buffer.from(req.headers['EXN-SIGN'],'base64url')),body:JSON.parse(payload.toString())})
+   if(rows==='offline')throw Error('Unavailable')
+   return Response.json({data:rows})
+ }
+ let cookie=''
+ async function call(route,fields={},owner=false,at=clock){
+   const headers={cookie,origin:base}
+   if(owner)headers.authorization='Bearer '+env.ARENA_REVIEW_KEY
+   const req=new Request(base+'/api/'+route,{headers,...(route==='access'?{}:{method:'POST',body:route==='review'?JSON.stringify(fields):new URLSearchParams(fields)})})
+   const r=await handle(req,{ip:'192.0.2.5'},db,env,at,send,archive)
+   if(r.headers.has('set-cookie'))cookie=r.headers.get('set-cookie').split(';')[0]
+   return r
+ }
+ const check=(id=account,at=clock)=>call('verify-account',{account:id,consent:'on'},false,at)
+ return {db,calls,call,check}
+}
+test('direct verification signs a read-only client report and issues download access',async()=>{
+ const {calls,check,call,db}=setup([{client_account:account,partner_code:'mock'}])
+ assert.equal((await call('kit')).status,403)
+ const r=await check()
+ assert.deepEqual(await r.json(),{state:'approved'})
+ assert.equal(calls.length,1)
+ const sent=calls[0]
+ assert.equal(sent.method,'GET');assert.ok(sent.signed)
+ assert.equal(sent.body.path,'/v1/partnership/reports/clients/accounts?limit=10&offset=0&partner_code=mock&client_account='+account)
+ assert.equal(sent.url,'https://reports.example'+sent.body.path)
+ assert.equal((await call('kit')).status,200)
+ for(const {key} of (await db.list()).blobs)assert.ok(!JSON.stringify([key,await db.get(key)]).includes(account))
+ await call('erase');assert.equal((await call('kit')).status,403)
+})
+test('unmatched full account, wrong referral, no report or failed API never grant access',async()=>{
+ for(const rows of [[],[{client_account:'987456789',partner_code:'mock'}],[{client_account:account,partner_code:'other'}],'offline',null]){
+   const {call,check}=setup(rows);const d=await (await check()).json()
+   assert.notEqual(d.state,'approved');assert.equal((await call('kit')).status,403)
+ }
+})
+test('consent, account format and attempt limits',async()=>{
+ const {call,calls,check,db}=setup([])
+ assert.equal((await call('verify-account',{account})).status,400)
+ assert.equal((await check('notnumber')).status,400)
+ for(let i=0;i<6;i++)await check()
+ assert.equal((await check()).status,429);assert.equal(calls.length,6)
+ await purge(db,clock+901000)
+ assert.equal((await db.list()).blobs.length,0)
+ assert.equal((await check(account,clock+901000)).status,200)
+})
+test('owner-verified roster works without API keys and does not expose numbers',async()=>{
+ const {call,calls,check,db}=setup([],false)
+ const put={action:'roster',checked:true,accounts:[account]}
+ assert.equal((await check()).status,503)
+ assert.equal((await call('review',put)).status,401)
+ assert.equal((await call('review',put,true)).status,200)
+ assert.ok(!JSON.stringify(await db.get('roster/mock')).includes(account))
+ assert.equal((await (await check()).json()).state,'approved')
+ assert.equal((await call('kit')).status,200)
+ assert.equal(calls.length,0)
+})
+test('explicit language wins, Thai browser or Thai region defaults to Thai',async()=>{
+ assert.equal(preferred(null,['th-TH'],false),'th')
+ assert.equal(preferred(null,['en-GB'],true),'th')
+ assert.equal(preferred(null,['en-US'],false),'en')
+ assert.equal(preferred('en',['th-TH'],true),'en')
+ assert.equal(preferred('th',['en'],false),'th')
+ assert.deepEqual(await locale(null,{geo:{country:{code:'TH'}}}).json(),{th:true})
+ assert.deepEqual(await locale(null,{}).json(),{th:false})
+})
+test('the owner can check connectivity without exposing a row or unlocking the kit',async()=>{
+ const {call,calls}=setup([{client_account:account,partner_code:'mock',comment:'internal'}])
+ const probe={action:'probe',client_account:account,partner_code:'ignored'}
+ assert.equal((await call('review',probe)).status,401)
+ assert.equal(calls.length,0)
+ const r=await call('review',probe,true)
+ assert.deepEqual(await r.json(),{status:200,connected:true,hasReferrals:true})
+ assert.equal(r.headers.get('set-cookie'),null)
+ assert.equal(calls.length,1)
+ assert.equal(calls[0].method,'GET')
+ assert.ok(calls[0].signed)
+ assert.equal(calls[0].body.path,'/v1/partnership/reports/clients/accounts?limit=1&offset=0&partner_code=mock')
+ assert.equal((await call('kit')).status,403)
+})
+test('owner check distinguishes a valid empty report from a failed request',async()=>{
+ for(const [rows,connected] of [[[],true],['offline',false],[null,false]]){
+   const {call}=setup(rows)
+   const res=await (await call('review',{action:'probe'},true)).json()
+   assert.equal(res.connected,connected)
+   assert.equal(res.hasReferrals,connected?false:null)
+   assert.equal((await call('kit')).status,403)
+ }
+})
+
+test('a build without the private kit cannot serve a placeholder to an approved visitor',async()=>{
+ const {call,check}=setup([{client_account:account,partner_code:'mock'}],true,'')
+ assert.equal((await call('kit')).status,403)
+ assert.equal((await (await check()).json()).state,'approved')
+ const result=await call('kit')
+ assert.equal(result.status,503)
+ assert.equal(result.headers.get('content-disposition'),null)
+})

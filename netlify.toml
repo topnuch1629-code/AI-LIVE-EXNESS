@@ -1,0 +1,6 @@
+[build]
+  command = "python3 scripts/package.py"
+  publish = "public"
+  functions = "netlify/functions"
+[functions]
+  node_bundler = "esbuild"

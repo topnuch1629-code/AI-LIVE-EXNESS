@@ -1,0 +1,99 @@
+const dict={
+ 'AI Arena Trades — Explore AI trading on MT5':'AI Arena Trades — ทดลองเทรดด้วย AI บน MT5',
+ 'Main navigation':'เมนูหลัก','Language':'ภาษา','Arena':'สนามแข่ง','Results':'ผลการแข่งขัน','Get started':'เริ่มต้น','Connect AI':'เชื่อมต่อ AI','FAQ':'คำถามที่พบบ่อย','Watch on YouTube':'ดูไลฟ์บน YouTube',
+ 'Cole, Miller, Kin and Jane, the AI presenters in the trading arena.':'โคล มิลเลอร์ คิน และเจน พิธีกร AI ทั้งสี่ทีม',
+ 'Four teams · One trading arena':'4 ทีม AI ในสนามเทรดเดียวกัน','Test your':'ลองเทรด','AI trader':'ด้วย AI',
+ 'Watch four AI teams compete with virtual funds. Connect Gemini to your own Exness MT5 account.':'ดู AI ทั้ง 4 ทีมแข่งเทรดด้วยเงินจำลอง แล้วลองเชื่อม Gemini กับบัญชี Exness MT5 ของคุณ',
+ 'Register with Exness':'สมัครบัญชี Exness','See results':'ดูผลงาน',
+ 'Partner link · We may earn commission. Real trading carries risk.':'ลิงก์แนะนำ · เราอาจได้รับค่าคอมมิชชั่น การเทรดเงินจริงมีความเสี่ยง',
+ 'Team spotlight':'ทีมเด่นวันนี้','Checking feed':'กำลังโหลดผลการแข่งขัน','See all four on YouTube':'ดูครบทั้ง 4 ทีมบน YouTube',
+ 'How we calculate these figures':'วิธีคำนวณผลการแข่งขัน',
+ 'Each team started with $10,000 in virtual funds. Trading P&L equals the balance plus open profit or loss, less the starting amount. Net P&L subtracts the team\'s reported cumulative API cost, including fractions of a cent. Results are in USD, rounded for display. The spotlight features teams above break-even after API costs. Figures come from the competition feed and can change as positions move.':'แต่ละทีมเริ่มด้วยเงินจำลอง 10,000 ดอลลาร์สหรัฐ กำไรขาดทุนจากการเทรดคำนวณจากยอดคงเหลือรวมกำไรขาดทุนของออร์เดอร์ที่ยังเปิดอยู่ แล้วหักเงินเริ่มต้นและค่า API สะสมของทีมนั้นเพื่อหายอดสุทธิ หน้านี้แสดงทีมที่มียอดสุทธิเป็นบวก ตัวเลขปัดเศษเพื่อแสดงผลและเปลี่ยนแปลงได้ตามราคาตลาด',
+ 'Get the Gemini starter kit':'ดาวน์โหลดชุดเริ่มต้น Gemini','Register first':'สมัครผ่านลิงก์ของเรา',
+ 'Register directly with Exness through our partner link. Exness checks your eligibility. The arena does not require a deposit.':'สมัครกับ Exness ผ่านลิงก์แนะนำของเรา โดย Exness จะตรวจสอบสิทธิ์การสมัคร เว็บไซต์นี้ไม่กำหนดให้ฝากเงิน',
+ 'Partner link · We may earn commission on qualifying referrals. 18+ only.':'เรามีโอกาสได้รับค่าคอมมิชชั่นเมื่อการแนะนำเข้าเงื่อนไข สำหรับผู้มีอายุ 18 ปีขึ้นไป',
+ 'Unlock with your account':'ปลดล็อกด้วยเลขบัญชี',
+ 'Enter your Exness trading account number. A match with our referral report unlocks the download immediately.':'กรอกเลขบัญชีเทรด Exness ของคุณ เมื่อตรงกับรายงานลูกค้าที่สมัครผ่านลิงก์ของเรา คุณจะดาวน์โหลดได้ทันที',
+ 'Enter account number':'กรอกเลขบัญชี','Run it locally':'ใช้งานบนเครื่องของคุณ',
+ 'Start in analysis mode on Windows. Choose an Exness MT5 demo or real account and use your own Gemini API key.':'เริ่มจากโหมดวิเคราะห์บน Windows เลือกบัญชีทดลองหรือบัญชีจริงของ Exness MT5 แล้วใช้ Gemini API key ของคุณเอง',
+ 'Verify to download':'ตรวจสอบก่อนดาวน์โหลด','Connect your AI':'เชื่อมต่อ AI ของคุณ','Available integration':'รองรับการเชื่อมต่อ',
+ 'The local script reads 30 closed five-minute candles and asks Gemini for one direction. Analysis is the default. For a demo or real order, you must review and confirm the details yourself. Real trading can lose money.':'โปรแกรมอ่านแท่งเทียน 5 นาทีที่ปิดแล้ว 30 แท่งล่าสุด แล้วให้ Gemini วิเคราะห์ทิศทาง ค่าเริ่มต้นคือวิเคราะห์อย่างเดียว หากต้องการส่งคำสั่งในบัญชีทดลองหรือบัญชีจริง คุณต้องตรวจและยืนยันเองทุกครั้ง การเทรดเงินจริงอาจขาดทุนได้',
+ 'Use your own API key on your PC. Provider fees may apply. This starter example runs separately from the competition strategy and cannot reproduce its results.':'ใช้ API key ของคุณบนคอมพิวเตอร์ส่วนตัว ผู้ให้บริการอาจคิดค่าบริการ โค้ดตัวอย่างนี้ใช้กลยุทธ์ต่างจากระบบแข่งขัน จึงไม่ควรคาดหวังผลลัพธ์เดียวกัน',
+ 'Python / Gemini starter / Preview':'Python / ตัวอย่างโค้ด Gemini',
+ '# BUY, SELL or HOLD # Analysis mode sends no orders.':'# BUY, SELL หรือ HOLD\n# โหมดวิเคราะห์จะไม่ส่งคำสั่ง',
+ 'Arena FAQ':'คำถามที่พบบ่อย','Are these real-money results?':'ผลการแข่งขันใช้เงินจริงหรือไม่',
+ 'No. The four teams use simulated accounts. The site shows competition data for research. Results can change, and past performance cannot predict future returns.':'ทั้ง 4 ทีมแข่งด้วยบัญชีทดลองเพื่อการศึกษา ผลการแข่งขันเปลี่ยนแปลงได้ และผลที่ผ่านมาไม่ได้รับประกันผลตอบแทนในอนาคต',
+ 'Which AI can I connect today?':'ตอนนี้เชื่อมต่อกับ AI ตัวไหนได้บ้าง',
+ 'The downloadable starter supports Gemini. OpenAI, Claude and Grok appear in the broadcast. They are not included in this release.':'ชุดเริ่มต้นรุ่นนี้รองรับ Gemini ส่วน OpenAI, Claude และ Grok ยังมีเฉพาะในการแข่งขันที่ถ่ายทอดสด',
+ 'Does the kit trade automatically?':'โปรแกรมส่งคำสั่งอัตโนมัติไหม',
+ 'No. The first mode only analyzes a chart. Mode 2 lets you review one demo order. Mode 3 can send one real-money order only after you enter your trade direction, a loss estimate limit and an account-specific confirmation. A stop cannot guarantee the exit price. This experimental kit has only been tested with simulated responses. Test on a dedicated demo terminal first.':'ไม่ โหมด 1 วิเคราะห์กราฟเท่านั้น โหมด 2 ให้ตรวจคำสั่งบัญชีทดลองทีละรายการ โหมด 3 ส่งคำสั่งเงินจริงได้เมื่อคุณระบุฝั่งซื้อหรือขาย วงเงินขาดทุนโดยประมาณ และยืนยันบัญชีสำหรับคำสั่งนั้น จุดหยุดขาดทุนไม่รับประกันราคาปิด ชุดนี้ผ่านการทดสอบด้วยข้อมูลจำลองเท่านั้น ควรเริ่มจากเครื่องที่เปิดเฉพาะบัญชีทดลอง',
+ 'What does registration unlock?':'สมัครแล้วปลดล็อกอย่างไร',
+ 'Use the Exness trading account number linked to our referral. Once it appears in the partner report, a match unlocks the starter kit in this browser. If a new registration is missing, try again later or request manual review. Matching a number does not prove account ownership.':'ใช้เลขบัญชีเทรด Exness ที่ผูกกับลิงก์แนะนำของเรา เมื่อพบเลขตรงกับรายงาน คุณจะดาวน์โหลดชุดเริ่มต้นได้ในเบราว์เซอร์นี้ หากเพิ่งสมัครแล้วข้อมูลยังไม่เข้า ให้ลองอีกครั้งภายหลังหรือส่งคำขอให้ผู้ดูแลตรวจสอบ การตรวจเลขบัญชีไม่สามารถยืนยันตัวเจ้าของบัญชีได้',
+ 'How do you handle my information?':'เว็บไซต์จัดการข้อมูลของฉันอย่างไร',
+ 'We check the account number on our server against the Exness report or a list verified by the owner. We do not save the full number. A cookie keeps your access in this browser for up to 30 days. Manual reviews use a registration date and the last six digits until review or expiry. You can delete your request or access here. Never enter a password or API key.':'เซิร์ฟเวอร์เทียบเลขบัญชีกับรายงาน Exness หรือรายการที่ผู้ดูแลตรวจแล้ว โดยไม่บันทึกเลขเต็ม คุกกี้เก็บสิทธิ์ของเบราว์เซอร์นี้ได้นานสูงสุด 30 วัน กรณีขอตรวจด้วยตนเอง ระบบจะเก็บวันที่สมัครและเลขท้าย 6 หลักจนกว่าจะตรวจเสร็จหรือหมดอายุ คุณลบคำขอหรือสิทธิ์ได้เอง ห้ามกรอกรหัสผ่านหรือ API key ที่นี่',
+ 'Who runs the arena?':'ใครเป็นผู้จัดการแข่งขัน',
+ 'AI Arena Trades is an independent research and entertainment project. The hosts are AI-generated. Model and company names identify the competing teams. They do not imply endorsement by their developers.':'AI Arena Trades เป็นโครงการอิสระเพื่อการวิจัยและความบันเทิง พิธีกรสร้างด้วย AI ชื่อบริษัทและโมเดลใช้เพื่อระบุทีมที่แข่งขันเท่านั้น ไม่ได้หมายความว่าผู้พัฒนารับรองโครงการ',
+ 'YouTube channel':'ช่อง YouTube','Open on YouTube':'เปิดบน YouTube','Close video':'ปิดวิดีโอ','Close':'ปิด',
+ 'Research and education only. Nothing here is investment advice or a signal to trade. Trading leveraged CFDs involves a high risk of losing money. Simulations do not capture every cost or risk of live trading.':'เนื้อหาเพื่อการวิจัยและการศึกษาเท่านั้น ไม่ใช่คำแนะนำการลงทุนหรือสัญญาณซื้อขาย การเทรด CFD ด้วยเลเวอเรจมีความเสี่ยงสูง บัญชีทดลองอาจไม่สะท้อนต้นทุนและความเสี่ยงทั้งหมดในการเทรดจริง',
+ 'This channel is not owned or operated by Exness.':'Exness ไม่ได้เป็นเจ้าของหรือผู้ดำเนินการช่องนี้',
+ '© 2026 AI Arena Trades · Independent project':'© 2026 AI Arena Trades · โครงการอิสระ',
+ 'Account access':'สมัครบัญชี','Exness will open in a new tab and check whether you can register. Come back here and enter your trading account number to unlock the kit.':'ระบบจะเปิด Exness ในแท็บใหม่เพื่อตรวจสิทธิ์สมัคร เมื่อสมัครแล้วให้กลับมากรอกเลขบัญชีเทรดที่นี่เพื่อปลดล็อกชุดเริ่มต้น',
+ 'We may earn commission on qualifying referrals. This channel is not owned or operated by Exness.':'เราอาจได้รับค่าคอมมิชชั่นเมื่อการแนะนำเข้าเงื่อนไข Exness ไม่ได้เป็นเจ้าของหรือผู้ดำเนินการช่องนี้',
+ 'Trading CFDs with real money carries a high risk of losing your entire deposit.':'การเทรด CFD ด้วยเงินจริงมีความเสี่ยงสูง คุณอาจสูญเสียเงินฝากทั้งหมด',
+ 'Exness eligibility and restrictions':'เงื่อนไขและข้อจำกัดของ Exness',
+ 'I am 18 or older and want to continue to Exness.':'ฉันมีอายุ 18 ปีขึ้นไปและต้องการไปที่ Exness',
+ 'Loading registration…':'กำลังโหลดหน้าสมัคร…','Try again':'ลองอีกครั้ง','My starter kit':'ชุดเริ่มต้นของฉัน',
+ 'Exness trading account number':'เลขบัญชีเทรด Exness','Use your MT5 login number. We check it against our partner report without saving the full number. Never enter your password or API key.':'ใช้เลขบัญชีที่ใช้เข้า MT5 เราจะตรวจเทียบกับรายงานพาร์ทเนอร์โดยไม่บันทึกเลขเต็ม ห้ามกรอกรหัสผ่านหรือ API key',
+ 'This is my account. I agree to the referral check.':'นี่คือบัญชีของฉัน และฉันยินยอมให้ตรวจสอบการสมัครผ่านลิงก์แนะนำ',
+ 'Verify and unlock':'ตรวจสอบและปลดล็อก','Request manual review':'ให้ผู้ดูแลตรวจสอบ','Date you registered with Exness':'วันที่สมัคร Exness',
+ 'Last 6 digits of your trading account number':'เลขท้าย 6 หลักของบัญชีเทรด','Enter only the last six digits here. Come back in the same browser to check your request.':'กรอกเฉพาะเลขท้าย 6 หลัก แล้วกลับมาตรวจคำขอด้วยเบราว์เซอร์นี้',
+ 'I registered via this partner link and agree to manual matching. The two fields are deleted after review or expiry processing.':'ฉันสมัครผ่านลิงก์แนะนำนี้และยินยอมให้ผู้ดูแลตรวจสอบ ข้อมูลทั้งสองช่องจะถูกลบหลังการตรวจสอบหรือเมื่อหมดอายุ',
+ 'Submit for review':'ส่งคำขอ','Delete my request and access':'ลบคำขอและสิทธิ์ดาวน์โหลด','Download Gemini kit ↓':'ดาวน์โหลดชุด Gemini ↓'
+}
+Object.assign(dict,{
+ 'Manual review · AI Arena Trades':'ตรวจสิทธิ์ · AI Arena Trades','Partner report ↗':'รายงานพาร์ทเนอร์ ↗','Referral review':'ตรวจสิทธิ์ผู้สมัคร',
+ 'Match the registration date and final six trading account digits to a unique new referral in your own Exness partner report. Verify the referral belongs to this link. A matching number alone does not prove account ownership. Leave uncertain cases pending.':'เทียบวันที่สมัครและเลขท้าย 6 หลักกับรายงานพาร์ทเนอร์ของคุณ ตรวจว่าตรงกับผู้สมัครผ่านลิงก์นี้เพียงรายเดียว เลขบัญชีอย่างเดียวไม่ยืนยันตัวเจ้าของ หากไม่แน่ใจให้รอตรวจเพิ่ม',
+ 'Owner review key':'รหัสผู้ดูแล','Load requests':'โหลดคำขอ','Lock':'ล็อก','Configured registration destination':'ปลายทางลิงก์แนะนำ','For owner verification. After age confirmation, the website opens this address for all visitors. Exness checks account eligibility.':'สำหรับตรวจสอบลิงก์ เมื่อยืนยันอายุแล้วผู้ชมทุกประเทศจะไปยังปลายทางเดียวกัน โดย Exness เป็นผู้ตรวจสิทธิ์',
+ 'Check registration on this device ↗':'ตรวจหน้าลงทะเบียน ↗','Verified referral list':'รายชื่อบัญชีที่ตรวจแล้ว',
+ 'Optional backup for the API. Only include trading account numbers you matched to this partner link in your Exness report. Saving replaces the backup list. Each entry is stored as a keyed hash. No passwords or customer names.':'ใช้สำรองเมื่อ API ไม่พร้อม ใส่เฉพาะเลขบัญชีที่ตรงกับรหัสลิงก์นี้ในรายงาน Exness การบันทึกจะแทนที่รายการเดิม ระบบจะเก็บเฉพาะค่าแฮชที่สร้างด้วยกุญแจลับ ห้ามใส่ชื่อหรือรหัสผ่านของลูกค้า',
+ 'Up to 40 numbers, one per line':'สูงสุด 40 บัญชี บรรทัดละหนึ่งเลขบัญชี','I verified these accounts in the partner report.':'ฉันตรวจเลขเหล่านี้ในรายงานพาร์ทเนอร์แล้ว','Replace backup list':'บันทึกแทนรายการเดิม'
+})
+export function preferred(explicit,languages,thaiLocation=false){
+ if(explicit==='th'||explicit==='en')return explicit
+ return thaiLocation||languages.some(s=>/^th(?:-|$)/i.test(s))?'th':'en'
+}
+let lang='en'
+export const t=(en,th)=>lang==='th'?th:en
+export function startLanguage(onChange){
+ const entries=[],attrEntries=[]
+ const walker=document.createTreeWalker(document.documentElement,NodeFilter.SHOW_TEXT)
+ while(walker.nextNode()){
+   const n=walker.currentNode, text=n.nodeValue, k=text.trim().replace(/\s+/g,' ')
+   if(Object.hasOwn(dict,k))entries.push([n,text,text.replace(text.trim(),dict[k])])
+ }
+ for(const n of document.querySelectorAll('[aria-label],[alt]'))for(const a of ['aria-label','alt']){
+   const original=n.getAttribute(a)
+   if(Object.hasOwn(dict,original))attrEntries.push([n,a,original,dict[original]])
+ }
+ const params=new URL(location.href)
+ const storage='arena.language'
+ let explicit=params.searchParams.get('lang')
+ if(!['en','th'].includes(explicit)){try{explicit=localStorage.getItem(storage)}catch{explicit=null}}
+ if(!['en','th'].includes(explicit))explicit=null
+ function show(value){
+   lang=value;document.documentElement.lang=lang
+   for(const [n,en,th] of entries)n.nodeValue=t(en,th)
+   for(const [n,a,en,th] of attrEntries)n.setAttribute(a,t(en,th))
+   for(const b of document.querySelectorAll('[data-lang]'))b.setAttribute('aria-pressed',String(b.dataset.lang===lang))
+   onChange()
+ }
+ for(const b of document.querySelectorAll('[data-lang]'))b.onclick=()=>{
+   explicit=b.dataset.lang
+   try{localStorage.setItem(storage,explicit)}catch{}
+   const next=new URL(location.href)
+   if(next.searchParams.has('lang')){next.searchParams.set('lang',explicit);history.replaceState(null,'',next)}
+   show(explicit)
+ }
+ show(preferred(explicit,navigator.languages||[navigator.language]))
+ if(!explicit&&lang!=='th')fetch('/api/language',{cache:'no-store',signal:AbortSignal.timeout(4000)}).then(r=>r.json()).then(d=>{if(!explicit&&d.th===true)show('th')}).catch(()=>{})
+}

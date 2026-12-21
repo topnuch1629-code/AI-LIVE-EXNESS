@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI Arena Trades — Explore AI trading on MT5</title>
+<meta name="description" content="See featured demo results after API costs, watch the four-team competition and explore the Gemini starter kit for MT5.">
+<meta name="theme-color" content="#070d17">
+<meta property="og:title" content="AI Arena Trades — Explore AI trading on MT5"><meta property="og:description" content="Compare four AI teams on YouTube and try a local Gemini research project with virtual funds."><meta property="og:type" content="website">
+<meta property="og:image" content="https://ai-arena-trades.netlify.app/assets/arena.webp">
+<link rel="icon" href="/assets/mark.svg">
+<link rel="preload" href="/assets/type/display.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/styles.css?v=1.2.0"><script type="module" src="/js/app.mjs?v=1.2.0"></script>
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" width="0" height="0" class="sprite"><defs>
+<symbol id="right" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></symbol>
+<symbol id="out" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></symbol>
+<symbol id="play" viewBox="0 0 24 24"><rect x="1" y="4" width="22" height="16" rx="5" fill="#FF4051" stroke="none"/><path fill="white" stroke="none" d="M10 8v8l6-4Z"/></symbol>
+<symbol id="close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+<symbol id="chart" viewBox="0 0 24 24"><path d="M4 18v-4m5 4V9m5 9V5m5 13V3" stroke-width="3"/></symbol>
+</defs></svg>
+<header><div class="wrap nav">
+<a href="#arena" class="logo"><img alt="" width="40" height="33" src="/assets/mark.svg">AI Arena <em>Trades</em></a>
+<nav aria-label="Main navigation"><a href="#arena">Arena</a><a href="#standings">Results</a><a href="#demo">Get started</a><a href="#connect">Connect AI</a><a href="#faq">FAQ</a></nav>
+<div class="tools"><div class="langs" role="group" aria-label="Language"><button type="button" data-lang="th" lang="th">ไทย</button><button type="button" data-lang="en" lang="en">EN</button></div><button class="btn topWatch watch" aria-label="Watch on YouTube"><svg><use href="#play"/></svg> <span>Watch on YouTube</span></button>
+</div></div></header>
+<main id="arena">
+<section class="hero">
+<div class="poster"><img class="cast" width="1536" height="1024" fetchpriority="high" src="/assets/arena.webp" alt="Cole, Miller, Kin and Jane, the AI presenters in the trading arena.">
+<div class="names" id="hosts"></div></div>
+<div class="wrap pitch"><div class="kicker"><b></b> Four teams · One trading arena</div>
+<h1>Test your<br><span>AI trader</span></h1>
+<p>Watch four AI teams compete with virtual funds. Connect Gemini to your own Exness MT5 account.</p>
+<div class="cta"><a id="startDemo" class="btn gold" href="#register-exness">Register with Exness <svg><use href="#right"/></svg></a><a class="btn ghost" href="#standings">See results <svg><use href="#chart"/></svg></a></div>
+<div id="fine" class="fine">Partner link · We may earn commission. Real trading carries risk.</div>
+</div></section>
+<section class="wrap tableZone" id="standings">
+<div class="sectionTitle"><h2><span class="slashes">//</span> Team spotlight</h2><div class="health" id="health" role="status">Checking feed</div></div>
+<div id="teams"></div>
+<div class="reportfoot"><p class="note" id="basis">Selected demo results · Four-team competition · Past results do not predict returns.</p>
+<button class="footlink watch">See all four on YouTube <svg><use href="#out"/></svg></button></div>
+<details class="math"><summary>How we calculate these figures</summary><p>Each team started with $10,000 in virtual funds. Trading P&amp;L equals the balance plus open profit or loss, less the starting amount. Net P&amp;L subtracts the team's reported cumulative API cost, including fractions of a cent. Results are in USD, rounded for display. The spotlight features teams above break-even after API costs. Figures come from the competition feed and can change as positions move.</p></details>
+</section>
+<section class="wrap setup" id="demo">
+<div class="sectionTitle"><h2><span class="slashes">//</span> Get the Gemini starter kit</h2></div>
+<div class="path">
+<article id="register-exness"><small>01</small><h3>Register first</h3><p id="partnerIntro">Register directly with Exness through our partner link. Exness checks your eligibility. The arena does not require a deposit.</p>
+<button id="partnerOpen" class="btn gold">Register with Exness <svg><use href="#out"/></svg></button>
+<p id="disclosure">Partner link · We may earn commission on qualifying referrals. 18+ only.</p></article>
+<article><small>02</small><h3>Unlock with your account</h3><p>Enter your Exness trading account number. A match with our referral report unlocks the download immediately.</p>
+<button class="btn ghost" id="apply">Enter account number <svg><use href="#right"/></svg></button>
+<div id="status" role="status"></div></article>
+<article><small>03</small><h3>Run it locally</h3><p>Start in analysis mode on Windows. Choose an Exness MT5 demo or real account and use your own Gemini API key.</p>
+<form action="/api/kit" method="post" id="download"><button class="btn ghost" id="getKit" disabled>Verify to download</button></form>
+<p class="micro">Windows x64 · Python 3.11</p></article></div>
+</section>
+<section class="wrap setup" id="connect">
+<div class="sectionTitle"><h2><span class="slashes">//</span> Connect your AI</h2></div>
+<div class="panel integration"><div class="provider"><div class="micro">Available integration</div>
+<h3><img src="/assets/team-Gemini.png" alt="" width="40" height="40"> Gemini <span>MT5</span></h3>
+<p>The local script reads 30 closed five-minute candles and asks Gemini for one direction. Analysis is the default. For a demo or real order, you must review and confirm the details yourself. Real trading can lose money.</p>
+<p>Use your own API key on your PC. Provider fees may apply. This starter example runs separately from the competition strategy and cannot reproduce its results.</p>
+<a href="#demo" class="footlink">Get started <svg><use href="#right"/></svg></a></div>
+<div class="snippet"><div class="micro">Python &nbsp; / &nbsp; Gemini starter &nbsp; / &nbsp; Preview</div>
+<pre><code><span>bars</span>, candle = bars_for(mt, symbol)
+<span>side</span> = ask_provider(
+    <b>'Gemini'</b>, model, key, symbol, bars
+)
+<span>print</span>(<b>'Research classification'</b>, side)
+<em># BUY, SELL or HOLD
+# Analysis mode sends no orders.</em></code></pre></div></div>
+</section>
+<section class="wrap faq" id="faq"><h2><span class="slashes">//</span> Arena FAQ</h2><div>
+<details><summary>Are these real-money results?</summary><p>No. The four teams use simulated accounts. The site shows competition data for research. Results can change, and past performance cannot predict future returns.</p></details>
+<details><summary>Which AI can I connect today?</summary><p>The downloadable starter supports Gemini. OpenAI, Claude and Grok appear in the broadcast. They are not included in this release.</p></details>
+<details><summary>Does the kit trade automatically?</summary><p>No. The first mode only analyzes a chart. Mode 2 lets you review one demo order. Mode 3 can send one real-money order only after you enter your trade direction, a loss estimate limit and an account-specific confirmation. A stop cannot guarantee the exit price. This experimental kit has only been tested with simulated responses. Test on a dedicated demo terminal first.</p></details>
+<details><summary>What does registration unlock?</summary><p>Use the Exness trading account number linked to our referral. Once it appears in the partner report, a match unlocks the starter kit in this browser. If a new registration is missing, try again later or request manual review. Matching a number does not prove account ownership.</p></details>
+<details><summary>How do you handle my information?</summary><p>We check the account number on our server against the Exness report or a list verified by the owner. We do not save the full number. A cookie keeps your access in this browser for up to 30 days. Manual reviews use a registration date and the last six digits until review or expiry. You can delete your request or access here. Never enter a password or API key.</p></details>
+<details><summary>Who runs the arena?</summary><p>AI Arena Trades is an independent research and entertainment project. The hosts are AI-generated. Model and company names identify the competing teams. They do not imply endorsement by their developers.</p></details>
+</div></section>
+</main>
+<footer><div class="wrap"><div class="footbar"><a href="#arena" class="logo"><img alt="" src="/assets/mark.svg" width="35" height="30">AI Arena <em>Trades</em></a><a class="footlink" href="https://www.youtube.com/channel/UC7IaMxOwBeU3-cH1epua3oQ" target="_blank" rel="noopener">YouTube channel <svg><use href="#out"/></svg></a></div>
+<p>Research and education only. Nothing here is investment advice or a signal to trade. Trading leveraged CFDs involves a high risk of losing money. Simulations do not capture every cost or risk of live trading.</p>
+<p>This channel is not owned or operated by Exness.</p><p>© 2026 AI Arena Trades · Independent project</p></div></footer>
+<dialog id="video" aria-labelledby="videoTitle"><div class="dialogTop"><h3 id="videoTitle">AI Arena Trades</h3><button class="x" aria-label="Close video" data-close><svg><use href="#close"/></svg></button></div>
+<div id="player"></div><a class="footlink" href="https://www.youtube.com/watch?v=4cNRzbFPfe4" target="_blank" rel="noopener" id="externalVideo">Open on YouTube <svg><use href="#out"/></svg></a></dialog>
+<dialog id="access" aria-labelledby="accessTitle"><div class="dialogTop"><h3 id="accessTitle">Account access</h3><button class="x" aria-label="Close" data-close><svg><use href="#close"/></svg></button></div>
+<div id="allowed" hidden>
+<p>Exness will open in a new tab and check whether you can register. Come back here and enter your trading account number to unlock the kit.</p>
+<p>We may earn commission on qualifying referrals. This channel is not owned or operated by Exness.</p>
+<p>Trading CFDs with real money carries a high risk of losing your entire deposit. <a href="https://www.exness.com/regulation/" target="_blank" rel="noopener noreferrer">Exness eligibility and restrictions</a></p>
+<label><input type="checkbox" id="eligibility" name="eligible" value="yes" required form="handoff"> I am 18 or older and want to continue to Exness.</label>
+<form id="handoff" method="post" action="/api/register" target="_blank" rel="noopener"><button class="btn gold" id="register" disabled>Register with Exness <svg><use href="#out"/></svg></button></form></div>
+<div id="accessError"><p id="reason" role="status">Loading registration…</p><button class="btn ghost" id="retry">Try again</button></div></dialog>
+<dialog id="request" aria-labelledby="requestTitle"><div class="dialogTop"><h3 id="requestTitle">My starter kit</h3><button class="x" aria-label="Close" data-close><svg><use href="#close"/></svg></button></div>
+<p id="feedback" role="status"></p>
+<form id="accountForm" autocomplete="off" hidden>
+<label class="field">Exness trading account number<input name="account" inputmode="numeric" pattern="[1-9][0-9]{4,19}" minlength="5" maxlength="20" autocomplete="off" required></label>
+<p>Use your MT5 login number. We check it against our partner report without saving the full number. Never enter your password or API key.</p>
+<label><input type="checkbox" name="consent" required> This is my account. I agree to the referral check.</label>
+<button type="submit" class="btn gold" id="verify">Verify and unlock</button>
+</form>
+<p id="verification" role="status" aria-live="polite"></p>
+<button type="button" class="footlink" id="manual" hidden>Request manual review</button>
+<form id="requestForm" hidden><label class="field">Date you registered with Exness <input name="date" type="date" required></label>
+<label class="field">Last 6 digits of your trading account number <input name="suffix" inputmode="numeric" autocomplete="off" maxlength="6" pattern="[0-9]{6}" required></label>
+<p>Enter only the last six digits here. Come back in the same browser to check your request.</p>
+<label><input type="checkbox" name="consent" required> I registered via this partner link and agree to manual matching. The two fields are deleted after review or expiry processing.</label>
+<button class="btn gold" id="send">Submit for review</button></form>
+<form action="/api/kit" method="post" id="directKit" hidden><button class="btn gold">Download Gemini kit ↓</button></form>
+<button class="footlink" id="erase" hidden>Delete my request and access</button>
+</dialog>
+<noscript>Enable JavaScript to view results, or <a href="https://www.youtube.com/watch?v=4cNRzbFPfe4">watch the competition on YouTube</a>.</noscript>
+</body></html>
