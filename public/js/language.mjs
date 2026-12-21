@@ -58,6 +58,21 @@ Object.assign(dict,{
  'Optional backup for the API. Only include trading account numbers you matched to this partner link in your Exness report. Saving replaces the backup list. Each entry is stored as a keyed hash. No passwords or customer names.':'ใช้สำรองเมื่อ API ไม่พร้อม ใส่เฉพาะเลขบัญชีที่ตรงกับรหัสลิงก์นี้ในรายงาน Exness การบันทึกจะแทนที่รายการเดิม ระบบจะเก็บเฉพาะค่าแฮชที่สร้างด้วยกุญแจลับ ห้ามใส่ชื่อหรือรหัสผ่านของลูกค้า',
  'Up to 40 numbers, one per line':'สูงสุด 40 บัญชี บรรทัดละหนึ่งเลขบัญชี','I verified these accounts in the partner report.':'ฉันตรวจเลขเหล่านี้ในรายงานพาร์ทเนอร์แล้ว','Replace backup list':'บันทึกแทนรายการเดิม'
 })
+Object.assign(dict,{
+ 'Already registered? Enter account number':'สมัครแล้ว? กรอกเลขบัญชี',
+ 'Already registered? Enter your Exness MT5 account number in any browser. A match with our referral report unlocks the download immediately.':'สมัครแล้วใช่ไหม? กรอกเลขบัญชีเทรด Exness MT5 ได้จากทุกเบราว์เซอร์ เมื่อตรงกับรายงานลูกค้าที่สมัครผ่านลิงก์ของเรา คุณจะดาวน์โหลดได้ทันที',
+ "What's inside the starter kit":'ภายในชุดเริ่มต้นมีอะไรบ้าง',
+ '6 files in Gemini-MT5-Starter.zip':'6 ไฟล์ใน Gemini-MT5-Starter.zip',
+ 'Separate from the competition strategy and cannot reproduce live or competition results. Supports Gemini only; Claude, OpenAI, and Grok are broadcast-only and not included.':'โค้ดนี้แยกจากกลยุทธ์การแข่งขันจริงและไม่สามารถทำซ้ำผลไลฟ์ได้ รองรับเฉพาะ Gemini เท่านั้น ส่วน Claude, OpenAI และ Grok มีเฉพาะในการถ่ายทอดสด',
+ 'Pre-flight checklist':'รายการตรวจความพร้อมก่อนใช้งาน',
+ 'Windows x64 PC with Python 3.11 installed':'คอมพิวเตอร์ Windows x64 ที่ติดตั้ง Python 3.11',
+ 'Exness MT5 terminal logged into a demo or real account':'โปรแกรม Exness MT5 ที่ล็อกอินบัญชีทดลองหรือบัญชีจริงไว้แล้ว',
+ 'Your own Gemini API key running locally on your PC (provider fees may apply)':'ใช้ Gemini API key ของคุณเองบนเครื่องส่วนตัว (ผู้ให้บริการอาจคิดค่าบริการ)',
+ 'Starts in analysis-first Mode 1 (reads 30 closed M5 candles and sends no orders)':'เริ่มด้วยโหมดวิเคราะห์ Mode 1 เป็นค่าเริ่มต้น (อ่านแท่งเทียน M5 ที่ปิดแล้ว 30 แท่งโดยไม่ส่งคำสั่ง)',
+ 'Quick actions':'เมนูด่วน',
+ 'Watch live':'ดูไลฟ์',
+ 'Go to Step 01: Register with Exness':'ไปขั้นตอน 01: สมัครผ่านลิงก์ Exness'
+})
 export function preferred(explicit,languages,thaiLocation=false){
  if(explicit==='th'||explicit==='en')return explicit
  return thaiLocation||languages.some(s=>/^th(?:-|$)/i.test(s))?'th':'en'

@@ -14,6 +14,7 @@ function equal(a,b){
   return A.length===B.length&&timingSafeEqual(A,B)
 }
 export const getDB=()=>getStore({name:'arena-access-v1',consistency:'strong'})
+export const getMetricsDB=()=>getStore({name:'arena-metrics-v1',consistency:'strong'})
 const key=id=>'requests/'+id
 const hash=(k,s)=>createHmac('sha256',k).update(s).digest('hex')
 function readSession(req,name,secret,now) {
@@ -49,7 +50,25 @@ async function allowAttempt(db,ctx,secret,now){
 }
 const fingerprint=(secret,code,account)=>hash(secret,'partner:'+code+':'+account)
 const indexKey=code=>'roster/'+code
-async function review(req,db,secret,now,url,env,send,archive) {
+const metricFields=['register','verify_match','verify_unmatched','verify_limited','verify_offline','request','kit']
+async function recordMetric(metricsDb,now,field){
+  if(!metricsDb||!metricFields.includes(field))return
+  try{
+    const k='daily/'+new Date(now).toISOString().slice(0,10)
+    for(let i=0;i<3;i++){
+      const row=await metricsDb.getWithMetadata(k,{type:'json'})
+      const counts={}
+      for(const f of metricFields){
+        const v=row?.data?.[f]
+        counts[f]=Number.isInteger(v)&&v>=0?v:0
+      }
+      counts[field]+=1
+      const saved=await metricsDb.setJSON(k,counts,row?.etag?{onlyIfMatch:row.etag}:{onlyIfNew:true})
+      if(saved?.modified)return
+    }
+  }catch{}
+}
+async function review(req,db,secret,now,url,env,send,archive,metricsDb=null) {
   if(!equal(req.headers.get('authorization'),'Bearer '+secret))return no(401)
   const body=await req.json()
   const code=partnerFormat(url)?url.split('/').at(-1):null
@@ -68,6 +87,27 @@ async function review(req,db,secret,now,url,env,send,archive) {
     const hashes=[...new Set(body.accounts.map(a=>fingerprint(env.ARENA_SESSION_KEY,code,a)))]
     await db.setJSON(indexKey(code),{hashes,updated:now})
     return json({count:hashes.length})
+  }
+  if(body.action==='metrics'){
+    if(!metricsDb)return json({available:false,days:[]})
+    try{
+      const {blobs}=await metricsDb.list({prefix:'daily/'})
+      const recent=blobs.filter(b=>/^daily\/\d{4}-\d{2}-\d{2}$/.test(b.key)).sort((a,b)=>b.key.localeCompare(a.key)).slice(0,90)
+      const days=[]
+      for(let i=0;i<recent.length;i+=16){
+        await Promise.all(recent.slice(i,i+16).map(async ({key:k})=>{
+          const row=await metricsDb.get(k,{type:'json'})
+          if(!row||typeof row!=='object')return
+          const counts={}
+          for(const f of metricFields)counts[f]=Number.isInteger(row[f])&&row[f]>=0?row[f]:0
+          days.push({date:k.slice(6),...counts})
+        }))
+      }
+      days.sort((a,b)=>b.date.localeCompare(a.date))
+      return json({available:true,days})
+    }catch{
+      return json({available:false,days:[]})
+    }
   }
   if(body.action==='list'){
     const {blobs}=await db.list({prefix:'requests/'})
@@ -88,7 +128,7 @@ async function review(req,db,secret,now,url,env,send,archive) {
   const res=await db.setJSON(k,{state:body.action,expires:row.data.expires,reviewed:now},{onlyIfMatch:row.etag})
   return res.modified?json({saved:true}):no(409)
 }
-export async function handle(req,ctx,db,env=process.env,now=Date.now(),send=fetch,archive=kit){
+export async function handle(req,ctx,db,env=process.env,now=Date.now(),send=fetch,archive=kit,metricsDb=null){
   const here=new URL(req.url),path=here.pathname
   const secret=env.ARENA_SESSION_KEY,owner=env.ARENA_REVIEW_KEY
   if(!secret||secret.length<32||!owner||owner.length<32)return no(503)
@@ -105,7 +145,7 @@ export async function handle(req,ctx,db,env=process.env,now=Date.now(),send=fetc
   }
   if(req.method!=='POST'||req.headers.get('origin')!==here.origin)return no()
   if(Number(req.headers.get('content-length'))>1024)return no(413)
-  if(path==='/api/review')return review(req,db,owner,now,url,env,send,archive)
+  if(path==='/api/review')return review(req,db,owner,now,url,env,send,archive,metricsDb)
   if(path==='/api/erase'){
     if(sess)await db.delete(key(sess.id))
     return json({removed:true},200,{'Set-Cookie':cookie('',0)})
@@ -116,22 +156,24 @@ export async function handle(req,ctx,db,env=process.env,now=Date.now(),send=fetc
     const form=await req.formData()
     const account=form.get('account')
     if(typeof account!=='string'||!accountPattern.test(account)||form.get('consent')!=='on')return no(400)
-    if(!await allowAttempt(db,ctx,secret,now))return json({state:'limited'},429,{'Retry-After':'900'})
+    if(!await allowAttempt(db,ctx,secret,now)){await recordMetric(metricsDb,now,'verify_limited');return json({state:'limited'},429,{'Retry-After':'900'})}
     const code=url.split('/').at(-1)
     const roster=await db.get(indexKey(code),{type:'json'})
     const id=fingerprint(secret,code,account)
     const status=roster?.hashes?.includes(id)?'match':await verifyReferral(env,code,account,send,now)
-    if(status!=='match')return json({state:status},status==='offline'?503:200)
+    if(status!=='match'){await recordMetric(metricsDb,now,status==='offline'?'verify_offline':'verify_unmatched');return json({state:status},status==='offline'?503:200)}
     const newID=randomBytes(16).toString('hex')
     const signed=newID+'.'+now
     const result=await db.setJSON(key(newID),{state:'approved',expires:now+days*1000,reviewed:now,method:'report'},{onlyIfNew:true})
     if(!result.modified)return no(409)
     if(sess)await db.delete(key(sess.id))
+    await recordMetric(metricsDb,now,'verify_match')
     return json({state:'approved'},200,{'Set-Cookie':cookie(signed+'.'+hash(secret,signed),days)})
   }
   if(path==='/api/register'){
     if(!configured)return no(503)
     if((await req.formData()).get('eligible')!=='yes')return no(400)
+    await recordMetric(metricsDb,now,'register')
     const s=randomBytes(16).toString('hex')+'.'+now
     return new Response(null,{status:303,headers:{...headers,Location:url,'Referrer-Policy':'no-referrer',
       ...(sess?{}:{'Set-Cookie':cookie(s+'.'+hash(secret,s),days)})}})
@@ -144,17 +186,21 @@ export async function handle(req,ctx,db,env=process.env,now=Date.now(),send=fetc
     const t=Date.parse(date+'T00:00:00Z')
     if(!Number.isFinite(t)||new Date(t).toISOString().slice(0,10)!==date||t<sess.issued-2*86400000||t>now+86400000)return no(400)
     const saved=await db.setJSON(k,{created:now,expires:sess.issued+days*1000,date,suffix,state:'pending'},{onlyIfNew:true})
+    if(saved.modified)await recordMetric(metricsDb,now,'request')
     return saved.modified?json({state:'pending'},201):no(409)
   }
   if(path==='/api/kit'){
     const row=await db.get(k,{type:'json'})
     if(row?.state!=='approved'||row.expires<=now)return no()
     if(!archive)return no(503)
+    await recordMetric(metricsDb,now,'kit')
     return new Response(Buffer.from(archive,'base64'),{headers:{...headers,'Content-Type':'application/zip','Content-Disposition':'attachment; filename="Gemini-MT5-Starter.zip"'}})
   }
   return no(404)
 }
 export default async function partner(req,ctx){
-  try{return await handle(req,ctx,getDB())}catch{return no(503)}
+  let metricsDb=null
+  try{metricsDb=getMetricsDB()}catch{}
+  try{return await handle(req,ctx,getDB(),process.env,Date.now(),fetch,kit,metricsDb)}catch{return no(503)}
 }
 export const config={path:['/api/access','/api/verify-account','/api/register','/api/request','/api/erase','/api/kit','/api/review']}

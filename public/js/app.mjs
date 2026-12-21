@@ -8,7 +8,7 @@ const valid=r=>Object.hasOwn(teams,r.id)&&[r.net,r.gross,r.cost].every(Number.is
 function render(){
   const fresh=current(scores?.stamp)
   $('#health').classList.toggle('on',fresh)
-  $('#health').textContent=fresh?new Date(scores.stamp).toISOString().slice(11,19)+t(' UTC · DEMO',' UTC · ทดลอง'):t('Feed paused','รอข้อมูลใหม่')
+  $('#health').textContent=fresh?(()=>{const d=new Date(scores.stamp),utc=d.toISOString().slice(11,19)+' UTC';try{return new Intl.DateTimeFormat(t('en-US','th-TH'),{hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false,timeZoneName:'short'}).format(d)+` (${utc}) · `+t('DEMO','ทดลอง')}catch{return utc+t(' · DEMO',' · ทดลอง')}})():t('Feed paused','รอข้อมูลใหม่')
   $('#teams').innerHTML=!fresh?'<div class="panel muted">'+t('Waiting for fresh competition data. No results displayed.','กำลังรอข้อมูลล่าสุดจากสนามแข่งขัน')+'</div>':!scores.rows.length?'<div class="panel muted">'+t('No team in the spotlight right now. Watch the full competition on YouTube.','ตอนนี้ยังไม่มีทีมเด่น ติดตามการแข่งขันทุกทีมได้ที่ YouTube')+'</div>':scores.rows.map(r=>
     `<article class="panel resultcard" style="--c:${teams[r.id].color}">
       <div class="team">${mark(r.id)}<div><h3>${r.id}</h3><small>${t('Team','ทีม')} ${teams[r.id].host}</small></div></div>
@@ -51,10 +51,10 @@ function renderAccess(){
     pending:t('Manual review pending. You can also retry the automatic check.','กำลังรอผู้ดูแลตรวจสอบ คุณลองตรวจอัตโนมัติอีกครั้งได้'),
     approved:t('Verified. Your Gemini starter kit is ready.','ตรวจสอบสำเร็จ ดาวน์โหลดชุดเริ่มต้น Gemini ได้แล้ว'),
     declined:t('The earlier request was not verified. You can retry the account check.','คำขอก่อนหน้ายังตรวจสอบไม่ได้ ลองตรวจเลขบัญชีอีกครั้งได้'),
-    offline:t('Unable to check access right now. Please try again shortly.','ขณะนี้ตรวจสอบสิทธิ์ไม่ได้ โปรดลองใหม่อีกครั้ง'),
+    offline:t('Verification service or Exness partner report is temporarily unavailable. Your account was not rejected — please try again shortly.','ระบบตรวจสอบหรือรายงานพาร์ทเนอร์ Exness ขัดข้องชั่วคราว บัญชีของคุณไม่ได้ถูกปฏิเสธ โปรดลองใหม่อีกครั้งในภายหลัง'),
     checking:t('Checking the partner report…','กำลังตรวจรายงานพาร์ทเนอร์…'),
-    unmatched:t('No match yet. Check your number or wait for the partner report to update.','ยังไม่พบข้อมูลตรงกัน โปรดตรวจเลขบัญชีหรือรอรายงานพาร์ทเนอร์อัปเดต'),
-    limited:t('Too many checks. Try again in 15 minutes.','ตรวจหลายครั้งเกินไป โปรดลองอีกครั้งใน 15 นาที'),
+    unmatched:t('Not matched yet. Check that you entered your MT5 login number (not password or server). Newly opened Exness accounts can take time to appear in the partner report — retry shortly, or request manual review if you registered in this browser.','ยังไม่พบข้อมูลตรงกัน โปรดตรวจว่ากรอกเลขล็อกอิน MT5 (ไม่ใช่รหัสผ่านหรือเซิร์ฟเวอร์) บัญชี Exness ที่เพิ่งเปิดอาจใช้เวลาอัปเดตเข้าสู่รายงานพาร์ทเนอร์ โปรดลองใหม่ภายหลัง หรือขอให้ผู้ดูแลตรวจหากสมัครผ่านเบราว์เซอร์นี้'),
+    limited:t('Too many checks (6 attempts per 15 minutes per network address). Shared Wi-Fi or Thai mobile CGNAT networks can share an IP across users — wait 15 minutes or switch between Wi-Fi and mobile data and retry.','ตรวจเกินโควตาแล้ว (จำกัด 6 ครั้งต่อ 15 นาทีต่อที่อยู่เครือข่าย) ในไทยเครือข่ายมือถือ CGNAT หรือ Wi-Fi สาธารณะอาจใช้ IP ร่วมกับผู้อื่น โปรดรอ 15 นาที หรือสลับระหว่าง Wi-Fi กับเน็ตมือถือแล้วลองใหม่'),
     failed:t('Check the date, last six digits and browser session.','ตรวจวันที่สมัคร เลขท้าย 6 หลัก และเบราว์เซอร์ที่ใช้สมัคร'),
     deletedError:t('Could not delete. Please retry.','ลบข้อมูลไม่สำเร็จ โปรดลองอีกครั้ง'),
     cookies:t('Allow first-party cookies in this browser and retry.','โปรดเปิดใช้งานคุกกี้ของเว็บไซต์นี้แล้วลองอีกครั้ง')
@@ -72,10 +72,15 @@ function renderAccess(){
   $('#accountForm').hidden=approved||manual||state==='loading'
   $('#verify').disabled=busy
   $('#verification').textContent=messages[verification]||''
+  $('#verification').dataset.state=verification
   $('#directKit').hidden=!approved
   $('#manual').hidden=state!=='started'||busy
   $('#manual').textContent=manual?t('Back to account verification','กลับไปตรวจเลขบัญชี'):t('Request manual review','ให้ผู้ดูแลตรวจสอบ')
   $('#requestForm').hidden=!manual||state!=='started'
+  const showRecovery=!approved&&state!=='loading'&&state!=='started'
+  $('#recoveryNote').hidden=!showRecovery
+  $('#recoveryText').textContent=showRecovery?t('Automatic MT5 account verification above works in any browser — even if you registered in the YouTube in-app browser, switched browsers, or cleared cookies. Manual review (date + last 6 digits) requires the original browser session from Step 01 because it uses the registration cookie.','การตรวจเลขบัญชี MT5 อัตโนมัติด้านบนใช้ได้ในทุกเบราว์เซอร์ แม้สมัครผ่านเบราว์เซอร์ในแอป YouTube สลับเบราว์เซอร์ หรือล้างคุกกี้แล้ว ส่วนการขอให้ผู้ดูแลตรวจ (วันที่สมัคร + เลขท้าย 6 หลัก) ใช้ได้เฉพาะเบราว์เซอร์เดิมจากขั้นตอน 01 เพราะต้องใช้คุกกี้จากรอบสมัคร'):''
+  $('#recoveryAction').hidden=!['none','declined'].includes(state)
   $('#erase').hidden=!erasable||busy
 }
 let lookup=0
@@ -96,6 +101,8 @@ $('#startDemo').onclick=e=>{e.preventDefault();$('#partnerOpen').click()}
 $('#retry').onclick=async()=>{$('#retry').disabled=true;await check();$('#retry').disabled=false}
 $('#partnerOpen').onclick=()=>{$('#eligibility').checked=false;$('#register').disabled=true;$('#access').showModal()}
 $('#handoff').onsubmit=()=>{$('#access').close();$('#demo').scrollIntoView();setTimeout(check,1400)}
+$('#returningShortcut').onclick=()=>$('#apply').click()
+$('#recoveryAction').onclick=()=>{$('#request').close();$('#register-exness').scrollIntoView({behavior:'smooth',block:'center'});$('#partnerOpen').focus({preventScroll:true})}
 $('#apply').onclick=()=>{manual=false;verification='';renderAccess();$('#request').showModal();check()}
 $('#request').addEventListener('close',()=>{$('#accountForm').reset();$('#requestForm').reset()})
 $('#manual').onclick=()=>{manual=!manual;verification='';renderAccess()}
@@ -106,12 +113,14 @@ $('#accountForm').onsubmit=async e=>{
   try{
     const form=e.target
     const fields=new URLSearchParams(new FormData(form))
-    form.reset()
     const r=await fetch('/api/verify-account',{method:'POST',body:fields,signal:AbortSignal.timeout(12500),redirect:'error'})
-    const d=await r.json()
+    const d=await r.json().catch(()=>({}))
     if(r.ok&&d.state==='approved'){
       await check()
-      verification=state==='approved'?'':'cookies'
+      if(state==='approved'){
+        form.reset()
+        verification=''
+      }else verification='cookies'
     }else verification=['limited','unmatched'].includes(d.state)?d.state:'offline'
   }catch{verification='offline'}
   finally{busy=false;renderAccess()}
