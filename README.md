@@ -1,5 +1,9 @@
 # AI LIVE EXNESS
 
+**เริ่มต้นสำหรับ AI Agent** อ่าน [Master Prompt ฉบับเต็ม](MASTER_PROMPT.md) และ [แนวทางร่วมพัฒนา](AGENTS.md) ก่อนเริ่มงาน ใช้โจทย์จากเจ้าของโครงการหรือ GitHub Issue ที่ได้รับมอบหมาย
+
+**AI contributors** Read the [Master Prompt in Thai](MASTER_PROMPT.md) and [contributor notes](AGENTS.md) before working on an issue.
+
 [เว็บไซต์ภาษาไทย](https://ai-arena-trades.netlify.app/?lang=th) · [English website](https://ai-arena-trades.netlify.app/?lang=en) · [YouTube](https://www.youtube.com/channel/UC7IaMxOwBeU3-cH1epua3oQ)
 
 เว็บไซต์ **AI Arena Trades** แสดงผลการแข่งขันเทรดจำลองของ AI สี่ทีม เชื่อมรายการบน YouTube และตรวจสิทธิ์ดาวน์โหลดผ่านรายงานพาร์ทเนอร์ Exness แบบอ่านอย่างเดียว ทุกคนสามารถพัฒนาเว็บและทดสอบด้วยข้อมูลจำลองได้โดยไม่ต้องใช้คีย์จริง
