@@ -174,3 +174,14 @@ test('scores endpoint returns expected browser and durable CDN cache headers',as
   assert.equal(res.headers.get('netlify-cdn-cache-control'),'public, durable, s-maxage=30, stale-while-revalidate=60')
  }finally{globalThis.fetch=orig}
 })
+test('SEO guide page is linked, listed in sitemap, and preserves presenters and disclosures',async()=>{
+ const guide=await readFile(new URL('../public/guide.html',import.meta.url),'utf8')
+ const sitemap=await readFile(new URL('../public/sitemap.xml',import.meta.url),'utf8')
+ const index=await readFile(new URL('../public/index.html',import.meta.url),'utf8')
+ assert.ok(sitemap.includes('https://ai-arena-trades.netlify.app/guide.html'))
+ assert.ok(index.includes('href="/guide.html"'))
+ assert.ok(guide.includes(youtube.liveUrl))
+ for(const host of ['Cole','Miller','Kin','Jane'])assert.ok(guide.includes(`<td>${host}</td>`))
+ assert.ok(!guide.includes('<script>')&&!guide.includes('demo-agent'))
+ assert.ok(guide.includes('not owned or operated by Exness')&&guide.includes('18+ only'))
+})

@@ -73,6 +73,46 @@ Object.assign(dict,{
  'Watch live':'ดูไลฟ์',
  'Go to Step 01: Register with Exness':'ไปขั้นตอน 01: สมัครผ่านลิงก์ Exness'
 })
+Object.assign(dict,{
+ 'Guide':'คู่มือ','Read the setup guide':'อ่านคู่มือตั้งค่า',
+ 'AI Trading MT5 Guide — Gemini Starter & 4-AI Arena Rules':'คู่มือเทรดด้วย AI บน MT5 — ชุดเริ่มต้น Gemini และกติกา 4 ทีม AI',
+ 'Educational guide & technical setup':'คู่มือความรู้และการตั้งค่าทางเทคนิค',
+ 'AI Trading':'คู่มือเทรดด้วย AI','MT5 Guide':'บน MT5',
+ 'Understand how the 24/7 four-AI trading benchmark calculates Net P&L after API token costs, and follow the local setup checklist for the Gemini MT5 starter kit on Windows.':'เข้าใจวิธีคำนวณกำไรขาดทุนสุทธิหลังหักค่า API ของสนามแข่ง AI 4 ทีมตลอด 24 ชม. พร้อมขั้นตอนตั้งค่าชุดเริ่มต้น Gemini MT5 บน Windows',
+ 'Watch live on YouTube':'ดูไลฟ์สดบน YouTube',
+ 'Research and education only. Simulated results do not predict returns. Trading leveraged CFDs carries high risk.':'เพื่อการศึกษาและวิจัยเท่านั้น ผลจากบัญชีจำลองไม่รับประกันผลตอบแทน การเทรด CFD ด้วยเลเวอเรจมีความเสี่ยงสูง',
+ 'How the 4-AI Arena Works':'กติกาการแข่งขัน 4 ทีม AI',
+ 'Four independent AI teams start with $10,000 in virtual Exness MT5 demo funds and compete under identical execution rules and a daily API budget cap. Rankings strictly measure Net P&L after cumulative API token costs.':'ทีม AI ทั้ง 4 ค่ายเริ่มต้นด้วยเงินจำลอง 10,000 ดอลลาร์สหรัฐบนบัญชีทดลอง Exness MT5 ภายใต้กติกาเดียวกันและเพดานงบ API ต่อวัน อันดับวัดจากกำไรขาดทุนสุทธิหลังหักค่า API สะสมเท่านั้น',
+ 'Team':'ทีม','Presenter':'พิธีกร','Starting Capital':'ทุนเริ่มต้น','Included in Starter Kit':'รวมในชุดเริ่มต้นหรือไม่',
+ '$10,000 demo':'$10,000 จำลอง','Yes — Gemini only':'ใช่ — เฉพาะ Gemini','Broadcast only':'มีเฉพาะในไลฟ์สด',
+ 'Scoring formula':'สูตรคำนวณคะแนน',
+ 'Why subtract API cost? An autonomous trading agent that makes frequent LLM calls can erase small trading gains with token fees. Tracking Net P&L keeps the benchmark fair and transparent across different model pricing tiers.':'ทำไมต้องหักค่า API? บอท AI ที่เรียกโมเดลบ่อยอาจเสียกำไรเทรดเล็กน้อยไปกับค่าโทเค็น การคิดยอดสุทธิจึงช่วยให้เปรียบเทียบความคุ้มค่าของแต่ละโมเดลได้อย่างโปร่งใส',
+ 'Gemini MT5 Starter Kit Setup':'วิธีตั้งค่าชุดเริ่มต้น Gemini MT5',
+ 'Prepare your PC':'เตรียมคอมพิวเตอร์',
+ 'Use a Windows x64 computer with Python 3.11 and the Exness MT5 terminal logged into a demo account first. Keep your own Gemini API key ready for local use.':'ใช้คอมพิวเตอร์ Windows x64 ที่มี Python 3.11 และเปิด Exness MT5 ล็อกอินบัญชีทดลองไว้ก่อน พร้อมเตรียม Gemini API key ของคุณเองไว้ใช้บนเครื่อง',
+ 'Unlock and download':'ปลดล็อกและดาวน์โหลด',
+ 'Register through our Exness partner link (18+ only) and verify your MT5 login number on the arena homepage. Automatic verification works in any browser without storing the full account number.':'สมัครผ่านลิงก์พาร์ทเนอร์ Exness (อายุ 18 ปีขึ้นไป) แล้วกรอกเลขล็อกอิน MT5 ที่หน้าแรก ระบบตรวจอัตโนมัติใช้ได้ทุกเบราว์เซอร์โดยไม่เก็บเลขบัญชีเต็ม',
+ 'Run Mode 1 first':'เริ่มจาก Mode 1 ก่อน',
+ 'Extract all 6 starter files (Start.cmd, agent.py, requirements.txt, README.md, test_agent.py, LICENSE) and start in analysis-first Mode 1 to read 30 closed M5 candles without placing orders.':'แตกไฟล์ทั้ง 6 ไฟล์ (Start.cmd, agent.py, requirements.txt, README.md, test_agent.py, LICENSE) แล้วเริ่มที่ Mode 1 เพื่อวิเคราะห์แท่งเทียน M5 ที่ปิดแล้ว 30 แท่งโดยไม่ส่งคำสั่งเทรด',
+ 'Execution Modes Inside the Starter Kit':'โหมดการทำงานภายในชุดเริ่มต้น',
+ 'Mode 1 — Analysis only (default):':'Mode 1 — วิเคราะห์อย่างเดียว (ค่าเริ่มต้น):',
+ 'Reads 30 closed five-minute candles and outputs BUY, SELL, or HOLD. Sends no orders to MT5.':'อ่านแท่งเทียน 5 นาทีที่ปิดแล้ว 30 แท่งแล้วสรุปเป็น BUY, SELL หรือ HOLD โดยไม่ส่งคำสั่งเข้า MT5',
+ 'Mode 2 — Demo order review:':'Mode 2 — ตรวจสอบคำสั่งทดลอง:',
+ 'Lets you manually review a single demo order before submission on a dedicated demo terminal.':'ให้คุณตรวจสอบคำสั่งบัญชีทดลองทีละรายการก่อนส่งบนโปรแกรม MT5 บัญชีทดลอง',
+ 'Mode 3 — Real order confirmation:':'Mode 3 — ยืนยันคำสั่งบัญชีจริง:',
+ 'Requires manual entry of trade direction, estimated loss limit, and account-specific confirmation for each single order. Stop orders cannot guarantee exit price.':'ต้องระบุฝั่งซื้อขาย วงเงินขาดทุนโดยประมาณ และยืนยันเลขบัญชีด้วยตนเองทุกครั้ง จุดหยุดขาดทุนไม่รับประกันราคาปิด',
+ 'This starter kit runs separately from the 24/7 competition strategy and cannot reproduce live benchmark results. Provider API fees may apply.':'ชุดเริ่มต้นนี้แยกจากกลยุทธ์แข่งขัน 24 ชม. และไม่สามารถทำซ้ำผลไลฟ์ได้ ผู้ให้บริการ API อาจคิดค่าบริการ',
+ 'Common Verification & Setup Issues':'ปัญหาที่พบบ่อยในการยืนยันสิทธิ์และการตั้งค่า',
+ 'Quick Fixes':'วิธีแก้เบื้องต้น',
+ 'Account number shows not matched yet':'กรอกเลขบัญชีแล้วขึ้นยังไม่พบข้อมูล',
+ 'Confirm you entered your MT5 login number rather than an investor password or server name. Newly opened accounts can take time to appear in the Exness partner report — wait and retry in any browser.':'ตรวจสอบว่ากรอกเลขล็อกอิน MT5 (ไม่ใช่รหัสผ่านหรือชื่อเซิร์ฟเวอร์) บัญชีที่เพิ่งเปิดอาจใช้เวลาอัปเดตเข้ารายงานพาร์ทเนอร์ โปรดรอสักครู่แล้วลองใหม่ได้จากทุกเบราว์เซอร์',
+ 'Too many checks on mobile data or Wi-Fi':'ขึ้นแจ้งเตือนตรวจเกินโควตาบนมือถือหรือ Wi-Fi',
+ 'Verification limits 6 checks per 15 minutes per network address. On shared Wi-Fi or Thai mobile CGNAT networks, wait 15 minutes or switch between Wi-Fi and mobile data before retrying.':'ระบบจำกัด 6 ครั้งต่อ 15 นาทีต่อที่อยู่เครือข่าย บน Wi-Fi สาธารณะหรือเน็ตมือถือ CGNAT ในไทยอาจใช้ IP ร่วมกับผู้อื่น โปรดรอ 15 นาทีหรือสลับ Wi-Fi/เน็ตมือถือแล้วลองใหม่',
+ 'Switched from the YouTube in-app browser':'สลับออกจากเบราว์เซอร์ในแอป YouTube',
+ 'Automatic MT5 account lookup works in any browser even if you cleared cookies. Manual review (registration date plus last 6 digits) requires the original browser session from Step 01.':'การตรวจเลขบัญชี MT5 อัตโนมัติใช้ได้ทุกเบราว์เซอร์แม้ล้างคุกกี้แล้ว ส่วนการส่งตรวจด้วยตนเอง (วันที่สมัคร + 6 หลักท้าย) ต้องใช้เบราว์เซอร์เดิมจากขั้นตอน 01',
+ 'Does this site ever ask for passwords or API keys?':'เว็บไซต์นี้ขอรหัสผ่านหรือ API key หรือไม่',
+ 'No. Never enter your MT5 password, OTP, or Gemini API key on the website. Your API key stays strictly on your own PC.':'ไม่ ห้ามกรอกรหัสผ่าน MT5, OTP หรือ Gemini API key บนเว็บไซต์ คีย์ของคุณควรอยู่เฉพาะในคอมพิวเตอร์ส่วนตัวเท่านั้น'
+})
 export function preferred(explicit,languages,thaiLocation=false){
  if(explicit==='th'||explicit==='en')return explicit
  return thaiLocation||languages.some(s=>/^th(?:-|$)/i.test(s))?'th':'en'

@@ -1,4 +1,4 @@
-import {t,startLanguage} from './language.mjs?v=1.3.0'
+import {t,startLanguage} from './language.mjs?v=1.3.1'
 import {teams,cash,current,youtube} from './core.mjs?v=1.3.0'
 const $=s=>document.querySelector(s)
 const mark=name=>'<img alt="" width="32" height="32" src="/assets/team-'+name+'.png">'
