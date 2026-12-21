@@ -1,6 +1,6 @@
 import {verifyReferral,accountPattern,reportReady,probeReport} from '../lib/exness.mjs'
 import {getStore} from '@netlify/blobs'
-import {randomBytes,createHmac,timingSafeEqual} from 'node:crypto'
+import {randomBytes,createHash,createHmac,timingSafeEqual} from 'node:crypto'
 import kit from '../lib/kit.mjs'
 // Exness evaluates the applicant. The arena validates only the configured destination.
 const partnerFormat=url=>/^https:\/\/one\.toexness\.com\/a\/[a-zA-Z0-9_-]{4,64}$/.test(url||'')
@@ -49,10 +49,15 @@ async function allowAttempt(db,ctx,secret,now){
 }
 const fingerprint=(secret,code,account)=>hash(secret,'partner:'+code+':'+account)
 const indexKey=code=>'roster/'+code
-async function review(req,db,secret,now,url,env,send) {
+async function review(req,db,secret,now,url,env,send,archive) {
   if(!equal(req.headers.get('authorization'),'Bearer '+secret))return no(401)
   const body=await req.json()
   const code=partnerFormat(url)?url.split('/').at(-1):null
+  if(body.action==='kit-status'){
+    if(!archive)return no(503)
+    const data=Buffer.from(archive,'base64')
+    return json({bytes:data.length,sha256:createHash('sha256').update(data).digest('hex')})
+  }
   if(body.action==='probe'){
     if(!code)return no(503)
     return json(await probeReport(env,code,send,now))
@@ -100,7 +105,7 @@ export async function handle(req,ctx,db,env=process.env,now=Date.now(),send=fetc
   }
   if(req.method!=='POST'||req.headers.get('origin')!==here.origin)return no()
   if(Number(req.headers.get('content-length'))>1024)return no(413)
-  if(path==='/api/review')return review(req,db,owner,now,url,env,send)
+  if(path==='/api/review')return review(req,db,owner,now,url,env,send,archive)
   if(path==='/api/erase'){
     if(sess)await db.delete(key(sess.id))
     return json({removed:true},200,{'Set-Cookie':cookie('',0)})

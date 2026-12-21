@@ -113,3 +113,18 @@ test('a build without the private kit cannot serve a placeholder to an approved 
  assert.equal(result.status,503)
  assert.equal(result.headers.get('content-disposition'),null)
 })
+test('owner checks the bundled kit without issuing a session or exposing its bytes',async()=>{
+ const {call,calls}=setup()
+ const body={action:'kit-status'}
+ assert.equal((await call('review',body)).status,401)
+ const r=await call('review',body,true)
+ assert.equal(r.status,200)
+ assert.equal(r.headers.get('set-cookie'),null)
+ const result=await r.json()
+ assert.deepEqual(Object.keys(result).sort(),['bytes','sha256'])
+ assert.equal(result.bytes,22)
+ assert.match(result.sha256,/^[0-9a-f]{64}$/)
+ assert.equal((await call('kit')).status,403)
+ assert.equal(calls.length,0)
+ assert.equal((await setup([],false,'').call('review',body,true)).status,503)
+})
