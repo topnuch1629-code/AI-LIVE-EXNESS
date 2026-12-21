@@ -14,6 +14,50 @@ test('positive only with net, open losses and fractional cents',()=>{
  assert.equal(score(b).total,4)
 })
 test('nothing positive and no fabricated fallback',()=>assert.deepEqual(score(bots()).rows,[]))
+test('extracts verified live-state optional telemetry without fabricating missing fields',()=>{
+ const b=bots()
+ Object.assign(b[2],{
+  balance:10598.66,floating:150.33,apiTotal:22.6555,
+  model:' gemini-4-neon ',apiToday:2.77924,apiCap:5,wins:39,losses:28,entries:69,cycles:237,
+  profitFactor:1.284,bestTrade:273.026,
+  openPositions:[{symbol:'XAUUSD',side:'SELL',volume:0.1,pnl:120.02},{symbol:'AUDJPY',side:'SELL',volume:1.3,pnl:53.91},{symbol:'USOIL',side:'SELL',volume:0.4,pnl:-23.6}],
+  budgetMode:' NORMAL_24H_PACE '
+ })
+ Object.assign(b[0],{
+  balance:10100,floating:0,apiTotal:10
+ })
+ // Non-positive team with full telemetry must still be excluded by positive-only filter
+ Object.assign(b[1],{
+  balance:9934.18,floating:0,apiTotal:12.9663,
+  model:'gpt-6.3-astra',apiToday:1.9871,apiCap:5,wins:3,losses:3,entries:6,cycles:361,
+  profitFactor:0.52,bestTrade:66.12,openPositions:[],budgetMode:'NORMAL_24H_PACE'
+ })
+ assert.deepEqual(score(b).rows,[
+  {
+   id:'Gemini',gross:748.99,cost:22.6555,net:726.33,
+   model:'gemini-4-neon',apiToday:2.7792,apiCap:5,wins:39,losses:28,entries:69,cycles:237,
+   profitFactor:1.28,bestTrade:273.03,openPositions:3,budgetMode:'NORMAL_24H_PACE'
+  },
+  {id:'Claude',gross:100,cost:10,net:90}
+ ])
+})
+test('ignores null and invalid optional telemetry fields safely',()=>{
+ const b=bots()
+ Object.assign(b[2],{
+  balance:10500,floating:0,apiTotal:10,
+  model:'   ',apiToday:-0.5,apiCap:0,wins:3.5,losses:-1,entries:'6',cycles:null,
+  profitFactor:-0.1,bestTrade:Number.NaN,openPositions:3,budgetMode:null
+ })
+ Object.assign(b[0],{
+  balance:10200,floating:0,apiTotal:5,
+  model:null,apiToday:0,apiCap:2.5,wins:0,losses:0,entries:0,cycles:10,
+  profitFactor:0,bestTrade:-12.346,openPositions:[],budgetMode:'THROTTLED'
+ })
+ assert.deepEqual(score(b).rows,[
+  {id:'Gemini',gross:500,cost:10,net:490},
+  {id:'Claude',gross:200,cost:5,net:195,apiToday:0,apiCap:2.5,wins:0,losses:0,entries:0,cycles:10,profitFactor:0,bestTrade:-12.35,openPositions:0,budgetMode:'THROTTLED'}
+ ])
+})
 test('reject invalid data',()=>{
  const bad=bots();bad[0].apiTotal=null
  assert.throws(()=>score(bad));assert.throws(()=>score(bots().slice(0,3)))
