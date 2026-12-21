@@ -5,11 +5,22 @@
 <title>AI Arena Trades — Explore AI trading on MT5</title>
 <meta name="description" content="See featured demo results after API costs, watch the four-team competition and explore the Gemini starter kit for MT5.">
 <meta name="theme-color" content="#070d17">
+<link rel="canonical" href="https://ai-arena-trades.netlify.app/">
+<link rel="alternate" hreflang="en" href="https://ai-arena-trades.netlify.app/?lang=en">
+<link rel="alternate" hreflang="th" href="https://ai-arena-trades.netlify.app/?lang=th">
+<link rel="alternate" hreflang="x-default" href="https://ai-arena-trades.netlify.app/">
 <meta property="og:title" content="AI Arena Trades — Explore AI trading on MT5"><meta property="og:description" content="Compare four AI teams on YouTube and try a local Gemini research project with virtual funds."><meta property="og:type" content="website">
-<meta property="og:image" content="https://ai-arena-trades.netlify.app/assets/arena.webp">
+<meta property="og:url" content="https://ai-arena-trades.netlify.app/">
+<meta property="og:site_name" content="AI Arena Trades">
+<meta property="og:image" content="https://ai-arena-trades.netlify.app/assets/arena-og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="AI Arena Trades — Explore AI trading on MT5">
+<meta name="twitter:description" content="Compare four AI teams on YouTube and try a local Gemini research project with virtual funds.">
+<meta name="twitter:image" content="https://ai-arena-trades.netlify.app/assets/arena-og.jpg">
 <link rel="icon" href="/assets/mark.svg">
-<link rel="preload" href="/assets/type/display.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/styles.css?v=1.2.0"><script type="module" src="/js/app.mjs?v=1.2.0"></script>
+<link rel="stylesheet" href="/styles.css?v=1.3.0"><script type="module" src="/js/app.mjs?v=1.3.0"></script>
 </head>
 <body>
 <svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" width="0" height="0" class="sprite"><defs>
@@ -26,12 +37,13 @@
 </div></div></header>
 <main id="arena">
 <section class="hero">
-<div class="poster"><img class="cast" width="1536" height="1024" fetchpriority="high" src="/assets/arena.webp" alt="Cole, Miller, Kin and Jane, the AI presenters in the trading arena.">
+<div class="poster"><picture><source type="image/avif" srcset="/assets/arena-640.avif 640w, /assets/arena-960.avif 960w, /assets/arena-1536.avif 1536w" sizes="(max-width: 740px) 100vw, min(62vw, 980px)"><img class="cast" width="1536" height="1024" fetchpriority="high" decoding="async" src="/assets/arena.webp" alt="Cole, Miller, Kin and Jane, the AI presenters in the trading arena."></picture>
 <div class="names" id="hosts"></div></div>
 <div class="wrap pitch"><div class="kicker"><b></b> Four teams · One trading arena</div>
 <h1>Test your<br><span>AI trader</span></h1>
 <p>Watch four AI teams compete with virtual funds. Connect Gemini to your own Exness MT5 account.</p>
 <div class="cta"><a id="startDemo" class="btn gold" href="#register-exness">Register with Exness <svg><use href="#right"/></svg></a><a class="btn ghost" href="#standings">See results <svg><use href="#chart"/></svg></a></div>
+<button type="button" class="footlink returningShortcut" id="returningShortcut">Already registered? Enter account number <svg><use href="#right"/></svg></button>
 <div id="fine" class="fine">Partner link · We may earn commission. Real trading carries risk.</div>
 </div></section>
 <section class="wrap tableZone" id="standings">
@@ -47,12 +59,29 @@
 <article id="register-exness"><small>01</small><h3>Register first</h3><p id="partnerIntro">Register directly with Exness through our partner link. Exness checks your eligibility. The arena does not require a deposit.</p>
 <button id="partnerOpen" class="btn gold">Register with Exness <svg><use href="#out"/></svg></button>
 <p id="disclosure">Partner link · We may earn commission on qualifying referrals. 18+ only.</p></article>
-<article><small>02</small><h3>Unlock with your account</h3><p>Enter your Exness trading account number. A match with our referral report unlocks the download immediately.</p>
+<article><small>02</small><h3>Unlock with your account</h3><p>Already registered? Enter your Exness MT5 account number in any browser. A match with our referral report unlocks the download immediately.</p>
 <button class="btn ghost" id="apply">Enter account number <svg><use href="#right"/></svg></button>
 <div id="status" role="status"></div></article>
 <article><small>03</small><h3>Run it locally</h3><p>Start in analysis mode on Windows. Choose an Exness MT5 demo or real account and use your own Gemini API key.</p>
 <form action="/api/kit" method="post" id="download"><button class="btn ghost" id="getKit" disabled>Verify to download</button></form>
 <p class="micro">Windows x64 · Python 3.11</p></article></div>
+<div class="panel kitDetails" id="kitDetails">
+<div class="kitCol">
+<div class="micro">What's inside the starter kit</div>
+<h3>6 files in Gemini-MT5-Starter.zip</h3>
+<ul class="kitFiles"><li><code>Start.cmd</code></li><li><code>agent.py</code></li><li><code>requirements.txt</code></li><li><code>README.md</code></li><li><code>test_agent.py</code></li><li><code>LICENSE</code></li></ul>
+<p class="kitNote">Separate from the competition strategy and cannot reproduce live or competition results. Supports Gemini only; Claude, OpenAI, and Grok are broadcast-only and not included.</p>
+</div>
+<div class="kitCol">
+<div class="micro">Pre-flight checklist</div>
+<ul class="kitCheck">
+<li>Windows x64 PC with Python 3.11 installed</li>
+<li>Exness MT5 terminal logged into a demo or real account</li>
+<li>Your own Gemini API key running locally on your PC (provider fees may apply)</li>
+<li>Starts in analysis-first Mode 1 (reads 30 closed M5 candles and sends no orders)</li>
+</ul>
+</div>
+</div>
 </section>
 <section class="wrap setup" id="connect">
 <div class="sectionTitle"><h2><span class="slashes">//</span> Connect your AI</h2></div>
@@ -79,7 +108,11 @@
 <details><summary>Who runs the arena?</summary><p>AI Arena Trades is an independent research and entertainment project. The hosts are AI-generated. Model and company names identify the competing teams. They do not imply endorsement by their developers.</p></details>
 </div></section>
 </main>
-<footer><div class="wrap"><div class="footbar"><a href="#arena" class="logo"><img alt="" src="/assets/mark.svg" width="35" height="30">AI Arena <em>Trades</em></a><a class="footlink" href="https://www.youtube.com/channel/UC7IaMxOwBeU3-cH1epua3oQ" target="_blank" rel="noopener">YouTube channel <svg><use href="#out"/></svg></a></div>
+<div class="mobileBar" id="mobileBar" aria-label="Quick actions">
+<button type="button" class="btn watch"><svg><use href="#play"/></svg> <span>Watch live</span></button>
+<a class="btn gold" href="#demo">Get started <svg><use href="#right"/></svg></a>
+</div>
+<footer><div class="wrap"><div class="footbar"><a href="#arena" class="logo"><img alt="" src="/assets/mark.svg" width="35" height="30">AI Arena <em>Trades</em></a><a class="footlink" href="https://www.youtube.com/channel/UC7IaMxOwBeU3-cH1epua3oQ/live" target="_blank" rel="noopener">YouTube channel <svg><use href="#out"/></svg></a></div>
 <p>Research and education only. Nothing here is investment advice or a signal to trade. Trading leveraged CFDs involves a high risk of losing money. Simulations do not capture every cost or risk of live trading.</p>
 <p>This channel is not owned or operated by Exness.</p><p>© 2026 AI Arena Trades · Independent project</p></div></footer>
 <dialog id="video" aria-labelledby="videoTitle"><div class="dialogTop"><h3 id="videoTitle">AI Arena Trades</h3><button class="x" aria-label="Close video" data-close><svg><use href="#close"/></svg></button></div>
@@ -101,6 +134,10 @@
 <button type="submit" class="btn gold" id="verify">Verify and unlock</button>
 </form>
 <p id="verification" role="status" aria-live="polite"></p>
+<div id="recoveryNote" class="recoveryNote" hidden>
+<p id="recoveryText"></p>
+<button type="button" class="footlink" id="recoveryAction" hidden>Go to Step 01: Register with Exness <svg><use href="#right"/></svg></button>
+</div>
 <button type="button" class="footlink" id="manual" hidden>Request manual review</button>
 <form id="requestForm" hidden><label class="field">Date you registered with Exness <input name="date" type="date" required></label>
 <label class="field">Last 6 digits of your trading account number <input name="suffix" inputmode="numeric" autocomplete="off" maxlength="6" pattern="[0-9]{6}" required></label>
@@ -110,5 +147,5 @@
 <form action="/api/kit" method="post" id="directKit" hidden><button class="btn gold">Download Gemini kit ↓</button></form>
 <button class="footlink" id="erase" hidden>Delete my request and access</button>
 </dialog>
-<noscript>Enable JavaScript to view results, or <a href="https://www.youtube.com/watch?v=4cNRzbFPfe4">watch the competition on YouTube</a>.</noscript>
+<noscript>Enable JavaScript to view results, or <a href="https://www.youtube.com/channel/UC7IaMxOwBeU3-cH1epua3oQ/live">watch the competition on YouTube</a>.</noscript>
 </body></html>

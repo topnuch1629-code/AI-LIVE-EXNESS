@@ -3,11 +3,12 @@ import assert from 'node:assert/strict'
 import {generateKeyPairSync,verify} from 'node:crypto'
 import {preferred} from '../public/js/language.mjs'
 import {handle,purge} from '../netlify/functions/partner.mjs'
+import {teams} from '../public/js/core.mjs'
 import {mockDB,mockArchive} from '../scripts/mock.mjs'
 import locale from '../netlify/functions/locale.mjs'
 const clock=Date.parse('2026-12-21T09:10:00Z')
 const base='https://unit.example',account='123456789'
-function setup(rows=[],remote=true,archive=mockArchive){
+function setup(rows=[],remote=true,archive=mockArchive,metricsDb=null){
  const db=mockDB()
  const {privateKey,publicKey}=generateKeyPairSync('ed25519')
  const env={ARENA_SESSION_KEY:'x'.repeat(40),ARENA_REVIEW_KEY:'y'.repeat(40),EXNESS_PARTNER_URL:'https://one.toexness.com/a/mock'}
@@ -24,7 +25,7 @@ function setup(rows=[],remote=true,archive=mockArchive){
    const headers={cookie,origin:base}
    if(owner)headers.authorization='Bearer '+env.ARENA_REVIEW_KEY
    const req=new Request(base+'/api/'+route,{headers,...(route==='access'?{}:{method:'POST',body:route==='review'?JSON.stringify(fields):new URLSearchParams(fields)})})
-   const r=await handle(req,{ip:'192.0.2.5'},db,env,at,send,archive)
+   const r=await handle(req,{ip:'192.0.2.5'},db,env,at,send,archive,metricsDb)
    if(r.headers.has('set-cookie'))cookie=r.headers.get('set-cookie').split(';')[0]
    return r
  }
@@ -146,4 +147,109 @@ test('a production build contains the verified server artifact and keeps it outs
    const file=await readFile(entry.parentPath+'/'+entry.name)
    assert.ok(!file.includes(data)&&!file.includes(kit)&&!file.includes(descriptor.zip),'Private archive in published files')
  }
+})
+test('enforces 2048-byte streamed body limit without content-length while allowing 40x20-digit roster and bodyless erase',async()=>{
+ const {call}=setup([])
+ const accounts=Array.from({length:40},(_,i)=>'1'+String(i).padStart(19,'0'))
+ const okRoster=await call('review',{action:'roster',checked:true,accounts},true)
+ assert.equal(okRoster.status,200)
+ assert.deepEqual(await okRoster.json(),{count:40})
+ assert.equal((await call('erase')).status,200)
+ const env={ARENA_SESSION_KEY:'x'.repeat(40),ARENA_REVIEW_KEY:'y'.repeat(40),EXNESS_PARTNER_URL:'https://one.toexness.com/a/mock'}
+ const stream=new ReadableStream({start(c){c.enqueue(new TextEncoder().encode('a'.repeat(2049)));c.close()}})
+ const bigReq=new Request(base+'/api/verify-account',{method:'POST',headers:{origin:base,'content-type':'application/x-www-form-urlencoded'},body:stream,duplex:'half'})
+ assert.equal(bigReq.headers.get('content-length'),null)
+ const res=await handle(bigReq,{ip:'192.0.2.5'},mockDB(),env,clock)
+ assert.equal(res.status,413)
+})
+test('rate limiting handles undefined ctx safely without trusting x-forwarded-for',async()=>{
+ const db=mockDB()
+ const env={ARENA_SESSION_KEY:'x'.repeat(40),ARENA_REVIEW_KEY:'y'.repeat(40),EXNESS_PARTNER_URL:'https://one.toexness.com/a/mock'}
+ const send=async()=>Response.json({data:[]})
+ for(let i=0;i<6;i++){
+  const req=new Request(base+'/api/verify-account',{method:'POST',headers:{origin:base,'content-type':'application/x-www-form-urlencoded','x-forwarded-for':'198.51.100.'+i},body:new URLSearchParams({account,consent:'on'})})
+  const res=await handle(req,undefined,db,env,clock,send,mockArchive)
+  assert.equal(res.status,503)
+ }
+ const seventh=new Request(base+'/api/verify-account',{method:'POST',headers:{origin:base,'content-type':'application/x-www-form-urlencoded','x-forwarded-for':'203.0.113.9'},body:new URLSearchParams({account,consent:'on'})})
+ assert.equal((await handle(seventh,undefined,db,env,clock,send,mockArchive)).status,429)
+})
+test('purge paginates and batches deletion across pages',async()=>{
+ const db=mockDB(5)
+ for(let i=0;i<18;i++)await db.setJSON('requests/r'+i,{expires:clock-1})
+ for(let i=0;i<7;i++)await db.setJSON('limits/l'+i,{expires:clock-1})
+ await db.setJSON('requests/keep',{expires:clock+60000})
+ await db.setJSON('limits/keep',{expires:clock+60000})
+ await purge(db,clock)
+ const remaining=(await db.list()).blobs.map(b=>b.key).sort()
+ assert.deepEqual(remaining,['limits/keep','requests/keep'])
+})
+
+test('daily aggregate metrics increment cleanly with zero PII and leave arena-access-v1 untouched',async()=>{
+ const metricsDb=mockDB()
+ const unmatched=setup([],true,mockArchive,metricsDb)
+ assert.equal((await unmatched.call('register',{eligible:'yes'})).status,303)
+ for(let i=0;i<6;i++)assert.equal((await unmatched.check()).status,200)
+ assert.equal((await unmatched.check()).status,429)
+ assert.equal((await unmatched.call('request',{date:'2026-12-21',suffix:'654321',consent:'on'})).status,201)
+ const off=setup('offline',true,mockArchive,metricsDb)
+ assert.equal((await off.check()).status,503)
+ const ok=setup([{client_account:account,partner_code:'mock'}],true,mockArchive,metricsDb)
+ assert.equal((await (await ok.check()).json()).state,'approved')
+ assert.equal((await ok.call('kit')).status,200)
+ assert.equal((await ok.call('review',{action:'metrics'})).status,401)
+ const res=await ok.call('review',{action:'metrics'},true)
+ assert.equal(res.status,200)
+ const body=await res.json()
+ assert.equal(body.available,true)
+ assert.deepEqual(body.days,[{date:'2026-12-21',register:1,verify_match:1,verify_unmatched:6,verify_limited:1,verify_offline:1,request:1,kit:1}])
+ const metricBlobs=(await metricsDb.list()).blobs
+ assert.deepEqual(metricBlobs.map(b=>b.key),['daily/2026-12-21'])
+ const serialized=JSON.stringify(await metricsDb.get('daily/2026-12-21'))
+ assert.ok(!serialized.includes(account)&&!serialized.includes('192.0.2.5')&&!serialized.includes('654321'))
+ assert.equal((await ok.db.list({prefix:'daily/'})).blobs.length,0)
+ await purge(unmatched.db,clock+31*86400000)
+ assert.equal((await unmatched.db.list()).blobs.length,0)
+ assert.equal((await metricsDb.list()).blobs.length,1)
+})
+test('metrics failures and bounded CAS collisions fail open without blocking visitor flows',async()=>{
+ const broken={
+   async getWithMetadata(){throw Error('boom')},
+   async setJSON(){throw Error('boom')},
+   async list(){throw Error('boom')},
+   async get(){throw Error('boom')}
+ }
+ const s1=setup([{client_account:account,partner_code:'mock'}],true,mockArchive,broken)
+ assert.equal((await s1.call('register',{eligible:'yes'})).status,303)
+ assert.equal((await (await s1.check()).json()).state,'approved')
+ assert.equal((await s1.call('kit')).status,200)
+ assert.deepEqual(await (await s1.call('review',{action:'metrics'},true)).json(),{available:false,days:[]})
+ let writes=0
+ const colliding={
+   async getWithMetadata(){return null},
+   async setJSON(){writes++;return {modified:false}},
+   async list(){return {blobs:[]}},
+   async get(){return null}
+ }
+ const s2=setup([{client_account:account,partner_code:'mock'}],true,mockArchive,colliding)
+ assert.equal((await (await s2.check()).json()).state,'approved')
+ assert.equal(writes,3)
+})
+test('onboarding UI preserves MT5 input, differentiates errors, documents starter kit and keeps presenters unchanged',async()=>{
+ const {readFile}=await import('node:fs/promises')
+ const app=await readFile(new URL('../public/js/app.mjs',import.meta.url),'utf8')
+ const html=await readFile(new URL('../public/index.html',import.meta.url),'utf8')
+ const core=await readFile(new URL('../public/js/core.mjs',import.meta.url),'utf8')
+ const submitBlock=app.slice(app.indexOf("$('#accountForm').onsubmit"))
+ assert.ok(submitBlock.indexOf("fetch('/api/verify-account'")<submitBlock.indexOf('form.reset()'))
+ assert.ok(submitBlock.includes('.json().catch(()=>({}))'))
+ assert.ok(app.includes("$('#verification').dataset.state=verification"))
+ assert.ok(app.includes('CGNAT'))
+ assert.ok(app.includes("timeZoneName:'short'")&&app.includes("' UTC'"))
+ assert.ok(app.includes("$('#returningShortcut').onclick"))
+ assert.ok(app.includes("$('#request').close();$('#register-exness').scrollIntoView"))
+ for(const host of ['Cole','Miller','Kin','Jane'])assert.ok(core.includes(`host:'${host}'`))
+ for(const f of ['Start.cmd','agent.py','requirements.txt','README.md','test_agent.py','LICENSE'])assert.ok(html.includes(f))
+ assert.ok(!html.includes('demo-agent'))
+ for(const id of ['returningShortcut','kitDetails','recoveryNote','mobileBar'])assert.ok(html.includes(`id="${id}"`))
 })
