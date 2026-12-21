@@ -148,3 +148,33 @@ html[lang=th] .telemetryChip{font-size:12px}
   .neutralCard h3{font-size:18px}
   .neutralCard .btn{width:100%}
 }
+
+/* feat/customer-onboarding */
+.returningShortcut{color:var(--sky);margin:0 0 14px;font-size:14px;gap:6px;text-align:left}
+html[lang=th] .returningShortcut{font-size:15px}
+.kitDetails{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-top:18px;padding:clamp(20px,2.4vw,34px)}
+.kitCol h3{font-size:21px;margin:10px 0 14px}
+.kitFiles{list-style:none;padding:0;margin:0 0 14px;display:flex;flex-wrap:wrap;gap:8px}
+.kitFiles li{padding:4px 10px;border:1px solid #2b4058;border-radius:6px;background:#0a1421;font:500 13px Plex,monospace;color:var(--sky)}
+.kitNote{font-size:13px;line-height:1.6;color:var(--muted)}
+.kitCheck{margin:12px 0 0;padding-left:18px;display:grid;gap:9px;font-size:14px;line-height:1.55;color:#c7d5e8}
+html[lang=th] .kitCheck,html[lang=th] .kitNote{font-size:15px}
+.recoveryNote{margin-top:14px;padding:13px 15px;border:1px solid #2b4058;border-radius:9px;background:#0c1624}
+#request .recoveryNote p{margin:0;font-size:13px;line-height:1.6;color:#bfd0e6}
+#recoveryAction{margin-top:10px;color:var(--sky);font-size:13px}
+#verification[data-state=unmatched]{color:var(--gold);border:1px solid #59441d;background:#1e1a12}
+#verification[data-state=offline],#verification[data-state=checking]{color:var(--sky);border:1px solid #254b63;background:#10202e}
+#verification[data-state=limited],#verification[data-state=cookies],#verification[data-state=failed]{color:var(--red);border:1px solid #6b2f39;background:#24131a}
+.mobileBar{display:none}
+@media(max-width:740px){
+  .returningShortcut{justify-content:center;text-align:center;margin-bottom:12px}
+  .kitDetails{grid-template-columns:1fr;gap:18px}
+  .health,html[lang=th] .health{max-width:185px;text-align:right;line-height:1.38}
+  .mobileBar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:20;gap:10px;padding:10px var(--gutter) calc(10px + env(safe-area-inset-bottom,0px));background:#080e18f2;border-top:1px solid #26374a;backdrop-filter:blur(8px)}
+  .mobileBar .btn{flex:1;min-height:44px;padding:0 12px;font-size:13px}
+  html[lang=th] .mobileBar .btn{font-size:14px}
+  footer{padding-bottom:calc(35px + 74px + env(safe-area-inset-bottom,0px))}
+}
+@media(max-width:470px){
+  .health,html[lang=th] .health{max-width:170px}
+}
