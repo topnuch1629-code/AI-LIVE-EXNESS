@@ -107,3 +107,44 @@ textarea{color:white;background:#080e18;border:1px solid #58718b;width:100%;disp
 @media(max-width:740px){html[lang=th] .pitch>p{max-width:430px;font-size:16px;text-wrap:pretty}html[lang=th] .pitch h1{font-size:clamp(48px,12vw,64px);line-height:1.05}html[lang=th] h2{font-size:clamp(22px,5.75vw,30px)}html[lang=th] .fine{max-width:325px}html[lang=th] .kicker{font-size:13px}html[lang=th] .resultcard small{font-size:12px}html[lang=th] .health{font-size:10px;max-width:149px}html[lang=th] .sectionTitle{gap:8px}html[lang=th] .note{font-size:13px}.langs button{font-size:12px;min-width:34px;min-height:30px}.langs button[lang=th]{font-size:14px}.tools{gap:8px}}
 @media(max-width:590px){.topWatch span{display:none}.topWatch{width:39px;padding:0}.topWatch svg{width:22px}.tools>.footlink{font-size:11px;max-width:66px;line-height:1.4}html[lang=th] .cta .btn{font-size:14px}.tools{gap:6px}}
 @media(max-width:380px){.nav .logo{font-size:17px}.nav .logo img{width:23px;margin-right:1px}.langs button{min-width:30px}.topWatch{width:33px}html[lang=th] .cta .btn{font-size:13px}.tools>.footlink{max-width:56px;font-size:10px}html[lang=th] .footbar{flex-wrap:wrap;gap:16px}}
+
+/* feat/ai-comparison */
+.modelTag{display:inline-block;margin-top:6px;padding:2px 8px;border-radius:999px;border:1px solid #304760;background:#0a1626;color:#c3d7f0;font:500 11px/1.4 Plex,monospace;letter-spacing:.02em;text-transform:none}
+.resultcard>.costbar,.resultcard>.telemetry{grid-column:1/-1;border-left:0;border-top:1px solid #223247;padding:15px clamp(17px,3vw,45px) 0;margin-top:18px}
+.resultcard>.telemetry{margin-top:13px;padding-top:13px;border-top-color:#1c2b3e;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.costbarHead,.costbarLegend{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;font:500 12px/1.45 Plex,monospace;color:#b8c9de}
+.costbarHead span:first-child{color:#d8e6f8;letter-spacing:.05em;text-transform:uppercase;font-size:11px}
+.costbarTrack{display:flex;height:9px;margin:9px 0;border-radius:999px;overflow:hidden;background:#07101b;border:1px solid #27394f}
+.costbarFill{display:block;height:100%}
+.costbarNet{background:linear-gradient(90deg,#25bf93,var(--mint))}
+.costbarCost{background:linear-gradient(90deg,#f59f3d,var(--gold))}
+.costbarLegend{font-size:11px;color:#a9bbd2}
+.costbarLegend i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;vertical-align:middle}
+.legendNet i{background:var(--mint)}
+.legendCost i{background:var(--gold)}
+.telemetryChip{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:8px;background:#091320;border:1px solid #24364c;font:500 11px/1.35 Plex,monospace;color:#9fb2ca}
+.telemetryChip b{font:600 12px/1.3 Plex,monospace;color:var(--light);letter-spacing:-.01em}
+.telemetryMode{border-color:#2c4460;color:#b7d4f2}
+.neutralCard{padding:24px clamp(18px,3vw,32px);display:flex;align-items:center;justify-content:space-between;gap:22px;flex-wrap:wrap;border-left:4px solid var(--sky);background:linear-gradient(115deg,#102135,#0f1a29 55%,#0d1725)}
+.neutralBody{display:flex;align-items:flex-start;gap:18px;flex:1 1 420px}
+.neutralBadge{flex-shrink:0;min-width:68px;padding:10px 12px;border-radius:10px;border:1px solid #35506d;background:#08121f;text-align:center;font:italic 800 22px/1 Barlow,sans-serif;color:var(--sky);letter-spacing:.02em}
+.neutralCard h3{font-size:21px;line-height:1.28;letter-spacing:-.02em;margin-bottom:7px}
+.neutralCard p{font-size:14px;line-height:1.55;color:#bcc9dc}
+.neutralCard .neutralNote{margin-top:8px;font-size:12px;color:var(--muted)}
+html[lang=th] .costbarHead,html[lang=th] .costbarLegend,html[lang=th] .telemetryChip{font-family:Manrope,ArenaThai,sans-serif}
+html[lang=th] .costbarHead span:first-child{font-size:13px;font-weight:700;letter-spacing:0}
+html[lang=th] .costbarLegend{font-size:12px}
+html[lang=th] .telemetryChip{font-size:12px}
+@media(max-width:740px){
+  .team div{flex-wrap:wrap;row-gap:4px}
+  .modelTag{margin-top:0;font-size:10px}
+  .resultcard>.costbar,.resultcard>.telemetry{padding:14px 16px;margin-top:0}
+  .resultcard>.telemetry{padding-top:12px;gap:6px}
+  .costbarHead,.costbarLegend{font-size:11px}
+  .telemetryChip{padding:4px 8px;font-size:10px}
+  .telemetryChip b{font-size:11px}
+  .neutralCard{padding:20px 16px;gap:16px}
+  .neutralBody{flex-direction:column;gap:12px}
+  .neutralCard h3{font-size:18px}
+  .neutralCard .btn{width:100%}
+}

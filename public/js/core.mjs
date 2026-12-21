@@ -12,7 +12,19 @@ export function leaderboard(data) {
     const cost=Math.round(b.apiTotal*10000)/10000
     const net=Math.round((gross-cost)*100)/100
     if(![net,gross,cost].every(Number.isFinite))throw Error('Invalid amount')
-    return {id:b.id,gross,cost,net}
+    const row={id:b.id,gross,cost,net}
+    if(typeof b.model==='string'&&b.model.trim())row.model=b.model.trim()
+    if(Number.isFinite(b.apiToday)&&b.apiToday>=0)row.apiToday=Math.round(b.apiToday*10000)/10000
+    if(Number.isFinite(b.apiCap)&&b.apiCap>0)row.apiCap=Math.round(b.apiCap*10000)/10000
+    if(Number.isInteger(b.wins)&&b.wins>=0)row.wins=b.wins
+    if(Number.isInteger(b.losses)&&b.losses>=0)row.losses=b.losses
+    if(Number.isInteger(b.entries)&&b.entries>=0)row.entries=b.entries
+    if(Number.isInteger(b.cycles)&&b.cycles>=0)row.cycles=b.cycles
+    if(Number.isFinite(b.profitFactor)&&b.profitFactor>=0)row.profitFactor=Math.round(b.profitFactor*100)/100
+    if(Number.isFinite(b.bestTrade))row.bestTrade=Math.round(b.bestTrade*100)/100
+    if(Array.isArray(b.openPositions))row.openPositions=b.openPositions.length
+    if(typeof b.budgetMode==='string'&&b.budgetMode.trim())row.budgetMode=b.budgetMode.trim()
+    return row
   })
   return {stamp,total:all.length,rows:all.filter(b=>b.net>0).sort((a,b)=>b.net-a.net)}
 }

@@ -4,17 +4,53 @@ const $=s=>document.querySelector(s)
 const mark=name=>'<img alt="" width="32" height="32" src="/assets/team-'+name+'.png">'
 $('#hosts').innerHTML=Object.keys(teams).map(n=>`<span class="identity" style="--c:${teams[n].color}">${mark(n)}<span><strong>${teams[n].host}</strong><small>${n}</small></span></span>`).join('')
 let scores,fetching=false
-const valid=r=>Object.hasOwn(teams,r.id)&&[r.net,r.gross,r.cost].every(Number.isFinite)&&r.net>0&&r.cost>=0&&Math.round((r.gross-r.cost)*100)/100===r.net
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))
+const optStr=v=>v===undefined||(typeof v==='string'&&v.trim().length>0)
+const optInt=v=>v===undefined||(Number.isInteger(v)&&v>=0)
+const valid=r=>r&&typeof r==='object'&&Object.hasOwn(teams,r.id)&&[r.net,r.gross,r.cost].every(Number.isFinite)&&r.net>0&&r.cost>=0&&Math.round((r.gross-r.cost)*100)/100===r.net&&optStr(r.model)&&optStr(r.budgetMode)&&(r.apiToday===undefined||(Number.isFinite(r.apiToday)&&r.apiToday>=0))&&(r.apiCap===undefined||(Number.isFinite(r.apiCap)&&r.apiCap>0))&&optInt(r.wins)&&optInt(r.losses)&&optInt(r.entries)&&optInt(r.cycles)&&(r.profitFactor===undefined||(Number.isFinite(r.profitFactor)&&r.profitFactor>=0))&&(r.bestTrade===undefined||Number.isFinite(r.bestTrade))&&optInt(r.openPositions)
 function render(){
   const fresh=current(scores?.stamp)
   $('#health').classList.toggle('on',fresh)
   $('#health').textContent=fresh?new Date(scores.stamp).toISOString().slice(11,19)+t(' UTC · DEMO',' UTC · ทดลอง'):t('Feed paused','รอข้อมูลใหม่')
-  $('#teams').innerHTML=!fresh?'<div class="panel muted">'+t('Waiting for fresh competition data. No results displayed.','กำลังรอข้อมูลล่าสุดจากสนามแข่งขัน')+'</div>':!scores.rows.length?'<div class="panel muted">'+t('No team in the spotlight right now. Watch the full competition on YouTube.','ตอนนี้ยังไม่มีทีมเด่น ติดตามการแข่งขันทุกทีมได้ที่ YouTube')+'</div>':scores.rows.map(r=>
+  const modeLabel=m=>m==='NORMAL_24H_PACE'?t('24h normal pace','รอบปกติ 24 ชม.'):m.replace(/_/g,' ').toLowerCase()
+  const costBar=r=>{
+    const costPct=r.gross>0?Math.min(100,Math.max(0,(r.cost/r.gross)*100)):0
+    const netPct=Math.max(0,100-costPct)
+    const costFill=r.cost>0&&r.gross>0?Math.min(100,Math.max(costPct,1.8)):0
+    const netFill=100-costFill
+    const costTxt=r.cost>0&&costPct<0.1?'<0.1%':costPct.toFixed(1)+'%'
+    return `<div class="costbar">
+      <div class="costbarHead"><span>${t('Trading P&amp;L vs API cost','กำไรเทรดเทียบค่า API')}</span><span>${cash(r.gross,false)} ${t('gross','ขั้นต้น')} · ${netPct.toFixed(1)}% ${t('kept','คงเหลือ')}</span></div>
+      <div class="costbarTrack" role="img" aria-label="${esc(t(`Net kept ${netPct.toFixed(1)}%, API cost ${costTxt}`,`สุทธิคงเหลือ ${netPct.toFixed(1)}%, ค่า API ${costTxt}`))}">
+        <span class="costbarFill costbarNet" style="width:${netFill.toFixed(2)}%"></span>${costFill>0?`<span class="costbarFill costbarCost" style="width:${costFill.toFixed(2)}%"></span>`:''}
+      </div>
+      <div class="costbarLegend"><span class="legendNet"><i aria-hidden="true"></i>${t('Net kept','สุทธิคงเหลือ')} ${cash(r.net,false)} (${netPct.toFixed(1)}%)</span><span class="legendCost"><i aria-hidden="true"></i>${t('API cost','ค่า API')} ${cash(r.cost,false,4)} (${costTxt})</span></div>
+    </div>`
+  }
+  const telemetryStrip=r=>{
+    const chips=[]
+    if(r.wins!==undefined&&r.losses!==undefined)chips.push(`<span class="telemetryChip"><span>${t('W / L','ชนะ / แพ้')}</span><b>${r.wins} / ${r.losses}</b></span>`)
+    else if(r.wins!==undefined)chips.push(`<span class="telemetryChip"><span>${t('Wins','ชนะ')}</span><b>${r.wins}</b></span>`)
+    else if(r.losses!==undefined)chips.push(`<span class="telemetryChip"><span>${t('Losses','แพ้')}</span><b>${r.losses}</b></span>`)
+    if(r.entries!==undefined&&r.cycles!==undefined)chips.push(`<span class="telemetryChip"><span>${t('Entries / cycles','เข้าเทรด / รอบ')}</span><b>${r.entries} / ${r.cycles}</b></span>`)
+    else if(r.entries!==undefined)chips.push(`<span class="telemetryChip"><span>${t('Entries','เข้าเทรด')}</span><b>${r.entries}</b></span>`)
+    else if(r.cycles!==undefined)chips.push(`<span class="telemetryChip"><span>${t('Cycles','รอบ')}</span><b>${r.cycles}</b></span>`)
+    if(r.profitFactor!==undefined)chips.push(`<span class="telemetryChip"><span>${t('PF','PF')}</span><b>${r.profitFactor.toFixed(2)}</b></span>`)
+    if(r.bestTrade!==undefined)chips.push(`<span class="telemetryChip"><span>${t('Best trade','ไม้ดีสุด')}</span><b>${cash(r.bestTrade)}</b></span>`)
+    if(r.openPositions!==undefined)chips.push(`<span class="telemetryChip"><span>${t('Open','เปิดอยู่')}</span><b>${r.openPositions}</b></span>`)
+    if(r.apiToday!==undefined&&r.apiCap!==undefined)chips.push(`<span class="telemetryChip"><span>${t('API today / cap','API วันนี้ / เพดาน')}</span><b>${cash(r.apiToday,false,2)} / ${cash(r.apiCap,false,Number.isInteger(r.apiCap)?0:2)}</b></span>`)
+    else if(r.apiToday!==undefined)chips.push(`<span class="telemetryChip"><span>${t('API today','API วันนี้')}</span><b>${cash(r.apiToday,false,2)}</b></span>`)
+    else if(r.apiCap!==undefined)chips.push(`<span class="telemetryChip"><span>${t('API cap','เพดาน API')}</span><b>${cash(r.apiCap,false,Number.isInteger(r.apiCap)?0:2)}</b></span>`)
+    if(r.budgetMode)chips.push(`<span class="telemetryChip telemetryMode"><span>${t('Pace','จังหวะงบ')}</span><b>${esc(modeLabel(r.budgetMode))}</b></span>`)
+    return chips.length?`<div class="telemetry">${chips.join('')}</div>`:''
+  }
+  $('#teams').innerHTML=!fresh?'<div class="panel muted">'+t('Waiting for fresh competition data. No results displayed.','กำลังรอข้อมูลล่าสุดจากสนามแข่งขัน')+'</div>':!scores.rows.length?`<article class="panel neutralCard"><div class="neutralBody"><div class="neutralBadge" aria-hidden="true">0 / 4</div><div><h3>${t('0 of 4 teams are currently positive after API costs','0 จาก 4 ทีมมีกำไรสุทธิหลังหักค่า API ในขณะนี้')}</h3><p>${t('The spotlight only features teams above break-even after cumulative API costs, so no team cards are displayed right now.','หน้านี้แสดงเฉพาะทีมที่มียอดสุทธิเป็นบวกหลังหักค่า API สะสม จึงยังไม่แสดงการ์ดทีมเด่นในขณะนี้')}</p><p class="neutralNote">${t('Virtual funds · Simulation results do not predict returns.','ใช้เงินจำลอง · ผลจากบัญชีจำลองไม่รับประกันผลตอบแทนในอนาคต')}</p></div></div><button type="button" class="btn gold watch">${t('Watch all four teams on YouTube','ดูครบทั้ง 4 ทีมบน YouTube')}</button></article>`:scores.rows.map(r=>
     `<article class="panel resultcard" style="--c:${teams[r.id].color}">
-      <div class="team">${mark(r.id)}<div><h3>${r.id}</h3><small>${t('Team','ทีม')} ${teams[r.id].host}</small></div></div>
+      <div class="team">${mark(r.id)}<div><h3>${r.id}</h3><small>${t('Team','ทีม')} ${teams[r.id].host}</small>${r.model?`<span class="modelTag">${esc(r.model)}</span>`:''}</div></div>
       <div><small>${t('Trading P&amp;L','กำไรขาดทุน')}</small><strong>${cash(r.gross)}</strong></div>
       <div><small>${t('API cost','ค่า API')}</small><strong>${cash(r.cost,false,4)}</strong></div>
-      <div class="total"><small>${t('Net after API','สุทธิหลังหักค่า API')}</small><strong>${cash(r.net)}</strong></div></article>`).join('')
+      <div class="total"><small>${t('Net after API','สุทธิหลังหักค่า API')}</small><strong>${cash(r.net)}</strong></div>${costBar(r)}${telemetryStrip(r)}</article>`).join('')
+  const teamWatch=$('#teams .watch');if(teamWatch)teamWatch.onclick=()=>$('.topWatch')?.click()
   $('#basis').textContent=(fresh?t(scores.rows.length+' of 4 teams featured · ','แสดง '+scores.rows.length+' จาก 4 ทีม · '):'')+t('Virtual funds · Includes open trades · Past results do not predict returns.','ใช้เงินจำลอง · รวมออร์เดอร์ที่ยังเปิดอยู่ · ผลในอดีตไม่รับประกันผลตอบแทนในอนาคต')
 }
 async function refresh(){
