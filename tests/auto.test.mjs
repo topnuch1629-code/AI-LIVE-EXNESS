@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import {generateKeyPairSync,verify} from 'node:crypto'
 import {preferred} from '../public/js/language.mjs'
 import {handle,purge} from '../netlify/functions/partner.mjs'
+import {teams} from '../public/js/core.mjs'
 import {mockDB,mockArchive} from '../scripts/mock.mjs'
 import locale from '../netlify/functions/locale.mjs'
 const clock=Date.parse('2026-12-21T09:10:00Z')
@@ -146,4 +147,40 @@ test('a production build contains the verified server artifact and keeps it outs
    const file=await readFile(entry.parentPath+'/'+entry.name)
    assert.ok(!file.includes(data)&&!file.includes(kit)&&!file.includes(descriptor.zip),'Private archive in published files')
  }
+})
+test('enforces 2048-byte streamed body limit without content-length while allowing 40x20-digit roster and bodyless erase',async()=>{
+ const {call}=setup([])
+ const accounts=Array.from({length:40},(_,i)=>'1'+String(i).padStart(19,'0'))
+ const okRoster=await call('review',{action:'roster',checked:true,accounts},true)
+ assert.equal(okRoster.status,200)
+ assert.deepEqual(await okRoster.json(),{count:40})
+ assert.equal((await call('erase')).status,200)
+ const env={ARENA_SESSION_KEY:'x'.repeat(40),ARENA_REVIEW_KEY:'y'.repeat(40),EXNESS_PARTNER_URL:'https://one.toexness.com/a/mock'}
+ const stream=new ReadableStream({start(c){c.enqueue(new TextEncoder().encode('a'.repeat(2049)));c.close()}})
+ const bigReq=new Request(base+'/api/verify-account',{method:'POST',headers:{origin:base,'content-type':'application/x-www-form-urlencoded'},body:stream,duplex:'half'})
+ assert.equal(bigReq.headers.get('content-length'),null)
+ const res=await handle(bigReq,{ip:'192.0.2.5'},mockDB(),env,clock)
+ assert.equal(res.status,413)
+})
+test('rate limiting handles undefined ctx safely without trusting x-forwarded-for',async()=>{
+ const db=mockDB()
+ const env={ARENA_SESSION_KEY:'x'.repeat(40),ARENA_REVIEW_KEY:'y'.repeat(40),EXNESS_PARTNER_URL:'https://one.toexness.com/a/mock'}
+ const send=async()=>Response.json({data:[]})
+ for(let i=0;i<6;i++){
+  const req=new Request(base+'/api/verify-account',{method:'POST',headers:{origin:base,'content-type':'application/x-www-form-urlencoded','x-forwarded-for':'198.51.100.'+i},body:new URLSearchParams({account,consent:'on'})})
+  const res=await handle(req,undefined,db,env,clock,send,mockArchive)
+  assert.equal(res.status,503)
+ }
+ const seventh=new Request(base+'/api/verify-account',{method:'POST',headers:{origin:base,'content-type':'application/x-www-form-urlencoded','x-forwarded-for':'203.0.113.9'},body:new URLSearchParams({account,consent:'on'})})
+ assert.equal((await handle(seventh,undefined,db,env,clock,send,mockArchive)).status,429)
+})
+test('purge paginates and batches deletion across pages',async()=>{
+ const db=mockDB(5)
+ for(let i=0;i<18;i++)await db.setJSON('requests/r'+i,{expires:clock-1})
+ for(let i=0;i<7;i++)await db.setJSON('limits/l'+i,{expires:clock-1})
+ await db.setJSON('requests/keep',{expires:clock+60000})
+ await db.setJSON('limits/keep',{expires:clock+60000})
+ await purge(db,clock)
+ const remaining=(await db.list()).blobs.map(b=>b.key).sort()
+ assert.deepEqual(remaining,['limits/keep','requests/keep'])
 })

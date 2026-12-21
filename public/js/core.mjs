@@ -7,8 +7,7 @@ export function leaderboard(data) {
   const stamp=Date.parse(data.updated_at_utc)
   if (!Number.isFinite(stamp)||data.bots.length!==4||new Set(data.bots.map(b=>b.id)).size!==4) throw Error('Incomplete feed')
   const all=data.bots.map(b=>{
-    if(!Object.hasOwn(teams,b.id)||![b.balance,b.floating,b.apiTotal].every(Number.isFinite)||b.apiTotal<0||
-      (b.history?.length&&b.history[0]!==10000))throw Error('Invalid team')
+    if(!Object.hasOwn(teams,b.id)||![b.balance,b.floating,b.apiTotal].every(Number.isFinite)||b.apiTotal<0)throw Error('Invalid team')
     const gross=Math.round((b.balance+b.floating-10000)*100)/100
     const cost=Math.round(b.apiTotal*10000)/10000
     const net=Math.round((gross-cost)*100)/100
@@ -18,3 +17,10 @@ export function leaderboard(data) {
   return {stamp,total:all.length,rows:all.filter(b=>b.net>0).sort((a,b)=>b.net-a.net)}
 }
 export const cash=(v,signed=true,digits=2)=>(signed&&v>0?'+':'')+'$'+v.toLocaleString('en-US',{minimumFractionDigits:digits,maximumFractionDigits:digits})
+export const youtube={
+  channelId:'UC7IaMxOwBeU3-cH1epua3oQ',
+  videoId:'4cNRzbFPfe4',
+  liveUrl:'https://www.youtube.com/channel/UC7IaMxOwBeU3-cH1epua3oQ/live',
+  watchUrl:'https://www.youtube.com/watch?v=4cNRzbFPfe4',
+  embedUrl:'https://www.youtube-nocookie.com/embed/4cNRzbFPfe4?autoplay=1&playsinline=1&rel=0'
+}

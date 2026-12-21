@@ -80,8 +80,23 @@ export function startLanguage(onChange){
  let explicit=params.searchParams.get('lang')
  if(!['en','th'].includes(explicit)){try{explicit=localStorage.getItem(storage)}catch{explicit=null}}
  if(!['en','th'].includes(explicit))explicit=null
+ const fontPreloads={
+   en:['/assets/type/display.woff2','/assets/type/body.woff2'],
+   th:['/assets/type/thai-heading.woff2','/assets/type/thai.woff2']
+ }
  function show(value){
    lang=value;document.documentElement.lang=lang
+   const fonts=fontPreloads[lang]||fontPreloads.en
+   for(const link of document.head.querySelectorAll('link[rel="preload"][data-lang-font]')){
+     if(!fonts.includes(link.getAttribute('href')))link.remove()
+   }
+   for(const href of fonts){
+     if(!document.head.querySelector(`link[rel="preload"][href="${href}"]`)){
+       const link=document.createElement('link')
+       link.rel='preload';link.as='font';link.type='font/woff2';link.crossOrigin='anonymous';link.href=href;link.dataset.langFont='1'
+       document.head.append(link)
+     }
+   }
    for(const [n,en,th] of entries)n.nodeValue=t(en,th)
    for(const [n,a,en,th] of attrEntries)n.setAttribute(a,t(en,th))
    for(const b of document.querySelectorAll('[data-lang]'))b.setAttribute('aria-pressed',String(b.dataset.lang===lang))

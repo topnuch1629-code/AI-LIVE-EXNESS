@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /
+Disallow: /review.html
+Disallow: /review
+Disallow: /api/
+
+Sitemap: https://ai-arena-trades.netlify.app/sitemap.xml

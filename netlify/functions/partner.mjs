@@ -26,17 +26,23 @@ function readSession(req,name,secret,now) {
 }
 export async function purge(db,now) {
   for(const prefix of ['requests/','limits/']){
-  const {blobs}=await db.list({prefix})
-  for(const {key:k} of blobs){
-    const row=await db.get(k,{type:'json'})
-    if(row&&row.expires<=now)await db.delete(k)
-  }
+    const res=db.list({prefix,paginate:true})
+    const pages=res&&typeof res[Symbol.asyncIterator]==='function'?res:[await res]
+    for await(const {blobs} of pages){
+      for(let i=0;i<blobs.length;i+=16){
+        await Promise.all(blobs.slice(i,i+16).map(async ({key:k})=>{
+          const row=await db.get(k,{type:'json'})
+          if(row&&row.expires<=now)await db.delete(k)
+        }))
+      }
+    }
   }
 }
 // Limit online guesses without retaining addresses or account identifiers.
-async function allowAttempt(db,ctx,secret,now){
+async function allowAttempt(db,ctx,req,secret,now){
   const bucket=Math.floor(now/900000)
-  const id=hash(secret,'ip:'+bucket+':'+(ctx.ip||'local'))
+  const ip=ctx?.ip||req.headers.get('x-nf-client-connection-ip')||'local'
+  const id=hash(secret,'ip:'+bucket+':'+ip)
   for(let i=0;i<3;i++){
     const k='limits/'+id
     const row=await db.getWithMetadata(k,{type:'json'})
@@ -46,6 +52,21 @@ async function allowAttempt(db,ctx,secret,now){
     if(saved.modified)return true
   }
   return false
+}
+async function readBodyLimit(req,limit=2048){
+  if(Number(req.headers.get('content-length'))>limit)return null
+  if(!req.body)return req
+  const reader=req.body.getReader()
+  const chunks=[]
+  let total=0
+  while(true){
+    const {done,value}=await reader.read()
+    if(done)break
+    total+=value.byteLength
+    if(total>limit){await reader.cancel().catch(()=>{});return null}
+    chunks.push(value)
+  }
+  return new Request(req.url,{method:req.method,headers:req.headers,body:Buffer.concat(chunks)})
 }
 const fingerprint=(secret,code,account)=>hash(secret,'partner:'+code+':'+account)
 const indexKey=code=>'roster/'+code
@@ -104,19 +125,20 @@ export async function handle(req,ctx,db,env=process.env,now=Date.now(),send=fetc
     return json({available:configured,state,erasable:!!item,configured})
   }
   if(req.method!=='POST'||req.headers.get('origin')!==here.origin)return no()
-  if(Number(req.headers.get('content-length'))>1024)return no(413)
-  if(path==='/api/review')return review(req,db,owner,now,url,env,send,archive)
+  const sizedReq=await readBodyLimit(req,2048)
+  if(!sizedReq)return no(413)
+  if(path==='/api/review')return review(sizedReq,db,owner,now,url,env,send,archive)
   if(path==='/api/erase'){
     if(sess)await db.delete(key(sess.id))
     return json({removed:true},200,{'Set-Cookie':cookie('',0)})
   }
   if(path==='/api/verify-account'){
     if(!configured)return no(503)
-    if(!req.headers.get('content-type')?.startsWith('application/x-www-form-urlencoded'))return no(415)
-    const form=await req.formData()
+    if(!sizedReq.headers.get('content-type')?.startsWith('application/x-www-form-urlencoded'))return no(415)
+    const form=await sizedReq.formData()
     const account=form.get('account')
     if(typeof account!=='string'||!accountPattern.test(account)||form.get('consent')!=='on')return no(400)
-    if(!await allowAttempt(db,ctx,secret,now))return json({state:'limited'},429,{'Retry-After':'900'})
+    if(!await allowAttempt(db,ctx,sizedReq,secret,now))return json({state:'limited'},429,{'Retry-After':'900'})
     const code=url.split('/').at(-1)
     const roster=await db.get(indexKey(code),{type:'json'})
     const id=fingerprint(secret,code,account)
@@ -131,7 +153,7 @@ export async function handle(req,ctx,db,env=process.env,now=Date.now(),send=fetc
   }
   if(path==='/api/register'){
     if(!configured)return no(503)
-    if((await req.formData()).get('eligible')!=='yes')return no(400)
+    if((await sizedReq.formData()).get('eligible')!=='yes')return no(400)
     const s=randomBytes(16).toString('hex')+'.'+now
     return new Response(null,{status:303,headers:{...headers,Location:url,'Referrer-Policy':'no-referrer',
       ...(sess?{}:{'Set-Cookie':cookie(s+'.'+hash(secret,s),days)})}})
@@ -139,7 +161,7 @@ export async function handle(req,ctx,db,env=process.env,now=Date.now(),send=fetc
   if(!sess)return no()
   const k=key(sess.id)
   if(path==='/api/request'){
-    const form=await req.formData(),date=form.get('date'),suffix=form.get('suffix')
+    const form=await sizedReq.formData(),date=form.get('date'),suffix=form.get('suffix')
     if(!/^\d{4}-\d\d-\d\d$/.test(date)||!/^\d{6}$/.test(suffix)||form.get('consent')!=='on')return no(400)
     const t=Date.parse(date+'T00:00:00Z')
     if(!Number.isFinite(t)||new Date(t).toISOString().slice(0,10)!==date||t<sess.issued-2*86400000||t>now+86400000)return no(400)

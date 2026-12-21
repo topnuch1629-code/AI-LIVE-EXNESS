@@ -1,5 +1,5 @@
-import {t,startLanguage} from './language.mjs'
-import {teams,cash,current} from './core.mjs'
+import {t,startLanguage} from './language.mjs?v=1.3.0'
+import {teams,cash,current,youtube} from './core.mjs?v=1.3.0'
 const $=s=>document.querySelector(s)
 const mark=name=>'<img alt="" width="32" height="32" src="/assets/team-'+name+'.png">'
 $('#hosts').innerHTML=Object.keys(teams).map(n=>`<span class="identity" style="--c:${teams[n].color}">${mark(n)}<span><strong>${teams[n].host}</strong><small>${n}</small></span></span>`).join('')
@@ -35,8 +35,9 @@ document.querySelectorAll('[data-close]').forEach(btn=>btn.onclick=()=>btn.close
 document.querySelectorAll('dialog').forEach(d=>d.addEventListener('click',e=>{if(e.target===d&&e.clientX!==0){const b=d.getBoundingClientRect();if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)d.close()}}))
 document.querySelectorAll('.watch').forEach(btn=>btn.onclick=()=>{
   const frame=document.createElement('iframe')
-  frame.src='https://www.youtube-nocookie.com/embed/4cNRzbFPfe4?autoplay=1&playsinline=1&rel=0'
+  frame.src=youtube.embedUrl
   frame.title='AI Arena Trades on YouTube';frame.allow='autoplay; encrypted-media; picture-in-picture; fullscreen';frame.allowFullscreen=true
+  $('#externalVideo').href=youtube.watchUrl
   $('#player').replaceChildren(frame);$('#video').showModal()
 })
 $('#video').addEventListener('close',()=>$('#player').replaceChildren())
