@@ -128,3 +128,22 @@ test('owner checks the bundled kit without issuing a session or exposing its byt
  assert.equal(calls.length,0)
  assert.equal((await setup([],false,'').call('review',body,true)).status,503)
 })
+test('a production build contains the verified server artifact and keeps it outside public assets',async t=>{
+ if(process.env.CONTEXT!=='production')return t.skip('Checked on production builds only')
+ const {default:kit}=await import('../netlify/lib/kit.mjs')
+ const {readdir,readFile}=await import('node:fs/promises')
+ const {createHash}=await import('node:crypto')
+ const data=Buffer.from(kit,'base64')
+ assert.ok(data.length>0,'Missing production archive')
+ const fingerprint=createHash('sha256').update(data).digest('hex')
+ const descriptor=JSON.parse(process.env.ARENA_PRIVATE_RELEASE_1)
+ assert.ok(fingerprint===descriptor.sha256,'Wrong function archive')
+ const root=new URL('../public/',import.meta.url)
+ const paths=await readdir(root,{recursive:true,withFileTypes:true})
+ for(const entry of paths){
+   assert.ok(!entry.isSymbolicLink(),'Unexpected public symlink')
+   if(!entry.isFile())continue
+   const file=await readFile(entry.parentPath+'/'+entry.name)
+   assert.ok(!file.includes(data)&&!file.includes(kit)&&!file.includes(descriptor.zip),'Private archive in published files')
+ }
+})
