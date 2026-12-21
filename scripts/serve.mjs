@@ -7,7 +7,7 @@ const db=mockDB()
 import {handle} from '../netlify/functions/partner.mjs'
 const base=resolve('public')
 const port=Number(process.env.PORT||18562)
-const mime={'.html':'text/html','.mjs':'text/javascript','.css':'text/css','.svg':'image/svg+xml','.js':'text/javascript','.webp':'image/webp','.png':'image/png','.woff2':'font/woff2','.zip':'application/zip'}
+const mime={'.html':'text/html','.mjs':'text/javascript','.css':'text/css','.svg':'image/svg+xml','.js':'text/javascript','.webp':'image/webp','.avif':'image/avif','.jpg':'image/jpeg','.jpeg':'image/jpeg','.png':'image/png','.woff2':'font/woff2','.zip':'application/zip','.txt':'text/plain; charset=utf-8','.xml':'application/xml; charset=utf-8'}
 let cache,expires=0
 createServer(async(req,res)=>{
   const url=new URL(req.url,'http://127.0.0.1:'+port)

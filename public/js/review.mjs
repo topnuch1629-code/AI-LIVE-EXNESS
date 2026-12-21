@@ -1,4 +1,4 @@
-import {startLanguage,t} from './language.mjs'
+import {startLanguage,t} from './language.mjs?v=1.3.0'
 const $=s=>document.querySelector(s)
 let key='',snapshot=null
 function lock(){
@@ -17,6 +17,11 @@ async function post(data){
 function node(type,text,style=''){
   const n=document.createElement(type);n.textContent=text;n.className=style;return n
 }
+function formatTime(ms){
+  const d=new Date(ms),utc=d.toISOString().slice(0,16).replace('T',' ')+' UTC'
+  try{return new Intl.DateTimeFormat(t('en-US','th-TH'),{year:'numeric',month:'short',day:'numeric',hour:'2-digit',minute:'2-digit',hour12:false,timeZoneName:'short'}).format(d)+' ('+utc+')'}
+  catch{return utc}
+}
 function render(){
   if(!snapshot)return
   const {items,destination,online,listed}=snapshot
@@ -28,11 +33,12 @@ function render(){
   for(const row of items){
     const card=node('article',''),check=node('input',''),label=node('label',t('I checked the partner report.','ฉันตรวจรายงานพาร์ทเนอร์แล้ว'))
     check.type='checkbox';label.prepend(check)
-    card.append(node('small','#'+row.id.slice(-8)),node('h3','••• '+row.suffix),node('p',t('Registration date ','วันที่สมัคร ')+row.date+t(' · Requested ',' · ส่งคำขอ ')+new Date(row.created).toISOString().slice(0,16).replace('T',' ')+' UTC'),label)
+    card.append(node('small','#'+row.id.slice(-8)),node('h3','••• '+row.suffix),node('p',t('Registration date ','วันที่สมัคร ')+row.date+t(' · Requested ',' · ส่งคำขอ ')+formatTime(row.created)),label)
+    const buttons=[]
     for(const action of ['approved','declined']){
       const b=node('button',action==='approved'?t('Approve','อนุมัติ'):t('Decline','ปฏิเสธ'),action==='approved'?'btn gold':'btn')
       b.disabled=true
-      check.addEventListener('change',()=>{b.disabled=!check.checked})
+      buttons.push(b)
       b.onclick=async()=>{
         if(!check.checked||!confirm(b.textContent+t(' request #','คำขอ #')+row.id.slice(-8)+t('? Matching fields will be erased.',' หรือไม่ ระบบจะลบข้อมูลที่ใช้ตรวจสอบ')))return
         card.querySelectorAll('button,input').forEach(n=>n.disabled=true)
@@ -41,6 +47,7 @@ function render(){
       }
       card.append(b)
     }
+    check.addEventListener('change',()=>{for(const b of buttons)b.disabled=!check.checked})
     $('#queue').append(card)
   }
 }

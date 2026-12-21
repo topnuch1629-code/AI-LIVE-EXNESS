@@ -1,6 +1,8 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
-import {current,leaderboard,teams} from '../public/js/core.mjs'
+import {readFile} from 'node:fs/promises'
+import {current,leaderboard,teams,youtube} from '../public/js/core.mjs'
+import scores from '../netlify/functions/scores.mjs'
 import {handle,purge} from '../netlify/functions/partner.mjs'
 import {mockDB,mockArchive} from '../scripts/mock.mjs'
 const now=Date.parse("2026-12-21T09:10:00Z")
@@ -104,4 +106,27 @@ test('registration and status never read geolocation',async()=>{
  assert.equal((await call('access',{},{context})).status,200)
  assert.equal((await call('register',{eligible:'yes'},{context})).status,303)
  assert.equal((await (await review({action:'list'})).json()).destination,'https://one.toexness.com/a/mock')
+})
+test('trimmed or non-10000 history[0] does not reject valid scores',()=>{
+ const b=bots()
+ Object.assign(b[2],{balance:10500,floating:10,apiTotal:5,history:[10250,10490]})
+ assert.deepEqual(score(b).rows,[{id:'Gemini',gross:510,cost:5,net:505}])
+})
+test('YouTube config matches index.html and docs/YouTube.md',async()=>{
+ const html=await readFile(new URL('../public/index.html',import.meta.url),'utf8')
+ const doc=await readFile(new URL('../docs/YouTube.md',import.meta.url),'utf8')
+ assert.ok(html.includes(youtube.watchUrl),'index.html missing youtube.watchUrl')
+ assert.ok(html.includes(youtube.liveUrl),'index.html missing youtube.liveUrl')
+ assert.ok(doc.includes('watch?v='+youtube.videoId),'docs/YouTube.md videoId mismatch')
+ assert.ok(doc.includes(youtube.channelId),'docs/YouTube.md channelId mismatch')
+})
+test('scores endpoint returns expected browser and durable CDN cache headers',async()=>{
+ const orig=globalThis.fetch
+ globalThis.fetch=async()=>Response.json({updated_at_utc:new Date().toISOString(),bots:bots()})
+ try{
+  const res=await scores(new Request('https://fixture.example/api/scores'))
+  assert.equal(res.status,200)
+  assert.equal(res.headers.get('cache-control'),'public, max-age=15, stale-while-revalidate=30')
+  assert.equal(res.headers.get('netlify-cdn-cache-control'),'public, durable, s-maxage=30, stale-while-revalidate=60')
+ }finally{globalThis.fetch=orig}
 })

@@ -1,8 +1,14 @@
-export function mockDB(){
+export function mockDB(pageSize=100){
   const map=new Map()
   let rev=0
   return {
-    async list({prefix=''}={}){return {blobs:[...map.keys()].filter(k=>k.startsWith(prefix)).map(key=>({key}))}},
+    list({prefix='',paginate=false}={}){
+      const all=[...map.keys()].filter(k=>k.startsWith(prefix)).map(key=>({key}))
+      if(!paginate)return Promise.resolve({blobs:all,directories:[]})
+      return (async function*(){
+        for(let i=0;i<all.length;i+=pageSize)yield {blobs:all.slice(i,i+pageSize),directories:[]}
+      })()
+    },
     async get(k){return map.get(k)?.data},
     async getWithMetadata(k){return map.get(k)},
     async delete(k){map.delete(k)},
