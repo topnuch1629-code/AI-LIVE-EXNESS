@@ -1,7 +1,7 @@
-import {t,startLanguage,registerTranslations} from './language.mjs?v=2.0.0'
-import {teams,normalizeSource} from './core.mjs?v=2.0.0'
-import {i18nDict} from './i18n-dict.mjs?v=2.0.0'
-import {M5,groupBars,visibleBars} from './market-bars.mjs?v=2.0.0'
+import {t,startLanguage,registerTranslations} from './language.mjs?v=2.0.1'
+import {teams,normalizeSource} from './core.mjs?v=2.0.1'
+import {i18nDict} from './i18n-dict.mjs?v=2.0.1'
+import {M5,groupBars,visibleBars} from './market-bars.mjs?v=2.0.1'
 
 registerTranslations(i18nDict)
 
@@ -284,9 +284,10 @@ function renderList(index=0){
     bar.dataset.outcome=sign(r.cents)
     bar.style.setProperty('--height',Math.abs(r.cents)/max*44+'%')
     const desc=`${r.symbol} ${r.side} · ${timeLabel(r.closed)} · ${money(r.cents)}`
+    item.title=desc
     bar.title=desc
+    bar.setAttribute('aria-label',desc)
     for(const btn of [item,bar]){
-      btn.setAttribute('aria-label',desc)
       btn.dataset.index=start+i
       btn.onclick=()=>renderDetail(start+i)
     }

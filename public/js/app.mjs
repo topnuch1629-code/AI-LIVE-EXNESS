@@ -1,6 +1,6 @@
-import {t,startLanguage,registerTranslations} from './language.mjs?v=2.0.0'
-import {teams,cash,current,youtube,normalizeSource} from './core.mjs?v=2.0.0'
-import {i18nDict} from './i18n-dict.mjs?v=2.0.0'
+import {t,startLanguage,registerTranslations} from './language.mjs?v=2.0.1'
+import {teams,cash,current,youtube,normalizeSource} from './core.mjs?v=2.0.1'
+import {i18nDict} from './i18n-dict.mjs?v=2.0.1'
 
 registerTranslations(i18nDict)
 

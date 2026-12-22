@@ -1,5 +1,5 @@
 import GoTrue from './gotrue.mjs?v=1.0.2'
-import {t} from './language.mjs?v=2.0.0'
+import {t} from './language.mjs?v=2.0.1'
 
 const auth=new GoTrue()
 const $=id=>document.getElementById(id)
