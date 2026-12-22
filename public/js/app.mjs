@@ -1,10 +1,35 @@
-import {t,startLanguage} from './language.mjs?v=1.8.0'
-import {teams,cash,current,youtube} from './core.mjs?v=1.3.0'
+import {t,startLanguage,registerTranslations} from './language.mjs?v=2.0.0'
+import {teams,cash,current,youtube,normalizeSource} from './core.mjs?v=2.0.0'
+import {i18nDict} from './i18n-dict.mjs?v=2.0.0'
+
+registerTranslations(i18nDict)
+
 const callback=new URLSearchParams(location.hash.slice(1))
 if(['confirmation_token','recovery_token','access_token','error','error_description'].some(key=>callback.has(key))){
   location.replace('/follow'+location.hash)
 }
 const $=s=>document.querySelector(s)
+const sourceKey='arena.source'
+function readSource(){
+  const raw=new URLSearchParams(location.search).get('utm_source')
+  if(raw!==null){
+    const norm=normalizeSource(raw)
+    try{sessionStorage.setItem(sourceKey,norm)}catch{}
+    return norm
+  }
+  try{
+    const stored=sessionStorage.getItem(sourceKey)
+    if(stored)return normalizeSource(stored)
+  }catch{}
+  return 'direct'
+}
+let activeSource=readSource()
+function syncSourceInputs(){
+  activeSource=readSource()
+  for(const input of document.querySelectorAll('input[name="source"]'))input.value=activeSource
+}
+syncSourceInputs()
+
 const mark=name=>'<img alt="" width="32" height="32" src="/assets/team-'+name+'.png">'
 $('#hosts').innerHTML=Object.keys(teams).map(n=>`<span class="identity" style="--c:${teams[n].color}">${mark(n)}<span><strong>${teams[n].host}</strong><small>${n}</small></span></span>`).join('')
 let scores,fetching=false
@@ -83,7 +108,7 @@ document.querySelectorAll('.watch').forEach(btn=>btn.onclick=()=>{
 $('#video').addEventListener('close',()=>$('#player').replaceChildren())
 $('#eligibility').onchange=()=>{$('#register').disabled=!$('#eligibility').checked}
 const label=(s,t)=>$(s).firstChild.textContent=t+' '
-let state='loading',configured=false,erasable=false,verification='',busy=false,manual=false
+let state='loading',configured=false,erasable=false,verification='',busy=false,manual=false,handoffSent=false
 function renderAccess(){
   const messages={
     loading:t('Loading…','กำลังโหลด…'),
@@ -105,6 +130,18 @@ function renderAccess(){
   $('#reason').textContent=state==='loading'?messages.loading:messages.offline
   $('#accessTitle').textContent=configured?t('Continue to Exness','ไปยัง Exness'):t('Exness registration','สมัครบัญชี Exness')
   $('#status').textContent=['pending','approved','declined'].includes(state)?messages[state]:''
+  const guidance=$('#handoffGuidance')
+  if(guidance){
+    guidance.hidden=!handoffSent||state==='approved'
+    $('#handoffNote').textContent=t(
+      'Exness opened in a new tab. After completing registration, return here and tap "Enter account number" to enter your MT5 login ID.',
+      'หน้าสมัคร Exness เปิดในแท็บใหม่แล้ว หลังสมัครเสร็จให้กลับมาหน้านี้และกด "กรอกเลขบัญชี" เพื่อระบุเลขล็อกอิน MT5 ของคุณ'
+    )
+    const fallbackBtn=guidance.querySelector('button[type="submit"]')
+    if(fallbackBtn)fallbackBtn.textContent=t("Didn't open? Open Exness in this tab",'หน้าต่างไม่เปิด? เปิด Exness ในแท็บนี้')
+  }
+  const acctInput=$('input[name="account"]')
+  if(acctInput)acctInput.placeholder=t('e.g. 123456789','เช่น 123456789')
   label('#apply',approved?t('My access','สิทธิ์ของฉัน'):t('Enter account number','กรอกเลขบัญชี'))
   $('#getKit').disabled=!approved
   $('#getKit').textContent=approved?t('Download Gemini kit ↓','ดาวน์โหลดชุด Gemini ↓'):t('Verify to download','ตรวจสอบก่อนดาวน์โหลด')
@@ -139,21 +176,25 @@ async function check(){
   renderAccess()
 }
 $('#startDemo').onclick=e=>{e.preventDefault();$('#partnerOpen').click()}
+if($('#mobileRegister'))$('#mobileRegister').onclick=()=>$('#partnerOpen').click()
 $('#retry').onclick=async()=>{$('#retry').disabled=true;await check();$('#retry').disabled=false}
-$('#partnerOpen').onclick=()=>{$('#eligibility').checked=false;$('#register').disabled=true;$('#access').showModal()}
-$('#handoff').onsubmit=()=>{$('#access').close();$('#demo').scrollIntoView();setTimeout(check,1400)}
+$('#partnerOpen').onclick=()=>{syncSourceInputs();$('#eligibility').checked=false;$('#register').disabled=true;$('#access').showModal()}
+$('#handoff').onsubmit=()=>{syncSourceInputs();handoffSent=true;$('#access').close();$('#demo').scrollIntoView();renderAccess();setTimeout(check,1400)}
+if($('#handoffFallback'))$('#handoffFallback').onsubmit=()=>{syncSourceInputs();handoffSent=true}
 $('#returningShortcut').onclick=()=>$('#apply').click()
 $('#recoveryAction').onclick=()=>{$('#request').close();$('#register-exness').scrollIntoView({behavior:'smooth',block:'center'});$('#partnerOpen').focus({preventScroll:true})}
-$('#apply').onclick=()=>{manual=false;verification='';renderAccess();$('#request').showModal();check()}
-$('#request').addEventListener('close',()=>{$('#accountForm').reset();$('#requestForm').reset()})
+$('#apply').onclick=()=>{syncSourceInputs();manual=false;verification='';renderAccess();$('#request').showModal();check()}
+$('#request').addEventListener('close',()=>{$('#accountForm').reset();$('#requestForm').reset();syncSourceInputs()})
 $('#manual').onclick=()=>{manual=!manual;verification='';renderAccess()}
 $('#accountForm').onsubmit=async e=>{
   e.preventDefault()
   if(busy)return
+  syncSourceInputs()
   busy=true;verification='checking';renderAccess()
   try{
     const form=e.target
     const fields=new URLSearchParams(new FormData(form))
+    fields.set('source',activeSource)
     const r=await fetch('/api/verify-account',{method:'POST',body:fields,signal:AbortSignal.timeout(12500),redirect:'error'})
     const d=await r.json().catch(()=>({}))
     if(r.ok&&d.state==='approved'){
@@ -168,15 +209,20 @@ $('#accountForm').onsubmit=async e=>{
 }
 $('#requestForm').onsubmit=async e=>{
   e.preventDefault()
+  syncSourceInputs()
   const form=e.target
   $('#send').disabled=true
   try{
-    const r=await fetch('/api/request',{method:'POST',body:new URLSearchParams(new FormData(form))})
+    const fields=new URLSearchParams(new FormData(form))
+    fields.set('source',activeSource)
+    const r=await fetch('/api/request',{method:'POST',body:fields})
     if(!r.ok)throw Error()
     form.reset();verification='';await check()
   }catch{verification='failed';renderAccess()}
   finally{$('#send').disabled=false}
 }
+if($('#download'))$('#download').onsubmit=()=>syncSourceInputs()
+if($('#directKit'))$('#directKit').onsubmit=()=>syncSourceInputs()
 $('#erase').onclick=async()=>{
   if(!confirm(t('Delete this request and revoke any download access in this browser?','ลบคำขอและยกเลิกสิทธิ์ดาวน์โหลดในเบราว์เซอร์นี้หรือไม่')))return
   try{
@@ -186,8 +232,10 @@ $('#erase').onclick=async()=>{
   }catch{verification='deletedError';renderAccess()}
 }
 startLanguage(()=>{
-  $('#memberLogin').href='/follow?mode=login&lang='+document.documentElement.lang
-  $('#openTrial').href='/follow.html?lang='+document.documentElement.lang
+  const lang=document.documentElement.lang
+  $('#memberLogin').href='/follow?mode=login&lang='+lang
+  $('#openTrial').href='/follow?lang='+lang
+  syncSourceInputs()
   if(scores)render()
   renderAccess()
 })

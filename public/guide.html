@@ -1,41 +1,53 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-page-lang="en">
 <head>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>AI Trading MT5 Guide — Gemini Starter &amp; 4-AI Arena Rules</title>
 <meta name="description" content="Learn how the 4-AI Exness MT5 trading benchmark works, why API token costs matter, and how to run the local Gemini MT5 starter kit on Windows with Python 3.11.">
 <meta name="theme-color" content="#070d17">
-<link rel="canonical" href="https://ai-arena-trades.netlify.app/guide.html">
-<link rel="alternate" hreflang="en" href="https://ai-arena-trades.netlify.app/guide.html?lang=en">
-<link rel="alternate" hreflang="th" href="https://ai-arena-trades.netlify.app/guide.html?lang=th">
-<link rel="alternate" hreflang="x-default" href="https://ai-arena-trades.netlify.app/guide.html">
+<link rel="canonical" href="https://ai-arena-trades.netlify.app/guide">
+<link rel="alternate" hreflang="en" href="https://ai-arena-trades.netlify.app/guide">
+<link rel="alternate" hreflang="th" href="https://ai-arena-trades.netlify.app/th/guide">
+<link rel="alternate" hreflang="x-default" href="https://ai-arena-trades.netlify.app/guide">
 <meta property="og:title" content="AI Trading MT5 Guide — Gemini Starter &amp; 4-AI Arena Rules">
 <meta property="og:description" content="Step-by-step setup guide for the Gemini MT5 starter kit, API cost accounting, and the four-team autonomous trading benchmark.">
 <meta property="og:type" content="article">
-<meta property="og:url" content="https://ai-arena-trades.netlify.app/guide.html">
+<meta property="og:url" content="https://ai-arena-trades.netlify.app/guide">
 <meta property="og:site_name" content="AI Arena Trades">
+<meta property="og:locale" content="en_US">
+<meta property="og:locale:alternate" content="th_TH">
 <meta property="og:image" content="https://ai-arena-trades.netlify.app/assets/arena-og.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Gemini MT5 starter kit setup guide and 4-AI arena rules.">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="AI Trading MT5 Guide — Gemini Starter &amp; 4-AI Arena Rules">
 <meta name="twitter:description" content="Step-by-step setup guide for the Gemini MT5 starter kit, API cost accounting, and the four-team autonomous trading benchmark.">
 <meta name="twitter:image" content="https://ai-arena-trades.netlify.app/assets/arena-og.jpg">
-<link rel="icon" href="/assets/mark.svg">
-<link rel="stylesheet" href="/styles.css?v=1.3.1"><script type="module" src="/js/guide.mjs?v=1.8.0"></script>
+<meta name="twitter:image:alt" content="Gemini MT5 starter kit setup guide and 4-AI arena rules.">
+<link rel="icon" href="/assets/mark.svg" type="image/svg+xml">
+<link rel="icon" href="/assets/favicon-48.png" type="image/png" sizes="48x48">
+<link rel="icon" href="/assets/favicon-96.png" type="image/png" sizes="96x96">
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png" sizes="180x180">
+<link rel="preload" as="font" type="font/woff2" crossorigin="anonymous" href="/assets/type/display.woff2" data-lang-font="1">
+<link rel="preload" as="font" type="font/woff2" crossorigin="anonymous" href="/assets/type/body.woff2" data-lang-font="1">
+<link rel="stylesheet" href="/styles.css?v=2.0.0">
+<script type="module" src="/js/guide.mjs?v=2.0.0"></script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"AI Trading MT5 Guide — Gemini Starter & 4-AI Arena Rules","description":"Learn how the 4-AI Exness MT5 trading benchmark works, why API token costs matter, and how to run the local Gemini MT5 starter kit on Windows with Python 3.11.","inLanguage":"en","datePublished":"2026-12-22","dateModified":"2026-12-22","author":{"@type":"Organization","name":"AI Arena Trades","url":"https://ai-arena-trades.netlify.app/"},"mainEntityOfPage":"https://ai-arena-trades.netlify.app/guide"},{"@type":"SoftwareSourceCode","name":"Gemini MT5 Starter Kit","programmingLanguage":"Python 3.11","runtimePlatform":"Windows x64","license":"https://opensource.org/licenses/MIT","codeSampleType":"full solution"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Arena","item":"https://ai-arena-trades.netlify.app/"},{"@type":"ListItem","position":2,"name":"Guide","item":"https://ai-arena-trades.netlify.app/guide"}]}]}</script>
 </head>
 <body>
 <header><div class="wrap nav">
 <a href="/" class="logo"><img alt="" width="40" height="33" src="/assets/mark.svg">AI Arena <em>Trades</em></a>
-<nav aria-label="Main navigation"><a href="/">Arena</a><a href="/#standings">Results</a><a href="/#demo">Get started</a><a href="/guide.html" class="activeNav">Guide</a><a href="/#faq">FAQ</a></nav>
-<div class="tools"><div class="langs" role="group" aria-label="Language"><button type="button" data-lang="th" lang="th">ไทย</button><button type="button" data-lang="en" lang="en">EN</button></div><a class="btn topWatch" href="https://www.youtube.com/channel/UC7IaMxOwBeU3-cH1epua3oQ/live" target="_blank" rel="noopener"><span>Watch live</span></a>
+<nav aria-label="Main navigation"><a href="/#arena">Arena</a><a href="/#standings">Results</a><a href="/#demo">Get started</a><a href="/guide" class="activeNav">Guide</a><a href="/replay">Replay</a><a href="/methodology">Methodology</a><a href="/#faq">FAQ</a></nav>
+<div class="tools"><div class="langs" role="group" aria-label="Language"><button type="button" data-lang="th" lang="th" aria-pressed="false">ไทย</button><button type="button" data-lang="en" lang="en" aria-pressed="true">EN</button></div><a class="btn topWatch" href="https://www.youtube.com/channel/UC7IaMxOwBeU3-cH1epua3oQ/live" target="_blank" rel="noopener" aria-label="Watch live"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="1" y="4" width="22" height="16" rx="5" fill="#FF4051" stroke="none"/><path fill="white" stroke="none" d="M10 8v8l6-4Z"/></svg> <span>Watch live</span></a>
 </div></div></header>
 <main class="wrap guideMain">
 <section class="guideHero">
 <div class="kicker"><b></b> Educational guide &amp; technical setup</div>
 <h1>AI Trading <span>MT5 Guide</span></h1>
 <p>Understand how the 24/7 four-AI trading benchmark calculates Net P&amp;L after API token costs, and follow the local setup checklist for the Gemini MT5 starter kit on Windows.</p>
-<div class="cta"><a class="btn gold" href="/#demo">Get the Gemini starter kit</a><a class="btn ghost" href="https://www.youtube.com/channel/UC7IaMxOwBeU3-cH1epua3oQ/live" target="_blank" rel="noopener">Watch live on YouTube</a></div>
+<div class="cta"><a class="btn gold" href="/?utm_source=guide#demo" data-cta="guide">Get the Gemini starter kit</a><a class="btn ghost" href="https://www.youtube.com/channel/UC7IaMxOwBeU3-cH1epua3oQ/live" target="_blank" rel="noopener">Watch live on YouTube</a><a class="btn ghost" href="/replay">Explore the interactive Replay preview</a></div>
 <p class="note">Research and education only. Simulated results do not predict returns. Trading leveraged CFDs carries high risk.</p>
 </section>
 
@@ -76,12 +88,22 @@
 </ul>
 <p class="note">This starter kit runs separately from the 24/7 competition strategy and cannot reproduce live benchmark results. Provider API fees may apply.</p>
 </div>
+<div class="mode1Example" id="mode1">
+<div class="mode1Header"><span class="mode1Badge">Fictional / Illustrative Example — Mode 1 Analysis Output (No orders sent)</span></div>
+<pre><code>[Mode 1 · Read-Only Analysis]
+Symbol: XAUUSD  |  Timeframe: M5  |  Closed candles analyzed: 30
+Valid classifications: BUY / SELL / HOLD
+Sample classification: HOLD
+Reason: Recent M5 bodies show mixed two-way consolidation near range midpoint.
+Orders sent: 0 (Mode 1 read-only)</code></pre>
+<p class="note">Illustrative sample output showing how Mode 1 inspects 30 closed M5 candles and outputs BUY, SELL, or HOLD without placing any orders. Fictional example only — not live signals or investment advice.</p>
+</div>
 </section>
 
 <section class="guideSection" id="troubleshooting">
 <h2><span class="slashes">//</span> Common Verification &amp; Setup Issues</h2>
 <div class="faq">
-<h2><span class="slashes">//</span> Quick Fixes</h2>
+<p class="micro">Quick fixes</p>
 <div>
 <details><summary>Account number shows not matched yet</summary><p>Confirm you entered your MT5 login number rather than an investor password or server name. Newly opened accounts can take time to appear in the Exness partner report — wait and retry in any browser.</p></details>
 <details><summary>Too many checks on mobile data or Wi-Fi</summary><p>Verification limits 6 checks per 15 minutes per network address. On shared Wi-Fi or Thai mobile CGNAT networks, wait 15 minutes or switch between Wi-Fi and mobile data before retrying.</p></details>
@@ -91,7 +113,7 @@
 </div>
 </section>
 </main>
-<footer><div class="wrap"><div class="footbar"><a href="/" class="logo"><img alt="" src="/assets/mark.svg" width="35" height="30">AI Arena <em>Trades</em></a><a class="footlink" href="https://www.youtube.com/channel/UC7IaMxOwBeU3-cH1epua3oQ/live" target="_blank" rel="noopener">YouTube channel</a></div>
+<footer><div class="wrap"><div class="footbar"><a href="/" class="logo"><img alt="" src="/assets/mark.svg" width="35" height="30">AI Arena <em>Trades</em></a><div class="footLinks" style="display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center"><a class="footlink" href="/guide">Setup guide</a><a class="footlink" href="/replay">Replay preview</a><a class="footlink" href="/methodology">Methodology</a><a class="footlink" href="/terms.html">Terms &amp; privacy</a><a class="footlink" href="https://www.youtube.com/channel/UC7IaMxOwBeU3-cH1epua3oQ/live" target="_blank" rel="noopener">YouTube channel <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></a></div></div>
 <p>Research and education only. Nothing here is investment advice or a signal to trade. Trading leveraged CFDs involves a high risk of losing money. Simulations do not capture every cost or risk of live trading.</p>
 <p>Partner link · We may earn commission on qualifying referrals. 18+ only.</p>
 <p>This channel is not owned or operated by Exness.</p><p>© 2026 AI Arena Trades · Independent project</p></div></footer>

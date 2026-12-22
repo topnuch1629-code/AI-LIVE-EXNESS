@@ -6,12 +6,15 @@
 <meta name="theme-color" content="#080e18">
 <meta name="robots" content="noindex">
 <title>AI Arena Trades — Arena Replay</title>
-<link rel="icon" href="/assets/mark.svg">
-<link rel="stylesheet" href="/styles.css?v=1.5.0">
-<link rel="stylesheet" href="/follow.css?v=1.8.0">
-<script type="module" src="/js/follow.mjs?v=1.8.0"></script>
+<link rel="icon" href="/assets/mark.svg" type="image/svg+xml">
+<link rel="icon" href="/assets/favicon-48.png" type="image/png" sizes="48x48">
+<link rel="icon" href="/assets/favicon-96.png" type="image/png" sizes="96x96">
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png" sizes="180x180">
+<link rel="stylesheet" href="/styles.css?v=2.0.0">
+<link rel="stylesheet" href="/follow.css?v=2.0.0">
+<script type="module" src="/js/follow.mjs?v=2.0.0"></script>
 </head>
-<body>
+<body class="followPage">
 <header><div class="wrap nav">
 <a class="logo" id="home" href="/"><img src="/assets/mark.svg" width="37" height="30" alt="">AI Arena <em>Trades</em></a>
 <div class="tools"><a id="standings" class="footlink" href="/#standings">Results</a>
@@ -20,7 +23,7 @@
 <main>
 <section class="hero" id="intro">
 <div class="poster"><picture>
-<source type="image/avif" srcset="/assets/arena-640.avif 640w, /assets/arena-960.avif 960w, /assets/arena-1536.avif 1536w" sizes="(max-width:740px) 100vw, 60vw">
+<source type="image/avif" srcset="/assets/arena-640.avif 640w, /assets/arena-960.avif 960w, /assets/arena-1536.avif 1536w" sizes="(max-width:740px) 100vw, min(60vw, 960px)">
 <img src="/assets/arena.webp" width="1536" height="1024" class="cast" alt="Cole, Miller, Kin and Jane, the AI presenters in the trading arena.">
 </picture></div>
 <div class="wrap pitch">
@@ -58,6 +61,12 @@
 <h2 id="how"></h2>
 <ol><li id="howEmail"></li><li id="howTeam"></li><li id="howDevice"></li></ol>
 <details><summary id="privacy"></summary><p id="dataNote" class="note"></p><p class="note" id="migration"></p></details>
+</div>
+<div class="starterBanner" id="authStarterBanner">
+<h3 id="authStarterTitle"></h3>
+<p id="authStarterBody"></p>
+<div class="starterActions"><a class="btn gold" id="authRegisterCta" href="/?lang=en#register-exness"></a><a class="footlink" id="authKitCta" href="/?lang=en#demo"></a></div>
+<p class="starterMeta" id="authStarterMeta"></p>
 </div>
 </section>
 <div id="profile" class="row" hidden><span id="account"></span><button class="footlink" id="preferencesButton" hidden></button><button id="signout" class="footlink"></button></div>
@@ -150,6 +159,12 @@
 <button class="btn ghost" id="pause"></button>
 <p class="note" id="passNote"></p>
 </aside></div>
+<div class="starterBanner" id="memberStarterBanner">
+<h3 id="memberStarterTitle"></h3>
+<p id="memberStarterBody"></p>
+<div class="starterActions"><a class="btn gold" id="memberRegisterCta" href="/?lang=en#register-exness"></a><a class="footlink" id="memberKitCta" href="/?lang=en#demo"></a></div>
+<p class="starterMeta" id="memberStarterMeta"></p>
+</div>
 </section>
 <section id="practice" class="panel" hidden>
 <div class="row"><h2 id="lesson"></h2><span id="fiction"></span></div>
@@ -160,5 +175,5 @@
 </section>
 <div class="links"><a class="footlink" href="/#standings" id="back"></a><a class="footlink" id="watch" target="_blank" rel="noopener noreferrer"></a></div>
 </div></main>
-<footer><p class="wrap" id="warning"></p></footer>
+<footer><div class="wrap"><div class="footbar row"><a class="logo" id="footHome" href="/"><img alt="" src="/assets/mark.svg" width="35" height="30">AI Arena <em>Trades</em></a><div class="row"><a class="footlink" id="footArena" href="/">Arena</a><a class="footlink" id="footGuide" href="/guide">Guide</a><a class="footlink" id="footReplay" href="/replay">Preview</a><a class="footlink" id="footMethod" href="/methodology">Methodology</a><a class="footlink" id="footTerms" href="/terms.html">Terms &amp; privacy</a></div></div><p id="warning"></p></div></footer>
 </body></html>

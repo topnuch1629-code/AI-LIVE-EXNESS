@@ -1,6 +1,6 @@
 # YouTube connection
 
-Channel [AI Arena Trades](https://www.youtube.com/channel/UC7IaMxOwBeU3-cH1epua3oQ) · [current broadcast](https://www.youtube.com/watch?v=4cNRzbFPfe4)
+Channel [AI Trading Arena](https://www.youtube.com/channel/UC7IaMxOwBeU3-cH1epua3oQ) · [current broadcast](https://www.youtube.com/watch?v=4cNRzbFPfe4)
 
 The YouTube channel name is AI Trading Arena. AI Arena Trades is the program and website name. The website uses a click-to-load YouTube player in public/js/app.mjs and a direct fallback link in public/index.html. Keep both video IDs in sync when the broadcast changes. Never place a stream key or YouTube OAuth token in these files. The broadcast source bundle is stored separately with the project owner.
 

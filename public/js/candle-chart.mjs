@@ -1,5 +1,5 @@
-import {t} from './language.mjs?v=1.5.0'
-import {daysFor,groupBars,visibleBars,M5} from './market-bars.mjs?v=1.7.0'
+import {t} from './language.mjs?v=2.0.0'
+import {daysFor,groupBars,visibleBars,M5} from './market-bars.mjs?v=2.0.0'
 
 const $=id=>document.getElementById(id)
 const svg=$('candlePlot')
@@ -170,7 +170,7 @@ function load(){
   if(!missing.length){ready();return}
   timer=setTimeout(()=>{
     try{
-      worker??=new Worker('/js/candle-worker.mjs?v=1.7.0',{type:'module'})
+      worker??=new Worker('/js/candle-worker.mjs?v=2.0.0',{type:'module'})
       worker.onerror=()=>{worker?.terminate();worker=null;fail()}
       worker.onmessage=({data})=>{
         if(data.id!==job||job!==id)return

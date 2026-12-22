@@ -10,7 +10,21 @@ const trialSecret=randomBytes(32).toString('hex')
 import {handle} from '../netlify/functions/partner.mjs'
 const base=resolve('public')
 const port=Number(process.env.PORT||18562)
-const mime={'.html':'text/html','.mjs':'text/javascript','.css':'text/css','.svg':'image/svg+xml','.js':'text/javascript','.webp':'image/webp','.avif':'image/avif','.jpg':'image/jpeg','.jpeg':'image/jpeg','.png':'image/png','.woff2':'font/woff2','.zip':'application/zip','.txt':'text/plain; charset=utf-8','.xml':'application/xml; charset=utf-8'}
+const mime={'.html':'text/html; charset=utf-8','.mjs':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.svg':'image/svg+xml','.js':'text/javascript; charset=utf-8','.json':'application/json; charset=utf-8','.webp':'image/webp','.avif':'image/avif','.jpg':'image/jpeg','.jpeg':'image/jpeg','.png':'image/png','.woff2':'font/woff2','.zip':'application/zip','.txt':'text/plain; charset=utf-8','.xml':'application/xml; charset=utf-8'}
+const pretty={
+  '/':'/index.html',
+  '/th':'/th/index.html',
+  '/guide':'/guide.html',
+  '/th/guide':'/th/guide.html',
+  '/replay':'/replay.html',
+  '/th/replay':'/th/replay.html',
+  '/methodology':'/methodology.html',
+  '/th/methodology':'/th/methodology.html',
+  '/follow':'/follow.html',
+  '/review':'/review.html',
+  '/terms':'/terms.html',
+  '/th/terms':'/th/terms.html'
+}
 let cache,expires=0
 createServer(async(req,res)=>{
   const url=new URL(req.url,'http://127.0.0.1:'+port)
@@ -25,7 +39,10 @@ createServer(async(req,res)=>{
       res.writeHead(out.status,Object.fromEntries(out.headers))
       return res.end(Buffer.from(await out.arrayBuffer()))
     }
-    const file=resolve(base,'.'+(url.pathname==='/'?'/index.html':url.pathname==='/follow'?'/follow.html':decodeURIComponent(url.pathname)))
+    const rawPath=decodeURIComponent(url.pathname)
+    const cleanPath=rawPath.length>1&&rawPath.endsWith('/')?rawPath.slice(0,-1):rawPath
+    const mapped=pretty[cleanPath]||rawPath
+    const file=resolve(base,mapped.replace(/^\/+/,''))
     if(!file.startsWith(base+sep))throw Error()
     const data=await readFile(file)
     res.writeHead(200,{'Content-Type':mime[extname(file)]||'application/octet-stream'});res.end(data)

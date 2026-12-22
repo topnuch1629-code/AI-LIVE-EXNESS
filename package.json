@@ -8,7 +8,7 @@
     "node": ">=22"
   },
   "scripts": {
-    "build": "python3 scripts/package.py && node scripts/identity.mjs",
+    "build": "python3 scripts/package.py && node scripts/identity.mjs && node scripts/build-pages.mjs",
     "pretest": "npm run build",
     "test": "python3 -m unittest discover -s tests -p 'test_*.py' && node --test tests/*.test.mjs",
     "prestart": "npm run build",
