@@ -6,7 +6,7 @@ import {i18nDict} from '../public/js/i18n-dict.mjs'
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const PUBLIC = resolve(ROOT, 'public')
-const ORIGIN = 'https://ai-arena-trades.netlify.app'
+const ORIGIN = 'https://ai-arena.live'
 const ASSET_V = '2.0.1'
 const LASTMOD = '2026-12-22'
 const OG_IMAGE = `${ORIGIN}/assets/arena-og.jpg`

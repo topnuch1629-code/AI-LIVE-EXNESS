@@ -182,7 +182,7 @@ test('SEO guide page is linked, listed in sitemap, and preserves presenters and 
  const guide=await readFile(new URL('../public/guide.html',import.meta.url),'utf8')
  const sitemap=await readFile(new URL('../public/sitemap.xml',import.meta.url),'utf8')
  const index=await readFile(new URL('../public/index.html',import.meta.url),'utf8')
- assert.ok(sitemap.includes('https://ai-arena-trades.netlify.app/guide'))
+ assert.ok(sitemap.includes('https://ai-arena.live/guide'))
  assert.ok(!sitemap.includes('/guide.html'))
  assert.ok(index.includes('href="/guide"'))
  assert.ok(guide.includes(youtube.liveUrl))
@@ -191,7 +191,7 @@ test('SEO guide page is linked, listed in sitemap, and preserves presenters and 
  assert.ok(guide.includes('not owned or operated by Exness')&&guide.includes('18+ only'))
 })
 
-const ORIGIN='https://ai-arena-trades.netlify.app'
+const ORIGIN='https://ai-arena.live'
 const readPublic=p=>readFile(new URL('../public/'+p,import.meta.url),'utf8')
 const readPublicBuf=p=>readFile(new URL('../public/'+p,import.meta.url))
 

@@ -4,7 +4,7 @@
 
 **AI contributors** Read the [Master Prompt in Thai](MASTER_PROMPT.md) and [contributor notes](AGENTS.md) before working on an issue.
 
-[เว็บไซต์ภาษาไทย](https://ai-arena-trades.netlify.app/?lang=th) · [English website](https://ai-arena-trades.netlify.app/?lang=en) · [YouTube](https://www.youtube.com/channel/UC7IaMxOwBeU3-cH1epua3oQ)
+[เว็บไซต์ภาษาไทย](https://ai-arena.live/th/) · [English website](https://ai-arena.live/) · [YouTube](https://www.youtube.com/channel/UC7IaMxOwBeU3-cH1epua3oQ)
 
 เว็บไซต์ **AI Arena Trades** แสดงผลการแข่งขันเทรดจำลองของ AI สี่ทีม เชื่อมรายการบน YouTube และตรวจสิทธิ์ดาวน์โหลดผ่านรายงานพาร์ทเนอร์ Exness แบบอ่านอย่างเดียว ทุกคนสามารถพัฒนาเว็บและทดสอบด้วยข้อมูลจำลองได้โดยไม่ต้องใช้คีย์จริง
 
@@ -46,7 +46,7 @@ Open a pull request for one change at a time. Describe how you tested it and inc
 
 ## Publishing from main
 
-Netlify watches `main` in this repository and publishes successful builds to [AI Arena Trades](https://ai-arena-trades.netlify.app/). The build runs `npm test`, checks the private download against the approved release, and publishes only the static site and server functions. A failed build leaves the last successful version in service. Branch builds and pull request previews are disabled. The YouTube sender uses its own project and deployment process.
+Netlify watches `main` in this repository and publishes successful builds to [AI Arena Trades](https://ai-arena.live/) (backed by Netlify project `ai-arena-trades.netlify.app`). The build runs `npm test`, checks the private download against the approved release, and publishes only the static site and server functions. A failed build leaves the last successful version in service. Branch builds and pull request previews are disabled. The YouTube sender uses its own project and deployment process.
 
 For release checks, a private package update or recovery, see the [operations guide](docs/Operations.md#continuous-delivery).
 
