@@ -6,7 +6,6 @@ import {mockDB} from './mock.mjs'
 import {follow} from '../netlify/functions/follow.mjs'
 import {randomBytes} from 'node:crypto'
 const db=mockDB()
-const replay=mockDB()
 const trialSecret=randomBytes(32).toString('hex')
 import {handle} from '../netlify/functions/partner.mjs'
 const base=resolve('public')
@@ -19,7 +18,7 @@ createServer(async(req,res)=>{
     if(url.pathname.startsWith('/api/')){
       const input=new Request(url,{method:req.method,headers:req.headers,...(req.method==='POST'?{body:req,duplex:'half'}:{})})
       let out
-      if(url.pathname==='/api/follow'){out=await follow(input,trialSecret,()=>replay)}else if(url.pathname==='/api/language'){out=Response.json({th:process.env.THAI_PREVIEW==='1'})}else if(url.pathname==='/api/scores'){
+      if(url.pathname==='/api/follow'){out=await follow(input,trialSecret,{identify:async()=>null})}else if(url.pathname==='/api/language'){out=Response.json({th:process.env.THAI_PREVIEW==='1'})}else if(url.pathname==='/api/scores'){
         if(!cache||expires<Date.now()){cache=await scores(input);expires=Date.now()+30000}
         out=cache.clone()
       }else out=await handle(input,{},db)

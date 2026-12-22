@@ -8,13 +8,14 @@
     "node": ">=22"
   },
   "scripts": {
-    "build": "python3 scripts/package.py",
+    "build": "python3 scripts/package.py && node scripts/identity.mjs",
     "pretest": "npm run build",
     "test": "python3 -m unittest discover -s tests -p 'test_*.py' && node --test tests/*.test.mjs",
     "prestart": "npm run build",
     "start": "node scripts/serve.mjs"
   },
   "dependencies": {
-    "@netlify/blobs": "11.1.15"
+    "@netlify/blobs": "11.1.15",
+    "gotrue-js": "1.0.2"
   }
 }

@@ -1,5 +1,8 @@
-import {t,startLanguage} from './language.mjs?v=1.4.0'
+import {t,startLanguage} from './language.mjs?v=1.5.0'
 import {teams,cash,current,youtube} from './core.mjs?v=1.3.0'
+if(/^#(?:confirmation|recovery)_token=/.test(location.hash)){
+  location.replace('/follow'+location.hash)
+}
 const $=s=>document.querySelector(s)
 const mark=name=>'<img alt="" width="32" height="32" src="/assets/team-'+name+'.png">'
 $('#hosts').innerHTML=Object.keys(teams).map(n=>`<span class="identity" style="--c:${teams[n].color}">${mark(n)}<span><strong>${teams[n].host}</strong><small>${n}</small></span></span>`).join('')
@@ -182,6 +185,7 @@ $('#erase').onclick=async()=>{
   }catch{verification='deletedError';renderAccess()}
 }
 startLanguage(()=>{
+  $('#memberLogin').href='/follow?mode=login&lang='+document.documentElement.lang
   $('#openTrial').href='/follow.html?lang='+document.documentElement.lang
   if(scores)render()
   renderAccess()

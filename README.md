@@ -40,6 +40,7 @@ Open a pull request for one change at a time. Describe how you tested it and inc
 
 - A language choice in the URL takes precedence over the saved preference. Thai browser settings or a Thai region hint select Thai by default. Language does not determine account eligibility.
 - The spotlight selects teams with positive net results. The calculation includes floating P&L against a simulated USD 10,000 starting balance and deducts reported API costs. See the broadcast for the full competition. Simulation results do not predict returns.
+- Arena Replay uses verified email membership for one 30-day simulated team trial across devices. The local preview has no Identity server. See [operations](docs/Operations.md#arena-replay) for storage, migration and expiry.
 - An exact trading account and partner code match grants a 30-day download session. It does not prove identity. The partner link may generate a commission. Exness determines registration eligibility.
 - The [build script](scripts/package.py) generates a server-only module. Without the private package, an unapproved download receives HTTP 403 and even an approved session receives HTTP 503. The public checkout contains no functional trading archive. Netlify assembles the protected download during the production build.
 

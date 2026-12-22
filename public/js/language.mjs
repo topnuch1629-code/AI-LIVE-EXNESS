@@ -1,4 +1,6 @@
 const dict={
+ 'Can I use the same trial on my phone and computer?':'ใช้สิทธิ์ทดลองเดียวกันบนมือถือและคอมพิวเตอร์ได้ไหม',
+ 'Yes. Verify your email and use the same Arena Replay account on every device. Your 30 days begin when you follow a team. Pausing, clearing cookies or resetting your password keeps the original end date. Your trial is separate from Exness registration and the Gemini download.':'ได้ ยืนยันอีเมลแล้วใช้บัญชี Arena Replay เดิมได้ทุกเครื่อง เริ่มนับ 30 วันเมื่อกดติดตามทีม การพัก ล้างคุกกี้ หรือเปลี่ยนรหัสผ่านไม่เปลี่ยนวันหมดอายุ สิทธิ์นี้แยกจากการสมัคร Exness และการดาวน์โหลดชุด Gemini',
  'AI Arena Trades — Explore AI trading on MT5':'AI Arena Trades — ทดลองเทรดด้วย AI บน MT5',
  'Main navigation':'เมนูหลัก','Language':'ภาษา','Arena':'สนามแข่ง','Results':'ผลการแข่งขัน','Get started':'เริ่มต้น','Connect AI':'เชื่อมต่อ AI','FAQ':'คำถามที่พบบ่อย','Watch on YouTube':'ดูไลฟ์บน YouTube',
  'Cole, Miller, Kin and Jane, the AI presenters in the trading arena.':'โคล มิลเลอร์ คิน และเจน พิธีกร AI ทั้งสี่ทีม',
@@ -10,8 +12,9 @@ const dict={
  'How we calculate these figures':'วิธีคำนวณผลการแข่งขัน',
  'Each team started with $10,000 in virtual funds. Trading P&L equals the balance plus open profit or loss, less the starting amount. Net P&L subtracts the team\'s reported cumulative API cost, including fractions of a cent. Results are in USD, rounded for display. The spotlight features teams above break-even after API costs. Figures come from the competition feed and can change as positions move.':'แต่ละทีมเริ่มด้วยเงินจำลอง 10,000 ดอลลาร์สหรัฐ กำไรขาดทุนจากการเทรดคำนวณจากยอดคงเหลือรวมกำไรขาดทุนของออร์เดอร์ที่ยังเปิดอยู่ แล้วหักเงินเริ่มต้นและค่า API สะสมของทีมนั้นเพื่อหายอดสุทธิ หน้านี้แสดงทีมที่มียอดสุทธิเป็นบวก ตัวเลขปัดเศษเพื่อแสดงผลและเปลี่ยนแปลงได้ตามราคาตลาด',
  'Get the Gemini starter kit':'ดาวน์โหลดชุดเริ่มต้น Gemini','Register to try trading':'ลงทะเบียนเพื่อทดลองเทรด',
+ 'Member sign in':'เข้าสู่ระบบสมาชิก',
  'Follow an AI team':'ติดตามทีมที่คุณเลือก',
- 'Choose a team and explore a simulated portfolio. No live orders.':'เลือกทีมและดูพอร์ตจำลอง ไม่มีการส่งคำสั่งเทรดเงินจริง',
+ 'Sign up by email and follow one team on any device. Simulated trading only.':'สมัครด้วยอีเมล ติดตามทีมเดิมได้ทุกเครื่อง ใช้พอร์ตจำลองเท่านั้น',
  'Follow AI free for 30 days':'ทดลองติดตาม AI ฟรี 30 วัน',
  'Register directly with Exness through our partner link. Exness checks your eligibility. The arena does not require a deposit.':'สมัครกับ Exness ผ่านลิงก์แนะนำของเรา โดย Exness จะตรวจสอบสิทธิ์การสมัคร เว็บไซต์นี้ไม่กำหนดให้ฝากเงิน',
  'Partner link · We may earn commission on qualifying referrals. 18+ only.':'เรามีโอกาสได้รับค่าคอมมิชชั่นเมื่อการแนะนำเข้าเงื่อนไข สำหรับผู้มีอายุ 18 ปีขึ้นไป',
@@ -32,8 +35,8 @@ const dict={
  'No. The first mode only analyzes a chart. Mode 2 lets you review one demo order. Mode 3 can send one real-money order only after you enter your trade direction, a loss estimate limit and an account-specific confirmation. A stop cannot guarantee the exit price. This experimental kit has only been tested with simulated responses. Test on a dedicated demo terminal first.':'ไม่ โหมด 1 วิเคราะห์กราฟเท่านั้น โหมด 2 ให้ตรวจคำสั่งบัญชีทดลองทีละรายการ โหมด 3 ส่งคำสั่งเงินจริงได้เมื่อคุณระบุฝั่งซื้อหรือขาย วงเงินขาดทุนโดยประมาณ และยืนยันบัญชีสำหรับคำสั่งนั้น จุดหยุดขาดทุนไม่รับประกันราคาปิด ชุดนี้ผ่านการทดสอบด้วยข้อมูลจำลองเท่านั้น ควรเริ่มจากเครื่องที่เปิดเฉพาะบัญชีทดลอง',
  'What does registration unlock?':'สมัครแล้วปลดล็อกอย่างไร',
  'Use the Exness trading account number linked to our referral. Once it appears in the partner report, a match unlocks the starter kit in this browser. If a new registration is missing, try again later or request manual review. Matching a number does not prove account ownership.':'ใช้เลขบัญชีเทรด Exness ที่ผูกกับลิงก์แนะนำของเรา เมื่อพบเลขตรงกับรายงาน คุณจะดาวน์โหลดชุดเริ่มต้นได้ในเบราว์เซอร์นี้ หากเพิ่งสมัครแล้วข้อมูลยังไม่เข้า ให้ลองอีกครั้งภายหลังหรือส่งคำขอให้ผู้ดูแลตรวจสอบ การตรวจเลขบัญชีไม่สามารถยืนยันตัวเจ้าของบัญชีได้',
- 'How do you handle my information?':'เว็บไซต์จัดการข้อมูลของฉันอย่างไร',
- 'We check the account number on our server against the Exness report or a list verified by the owner. We do not save the full number. A cookie keeps your access in this browser for up to 30 days. Manual reviews use a registration date and the last six digits until review or expiry. You can delete your request or access here. Never enter a password or API key.':'เซิร์ฟเวอร์เทียบเลขบัญชีกับรายงาน Exness หรือรายการที่ผู้ดูแลตรวจแล้ว โดยไม่บันทึกเลขเต็ม คุกกี้เก็บสิทธิ์ของเบราว์เซอร์นี้ได้นานสูงสุด 30 วัน กรณีขอตรวจด้วยตนเอง ระบบจะเก็บวันที่สมัครและเลขท้าย 6 หลักจนกว่าจะตรวจเสร็จหรือหมดอายุ คุณลบคำขอหรือสิทธิ์ได้เอง ห้ามกรอกรหัสผ่านหรือ API key ที่นี่',
+ 'How do you handle my Exness information?':'เว็บไซต์จัดการข้อมูล Exness ของฉันอย่างไร',
+ 'We check the account number on our server against the Exness report or a list verified by the owner. We do not save the full number. A cookie keeps your access in this browser for up to 30 days. Manual reviews use a registration date and the last six digits until review or expiry. You can delete your request or access here. Never enter an MT5 password or API key.':'เซิร์ฟเวอร์เทียบเลขบัญชีกับรายงาน Exness หรือรายการที่ผู้ดูแลตรวจแล้ว โดยไม่บันทึกเลขเต็ม คุกกี้เก็บสิทธิ์ของเบราว์เซอร์นี้ได้นานสูงสุด 30 วัน กรณีขอตรวจด้วยตนเอง ระบบจะเก็บวันที่สมัครและเลขท้าย 6 หลักจนกว่าจะตรวจเสร็จหรือหมดอายุ คุณลบคำขอหรือสิทธิ์ได้เอง ห้ามกรอกรหัสผ่าน MT5 หรือ API key ที่นี่',
  'Who runs the arena?':'ใครเป็นผู้จัดการแข่งขัน',
  'AI Arena Trades is an independent research and entertainment project. The hosts are AI-generated. Model and company names identify the competing teams. They do not imply endorsement by their developers.':'AI Arena Trades เป็นโครงการอิสระเพื่อการวิจัยและความบันเทิง พิธีกรสร้างด้วย AI ชื่อบริษัทและโมเดลใช้เพื่อระบุทีมที่แข่งขันเท่านั้น ไม่ได้หมายความว่าผู้พัฒนารับรองโครงการ',
  'YouTube channel':'ช่อง YouTube','Open on YouTube':'เปิดบน YouTube','Close video':'ปิดวิดีโอ','Close':'ปิด',
@@ -114,7 +117,7 @@ Object.assign(dict,{
  'Switched from the YouTube in-app browser':'สลับออกจากเบราว์เซอร์ในแอป YouTube',
  'Automatic MT5 account lookup works in any browser even if you cleared cookies. Manual review (registration date plus last 6 digits) requires the original browser session from Step 01.':'การตรวจเลขบัญชี MT5 อัตโนมัติใช้ได้ทุกเบราว์เซอร์แม้ล้างคุกกี้แล้ว ส่วนการส่งตรวจด้วยตนเอง (วันที่สมัคร + 6 หลักท้าย) ต้องใช้เบราว์เซอร์เดิมจากขั้นตอน 01',
  'Does this site ever ask for passwords or API keys?':'เว็บไซต์นี้ขอรหัสผ่านหรือ API key หรือไม่',
- 'No. Never enter your MT5 password, OTP, or Gemini API key on the website. Your API key stays strictly on your own PC.':'ไม่ ห้ามกรอกรหัสผ่าน MT5, OTP หรือ Gemini API key บนเว็บไซต์ คีย์ของคุณควรอยู่เฉพาะในคอมพิวเตอร์ส่วนตัวเท่านั้น'
+ 'Only Arena Replay uses a separate member password. Never enter your MT5 password, OTP, or Gemini API key on this website.':'เฉพาะ Arena Replay ใช้รหัสผ่านสมาชิกแยกต่างหาก ห้ามกรอกรหัสผ่าน MT5, OTP หรือ Gemini API key บนเว็บไซต์นี้'
 })
 export function preferred(explicit,languages,thaiLocation=false){
  if(explicit==='th'||explicit==='en')return explicit

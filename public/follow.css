@@ -67,3 +67,29 @@
 #rounds li{font-size:14px}
 .observation{display:flex;align-items:center;gap:10px;color:var(--sky);font:500 14px Plex;margin-top:4px}
 .observation:before{content:'';height:8px;flex:0 0 min(var(--ratio),calc(100% - 60px));min-width:2px;border-radius:3px;background:var(--sky)}
+#auth{display:grid;grid-template-columns:1fr 1fr;gap:clamp(26px,5vw,70px);padding:clamp(20px,4vw,44px);background:linear-gradient(110deg,#101d30,#0c1624)}
+.authBox,.authInfo{min-width:0}
+.switch{display:flex;gap:4px;background:#070e19;padding:5px;border-radius:10px;margin-bottom:20px}
+.switch button{flex:1 1 0;border-radius:7px;font-size:15px;font-weight:700;color:var(--muted);min-height:42px}
+.switch button[aria-pressed=true]{background:#1c3249;color:var(--sky)}
+#auth .field{margin-top:12px;font-weight:600}
+#auth input{margin-top:6px;min-height:46px;font:500 16px Manrope,ArenaThai,sans-serif}
+#authTitle{font-size:26px;line-height:1.3}
+#credentials .row{margin:9px 0}
+#auth .footlink,#profile .footlink{color:var(--sky);padding:5px 0}
+#message{color:var(--mint);font-size:15px;margin-top:10px}
+#message[data-error=true]{color:#ffa3a6}
+#submit{width:100%;margin-top:10px}
+.authInfo{padding-top:12px}
+.authInfo ol{margin:22px 0}
+.authInfo li{padding-bottom:18px}
+.authInfo li:last-child{border-color:transparent}
+.authInfo summary{font-size:15px;text-transform:none}
+.authInfo details p{margin:8px 0}
+#profile{border-bottom:1px solid var(--line);margin-bottom:22px;padding-bottom:12px;font:600 14px Manrope,ArenaThai,sans-serif;color:var(--muted)}
+#account{overflow-wrap:anywhere}
+@media(max-width:740px){
+#auth{grid-template-columns:1fr;gap:22px}.authInfo{border-top:1px solid var(--line);padding-top:24px}
+.authInfo ol{margin-block:12px}#authTitle{font-size:23px}
+.switch button{font-size:14px}.pitch p{font-size:14px}
+}

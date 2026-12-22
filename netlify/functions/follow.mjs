@@ -1,4 +1,5 @@
-import {createHmac,timingSafeEqual} from 'node:crypto'
+import {getStore} from '@netlify/blobs'
+import {createHash,createHmac,timingSafeEqual} from 'node:crypto'
 import {teams} from '../../public/js/core.mjs'
 import {month,readSummary,replayStore} from '../lib/replay.mjs'
 
@@ -17,36 +18,90 @@ function pass(req,name,secret,now){
   return {team,start:Number(issued),paused:flag==='off'}
 }
 
-// Browser-scoped guest pass. It is never accepted for partner access or downloads.
-export async function follow(req,secret,openStore=replayStore,now=Date.now()){
+// The Identity service validates the session. Never use a browser-supplied
+// profile, decoded claims or an MT5 download cookie as membership proof.
+export async function verifiedUser(req,request=fetch){
+  const authorization=req.headers.get('authorization')
+  if(!authorization||authorization.length>8192||!/^Bearer [\w.-]+$/i.test(authorization))return null
+  const response=await request('https://ai-arena-trades.netlify.app/.netlify/identity/user',{
+    headers:{authorization},redirect:'error',cache:'no-store',signal:AbortSignal.timeout(5000)
+  })
+  if([400,401,403,404].includes(response.status))return null
+  if(!response.ok)throw Error('Identity unavailable')
+  const {id,email,confirmed_at}=await response.json()
+  if(typeof id!=='string'||!id||typeof email!=='string'||!/^[^@\s]+@[^@\s]+$/.test(email)||
+    !Number.isFinite(Date.parse(confirmed_at)))return null
+  return {id,email}
+}
+
+const memberStore=()=>getStore({name:'arena-members-v1',consistency:'strong'})
+const digest=value=>createHash('sha256').update(value).digest('hex')
+function mailbox(address){
+  const [name,domain]=address.trim().toLowerCase().split('@')
+  // Other providers can assign dots or plus signs to distinct mailboxes.
+  if(domain==='gmail.com'||domain==='googlemail.com')return name.split('+')[0].replaceAll('.','')+'@gmail.com'
+  return name+'@'+domain
+}
+async function reserve(db,key,owner){
+  const saved=await db.setJSON(key,{owner},{onlyIfNew:true})
+  if(saved.modified)return true
+  const existing=await db.get(key,{type:'json'})
+  if(!existing?.owner)throw Error('Missing receipt')
+  return existing.owner===owner
+}
+
+export async function follow(req,secret,{identify=verifiedUser,members=memberStore,summary=replayStore,now=Date.now()}={}){
   if(!secret||secret.length<32)return fail(503)
   const url=new URL(req.url)
-  const local=url.hostname==='127.0.0.1'
-  const name=local?'arena_trial':'__Host-arena_trial'
-  let trial=pass(req,name,secret,now)
+  const post=req.method==='POST'
+  if(!post&&req.method!=='GET')return fail(405)
+  if(post&&req.headers.get('origin')!==url.origin)return fail(403)
+  const user=await identify(req)
+  if(!user)return reply({state:'anonymous'},401)
+  const db=members()
+  const owner=digest('identity/'+user.id)
+  const key='trial/'+owner
+  const mail='mail/'+sign(secret,'mailbox/'+mailbox(user.email))
+  const record=await db.getWithMetadata(key,{type:'json'})
+  let trial=record?.data
+  const name=url.hostname==='127.0.0.1'?'arena_trial':'__Host-arena_trial'
+  let guest=pass(req,name,secret,now)
+  const claim=guest&&'guest/'+sign(secret,'claim/'+guest.team+'/'+guest.start)
   const extra={}
-  if(req.method==='POST'){
-    if(req.headers.get('origin')!==url.origin)return fail(403)
+  if(!record){
+    const receipt=await db.get(mail,{type:'json'})
+    if(receipt&&receipt.owner!==owner)return reply({state:'used'})
+    if(guest&&!post){
+      const transfer=await db.get(claim,{type:'json'})
+      if(transfer&&transfer.owner!==owner)guest=null
+    }
+    if(!post)return reply(guest?{state:'new',previous:{team:guest.team,expires:guest.start+month}}:{state:'new'})
+  }
+  if(post){
     const action=req.headers.get('x-arena-action')
     if(action==='start'){
+      if(record)return fail(409)
       const team=req.headers.get('x-arena-team')
       if(!Object.hasOwn(teams,team))return fail(400)
-      if(trial)return fail(409)
-      trial={team,start:now,paused:false}
+      if(!await reserve(db,mail,owner))return reply({state:'used'})
+      if(guest){
+        // A paused and an unpaused copy of the same guest pass share a claim.
+        if(!await reserve(db,claim,owner))guest=null
+        extra['Set-Cookie']=name+'=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0; Secure'
+      }
+      trial=guest||{team,start:now,paused:false}
+      if(!(await db.setJSON(key,trial,{onlyIfNew:true})).modified)return fail(409)
     }else if((action==='pause'||action==='resume')&&trial&&trial.start+month>now){
-      trial.paused=action==='pause'
+      trial={...trial,paused:action==='pause'}
+      if(!(await db.setJSON(key,trial,{onlyIfMatch:record.etag})).modified)return fail(409)
     }else return fail(403)
-    const value=[trial.team,trial.start,trial.paused?'off':'on'].join('.')
-    // Retain the expired marker so that reopening the page shows the end state.
-    const seconds=Math.ceil((trial.start+2*month-now)/1000)
-    extra['Set-Cookie']=name+'='+value+'.'+sign(secret,value)+'; Path=/; HttpOnly; SameSite=Lax; Max-Age='+seconds+(local?'':'; Secure')
-  }else if(req.method!=='GET')return fail(405)
-  if(!trial)return reply({state:'new'})
+  }
+  if(!Number.isSafeInteger(trial?.start)||!Object.hasOwn(teams,trial.team)||typeof trial.paused!=='boolean')return fail(503)
   const expires=trial.start+month
   const state=now>=expires?'expired':trial.paused?'paused':'active'
-  const result={state,expires,team:trial.team}
+  const result={state,expires,team:trial.team,now}
   if(state==='active'){
-    try{result.summary=await readSummary(openStore(),trial.team,now)}
+    try{result.summary=await readSummary(summary(),trial.team,now)}
     catch{result.summary=null;result.waiting=true}
   }
   return reply(result,200,extra)
