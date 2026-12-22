@@ -1,3 +1,4 @@
+import {renderHistory} from './trade-history.mjs?v=1.6.0'
 import {initAuth,renderAuth,session,resetLogin} from './membership.mjs?v=1.5.0'
 import {startLanguage,t} from './language.mjs?v=1.5.0'
 import {teams,youtube,current} from './core.mjs?v=1.3.0'
@@ -130,7 +131,7 @@ function render(){
   put('warning','Educational simulation only. No trading signals or real orders. Past performance does not predict returns. AI Arena Trades is independent of Exness.','ใช้เงินจำลองเพื่อการศึกษาเท่านั้น ไม่มีสัญญาณให้เทรดตามหรือการส่งคำสั่งจริง ผลในอดีตไม่รับประกันผลในอนาคต AI Arena Trades เป็นโครงการอิสระจาก Exness')
   put('heading','Follow an AI team','ลองตามทีม AI')
   put('offer','Free for 30 days','ฟรี 30 วัน')
-  put('lead','Pick a team from the broadcast, review completed rounds and practice with a simulated portfolio. No MT5 or API key needed.','เลือกทีมจากไลฟ์ ดูสรุปรอบที่จบแล้ว แล้วลองกับพอร์ตจำลองบนเว็บ ไม่ต้องติดตั้ง MT5 หรือใช้ API Key')
+  put('lead','Pick a team and review entry prices, exits and net results on a chart. No MT5 or API key needed.','เลือกทีมจากไลฟ์ ดูราคาเข้า–ออกและกำไรขาดทุนย้อนหลังบนกราฟ ไม่ต้องติดตั้ง MT5 หรือใช้ API Key')
   put('choose','Choose one team','เลือกทีมที่อยากติดตาม 1 ทีม')
   const previous=pass?.previous
   show('options',!previous)
@@ -153,6 +154,7 @@ function render(){
   show('select',pass?.state==='new')
   show('member',member)
   show('practice',pass?.state==='active')
+  renderHistory(pass?.state==='active'?pass:null)
   renderChoice()
   if(!member)return
   const {state,team,expires}=pass

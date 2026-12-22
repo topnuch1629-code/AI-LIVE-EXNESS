@@ -93,3 +93,77 @@
 .authInfo ol{margin-block:12px}#authTitle{font-size:23px}
 .switch button{font-size:14px}.pitch p{font-size:14px}
 }
+
+/* Settled fills are separate from the competition totals and practice panel. */
+.history{margin-bottom:20px}
+.trial .history h2{margin:0}
+#settled{font-size:14px;color:var(--sky);font-weight:700}
+#asOf{margin-top:8px}
+#asOf.delayed,#noTrades{color:var(--gold)}
+#noTrades{margin-top:14px}
+#filters{display:flex;align-items:flex-end;gap:16px;flex-wrap:wrap;margin:20px 0}
+#filters label{display:grid;gap:4px;font-size:13px;font-weight:600;color:var(--muted)}
+#filters select{border-radius:8px;border:1px solid #354960;background:#08121f;color:var(--light);padding:8px 12px;min-height:43px;min-width:156px;font:600 16px Manrope,ArenaThai,sans-serif;cursor:pointer}
+.histTotals,.netLabel{text-align:right;margin-left:auto}
+.history strong{font:500 23px/1.4 Plex,monospace;font-variant-numeric:tabular-nums}
+.history [data-outcome=gain]{color:var(--mint)}
+.history [data-outcome=loss]{color:var(--red)}
+.history [data-outcome=flat]{color:var(--muted)}
+.histLayout{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(282px,1fr);gap:24px}
+.tradeFocus{border-radius:13px;padding:20px;background:radial-gradient(ellipse at 0 0,#122b41,transparent 70%),#071220;border:1px solid #2b4057}
+.tradeFocus h3{font:800 21px Manrope,sans-serif;letter-spacing:0;overflow-wrap:anywhere}
+#direction{font-size:13px;vertical-align:middle;padding:3px 8px;background:#0a1522;border:1px solid;border-radius:5px}
+.tradeChart{margin-top:14px;border-top:1px solid var(--line);padding:18px 0 8px}
+.levels{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.levels>:last-child{text-align:right}
+.levels strong{font-size:clamp(18px,2vw,26px);overflow-wrap:anywhere}
+.levels time,.dates,#pageLabel,.pager span{font-size:12px;color:var(--muted)}
+#entryLabel{color:var(--sky)}
+#exitLabel{color:var(--gold)}
+#pathChart{display:block;width:100%;height:112px;margin:6px 0}
+#pathChart path{vector-effect:non-scaling-stroke}
+#pathChart .gridLine{stroke:#25374b;stroke-width:1}
+#guides{stroke:#48627d;stroke-width:1;stroke-dasharray:3 4}
+#tradeLine{stroke:currentColor;stroke-width:2.5;stroke-dasharray:6 5}
+#entryDot,#exitDot{fill:var(--sky);stroke:#071321;stroke-width:2}
+#exitDot{fill:var(--gold)}
+#barHeader{margin:20px 0 10px;border-top:1px solid var(--line);padding-top:16px;font-size:15px}
+#bars{position:relative;height:134px;display:flex;justify-content:space-evenly;gap:4px;background:linear-gradient(transparent calc(50% - .5px),#62809d 50%,transparent calc(50% + .5px));border-block:1px solid var(--line)}
+#bars button{flex:1;position:relative;height:100%;border-radius:6px;max-width:90px}
+#bars button:after{content:'';position:absolute;bottom:50%;height:max(2px,var(--height));left:20%;width:60%;background:currentColor;opacity:.65;border-radius:3px 3px 0 0}
+#bars [data-outcome=loss]:after{top:50%;bottom:auto;border-radius:0 0 3px 3px}
+#bars button:hover:after,#bars button[aria-pressed=true]:after{opacity:1}
+.history button[aria-pressed=true]{box-shadow:inset 0 0 0 1px var(--gold);background:#ffc64a0c}
+.dates{margin:6px 0 10px}
+.trades>.row:first-child{padding:2px 0 11px}
+#list{display:grid;gap:5px}
+#list button{display:flex;align-items:center;justify-content:space-between;text-align:left;padding:9px 12px;gap:6px;border-radius:8px;background-color:#0813229e}
+#list button:hover,.pager button:hover:not(:disabled){background:#19314c}
+#list button[aria-pressed=true]{background-color:#29271f}
+#list span{font-weight:800;font-size:14px;overflow-wrap:anywhere}
+#list small{display:inline;color:var(--muted);font-size:12px;font-weight:600}
+#list time{display:block;font-size:12px;color:var(--muted);font-weight:500}
+#list strong{font-size:16px;white-space:nowrap}
+.pager{margin-top:10px}
+.pager button{min-height:42px;padding:6px 10px;font-size:14px;color:var(--sky);font-weight:700;border:1px solid #30425c;border-radius:8px}
+.pager button:disabled{color:#8894a5;cursor:default;opacity:.68}
+#tradeNote{margin-top:18px}
+.history .note{font-size:13px}
+@media(max-width:900px){
+.histLayout{grid-template-columns:1fr;gap:18px}.tradeFocus,.trades{min-width:0}
+}
+@media(max-width:580px){
+.trial .history{padding:16px 12px}
+#filters{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px 0}
+#filters select{min-width:0;width:100%;padding:7px 4px}
+.histTotals{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;margin:0}
+.tradeFocus{padding:13px}.tradeFocus h3{font-size:17px}
+.netLabel strong{font-size:19px}
+.history small{font-size:12px}#pathChart{height:84px}
+#barHeader{font-size:14px}.levels strong{font-size:17px}
+.levels time{font-size:11px}.dates{font-size:11px}
+}
+.history .plot{display:flex;gap:8px}
+#barScale{display:flex;flex-direction:column;justify-content:space-between;align-items:flex-end;color:var(--muted);font:500 11px Plex,monospace}
+#bars{flex:1;min-width:0}
+@media(max-width:580px){#settled{flex-basis:100%;font-size:12px}.history .plot{gap:4px}#barScale{font-size:10px}#bars{gap:2px}}

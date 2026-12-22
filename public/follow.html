@@ -8,8 +8,8 @@
 <title>AI Arena Trades — Arena Replay</title>
 <link rel="icon" href="/assets/mark.svg">
 <link rel="stylesheet" href="/styles.css?v=1.5.0">
-<link rel="stylesheet" href="/follow.css?v=1.5.0">
-<script type="module" src="/js/follow.mjs?v=1.5.0"></script>
+<link rel="stylesheet" href="/follow.css?v=1.6.0">
+<script type="module" src="/js/follow.mjs?v=1.6.0"></script>
 </head>
 <body>
 <header><div class="wrap nav">
@@ -59,6 +59,45 @@
 <section id="member" hidden>
 <div class="row"><div class="kicker"><b></b>Arena Replay</div><span id="state"></span></div>
 <h1 id="myTeam" tabindex="-1"></h1>
+<section class="panel history" id="history" aria-labelledby="historyTitle" hidden>
+<div class="row">
+<h2 id="historyTitle"></h2><span id="settled"></span>
+</div>
+<p id="asOf" class="note"></p>
+<div id="filters">
+<label><span id="marketLabel"></span><select id="market"></select></label>
+<label><span id="rangeLabel"></span><select id="range"><option value="0"></option><option value="1"></option><option value="7"></option><option value="30"></option></select></label>
+<div class="histTotals"><small id="totalLabel"></small><strong id="totalNet"></strong></div>
+</div>
+<p id="noTrades" role="status" hidden></p>
+<div id="historyBody">
+<div class="histLayout">
+<div class="tradeFocus">
+<div class="row"><h3><span id="symbolName"></span> <span id="direction"></span></h3><div class="netLabel"><small id="netLabel"></small><strong id="tradeNet"></strong></div></div>
+<div class="tradeChart">
+<div class="levels"><div><small id="entryLabel"></small><strong id="entryPrice"></strong></div><div><small id="exitLabel"></small><strong id="exitPrice"></strong></div></div>
+<svg id="pathChart" role="img" viewBox="0 0 420 100" preserveAspectRatio="none">
+<path class="gridLine" d="M0 20H420 M0 50H420 M0 80H420 M210 0V100"/>
+<path class="guides" id="guides"/><path id="tradeLine"/>
+<path id="entryDot"/><path id="exitDot"/>
+</svg>
+<div class="levels"><time id="entryTime"></time><time id="exitTime"></time></div>
+</div>
+<p class="note" id="duration"></p>
+<div class="row" id="barHeader"><b id="barLabel"></b><span id="pageLabel"></span></div>
+<div class="plot" id="barPlot"><div id="barScale" aria-hidden="true"></div><div id="bars"></div></div>
+<div class="row dates"><span id="oldest"></span><span id="newest"></span></div>
+<p class="note" id="barHelp"></p>
+</div>
+<div class="trades">
+<div class="row"><b id="orderTitle"></b><small id="pnlHead"></small></div>
+<div id="list"></div>
+<div class="row pager"><button id="older"></button><span id="page"></span><button id="newer"></button></div>
+</div>
+</div>
+<p id="tradeNote" class="note"></p>
+</div>
+</section>
 <div class="columns">
 <div class="panel results">
 <h2 id="records"></h2>
