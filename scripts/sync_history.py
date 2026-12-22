@@ -97,7 +97,7 @@ def run(source, cli, site, folder):
                NETLIFY_CLI_DISABLE_UPDATE_NOTIFIER='true', CI='1')
     def invoke(args):
         subprocess.run([str(cli), *args], env=env, cwd=folder, stdout=subprocess.DEVNULL,
-                       stderr=subprocess.DEVNULL, stdin=subprocess.DEVNULL, check=True, timeout=60)
+                       stderr=subprocess.DEVNULL, stdin=subprocess.DEVNULL, check=True, timeout=210)
     with tempfile.TemporaryDirectory(dir=folder) as tmp:
         path, check = Path(tmp) / 'copy', Path(tmp) / 'check'
         path.write_bytes(encode(archive))
