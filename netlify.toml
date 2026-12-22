@@ -1,3 +1,5 @@
+"$schema" = "https://open-api.netlify.com/netlify.schema.json"
+
 [build]
   command = "npm test"
   publish = "public"
@@ -8,3 +10,132 @@
 
 [functions]
   node_bundler = "esbuild"
+
+# Redirect public HTML pages on the default Netlify subdomain to ai-arena.live
+# while keeping /api/*, /.netlify/identity/*, /follow*, /review*, static assets,
+# and Google verification files served directly on ai-arena-trades.netlify.app.
+[[redirects]]
+  from = "https://ai-arena-trades.netlify.app/"
+  to = "https://ai-arena.live/"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "https://ai-arena-trades.netlify.app/index.html"
+  to = "https://ai-arena.live/"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "https://ai-arena-trades.netlify.app/th/"
+  to = "https://ai-arena.live/th/"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "https://ai-arena-trades.netlify.app/th"
+  to = "https://ai-arena.live/th/"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "https://ai-arena-trades.netlify.app/th/index.html"
+  to = "https://ai-arena.live/th/"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "https://ai-arena-trades.netlify.app/guide"
+  to = "https://ai-arena.live/guide"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "https://ai-arena-trades.netlify.app/guide.html"
+  to = "https://ai-arena.live/guide"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "https://ai-arena-trades.netlify.app/th/guide"
+  to = "https://ai-arena.live/th/guide"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "https://ai-arena-trades.netlify.app/th/guide.html"
+  to = "https://ai-arena.live/th/guide"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "https://ai-arena-trades.netlify.app/replay"
+  to = "https://ai-arena.live/replay"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "https://ai-arena-trades.netlify.app/replay.html"
+  to = "https://ai-arena.live/replay"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "https://ai-arena-trades.netlify.app/th/replay"
+  to = "https://ai-arena.live/th/replay"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "https://ai-arena-trades.netlify.app/th/replay.html"
+  to = "https://ai-arena.live/th/replay"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "https://ai-arena-trades.netlify.app/methodology"
+  to = "https://ai-arena.live/methodology"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "https://ai-arena-trades.netlify.app/methodology.html"
+  to = "https://ai-arena.live/methodology"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "https://ai-arena-trades.netlify.app/th/methodology"
+  to = "https://ai-arena.live/th/methodology"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "https://ai-arena-trades.netlify.app/th/methodology.html"
+  to = "https://ai-arena.live/th/methodology"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "https://ai-arena-trades.netlify.app/terms"
+  to = "https://ai-arena.live/terms.html"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "https://ai-arena-trades.netlify.app/terms.html"
+  to = "https://ai-arena.live/terms.html"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "https://ai-arena-trades.netlify.app/th/terms"
+  to = "https://ai-arena.live/th/terms.html"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "https://ai-arena-trades.netlify.app/th/terms.html"
+  to = "https://ai-arena.live/th/terms.html"
+  status = 301
+  force = true
