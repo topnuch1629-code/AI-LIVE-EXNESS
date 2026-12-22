@@ -1,4 +1,4 @@
-import {renderHistory} from './trade-history.mjs?v=1.6.0'
+import {renderHistory} from './trade-history.mjs?v=1.7.0'
 import {initAuth,renderAuth,session,resetLogin} from './membership.mjs?v=1.5.0'
 import {startLanguage,t} from './language.mjs?v=1.5.0'
 import {teams,youtube,current} from './core.mjs?v=1.3.0'
