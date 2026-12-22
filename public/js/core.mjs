@@ -36,3 +36,10 @@ export const youtube={
   watchUrl:'https://www.youtube.com/watch?v=4cNRzbFPfe4',
   embedUrl:'https://www.youtube-nocookie.com/embed/4cNRzbFPfe4?autoplay=1&playsinline=1&rel=0'
 }
+export const attributionSources=['yt-live','yt-desc','google','guide','replay','direct','other']
+export function normalizeSource(raw){
+  if(typeof raw!=='string')return 'direct'
+  const clean=raw.trim().toLowerCase()
+  if(!clean)return 'direct'
+  return attributionSources.includes(clean)?clean:'other'
+}

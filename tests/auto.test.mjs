@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import {generateKeyPairSync,verify} from 'node:crypto'
 import {preferred} from '../public/js/language.mjs'
 import {handle,purge} from '../netlify/functions/partner.mjs'
-import {teams} from '../public/js/core.mjs'
+import {teams,attributionSources,normalizeSource} from '../public/js/core.mjs'
 import {mockDB,mockArchive} from '../scripts/mock.mjs'
 import locale from '../netlify/functions/locale.mjs'
 const clock=Date.parse('2026-12-21T09:10:00Z')
@@ -252,4 +252,78 @@ test('onboarding UI preserves MT5 input, differentiates errors, documents starte
  for(const f of ['Start.cmd','agent.py','requirements.txt','README.md','test_agent.py','LICENSE'])assert.ok(html.includes(f))
  assert.ok(!html.includes('demo-agent'))
  for(const id of ['returningShortcut','kitDetails','recoveryNote','mobileBar'])assert.ok(html.includes(`id="${id}"`))
+})
+
+
+test('normalizeSource enforces bounded 7-bucket allowlist and collapses arbitrary/PII values to other',()=>{
+ assert.deepEqual(attributionSources,['yt-live','yt-desc','google','guide','replay','direct','other'])
+ for(const empty of ['',null,undefined,123,{},[],'   ','\t\n'])assert.equal(normalizeSource(empty),'direct')
+ for(const [raw,expected] of [
+  ['yt-live','yt-live'],
+  [' YT-DESC ','yt-desc'],
+  ['Google','google'],
+  ['guide','guide'],
+  ['REPLAY','replay'],
+  ['direct','direct'],
+  ['other','other']
+ ])assert.equal(normalizeSource(raw),expected)
+ for(const raw of ['user@example.com','secret=123','https://evil.example/?token=abc','facebook','__proto__','constructor','x'.repeat(200)]){
+  assert.equal(normalizeSource(raw),'other')
+ }
+})
+
+test('partner.mjs bounded utm_source attribution counts only register, handles legacy blobs, and aggregates 90-day totals with zero PII',async()=>{
+ const metricsDb=mockDB()
+ // Seed a legacy daily blob without sources and a >90-day blob that must be excluded from 90-day totals
+ await metricsDb.setJSON('daily/2026-12-20',{register:2,verify_match:1,verify_unmatched:0,verify_limited:0,verify_offline:0,request:0,kit:1})
+ await metricsDb.setJSON('daily/2026-12-19',{register:1,verify_match:0,verify_unmatched:0,verify_limited:0,verify_offline:0,request:0,kit:0,sources:{'yt-live':'corrupt',google:3}})
+ for(let i=1;i<=90;i++){
+  const d=new Date(clock-i*86400000).toISOString().slice(0,10)
+  if(d<'2026-12-19')await metricsDb.setJSON('daily/'+d,{register:0,verify_match:0,verify_unmatched:0,verify_limited:0,verify_offline:0,request:0,kit:0,sources:{direct:0}})
+ }
+ await metricsDb.setJSON('daily/2025-01-01',{register:99,verify_match:0,verify_unmatched:0,verify_limited:0,verify_offline:0,request:0,kit:0,sources:{'yt-live':99}})
+
+ const allowed=['yt-live','yt-desc','google','guide','replay','direct']
+ for(const src of allowed){
+  const s=setup([],true,mockArchive,metricsDb)
+  assert.equal((await s.call('register',{eligible:'yes',source:src})).status,303)
+ }
+ // Arbitrary/PII strings must collapse strictly to 'other' and never be stored raw
+ for(const pii of ['user@example.com','secret=123','utm_campaign=leak']){
+  const s=setup([],true,mockArchive,metricsDb)
+  assert.equal((await s.call('register',{eligible:'yes',source:pii})).status,303)
+ }
+ // Registering on legacy day 2026-12-20 (without existing sources field) preserves legacy counts and initializes sources cleanly
+ const legacyDay=Date.parse('2026-12-20T12:00:00Z')
+ const legacyReg=setup([],true,mockArchive,metricsDb)
+ assert.equal((await legacyReg.call('register',{eligible:'yes',source:'guide'},false,legacyDay)).status,303)
+
+ // verify-account, request, and kit MUST NOT double-count sources
+ const flow=setup([{client_account:account,partner_code:'mock'}],true,mockArchive,metricsDb)
+ assert.equal((await flow.call('register',{eligible:'yes',source:'yt-live'})).status,303)
+ assert.equal((await flow.call('request',{date:'2026-12-21',suffix:'112233',consent:'on',source:'yt-live'})).status,201)
+ assert.equal((await (await flow.call('verify-account',{account,consent:'on',source:'yt-live'})).json()).state,'approved')
+ assert.equal((await flow.call('kit',{source:'yt-live'})).status,200)
+
+ const res=await flow.call('review',{action:'metrics'},true)
+ assert.equal(res.status,200)
+ const body=await res.json()
+ assert.equal(body.available,true)
+ assert.equal(body.days.length,90)
+ const today=body.days.find(d=>d.date==='2026-12-21')
+ assert.deepEqual(Object.keys(today).sort(),['date','kit','register','request','verify_limited','verify_match','verify_offline','verify_unmatched'])
+ assert.deepEqual(today,{date:'2026-12-21',register:10,verify_match:1,verify_unmatched:0,verify_limited:0,verify_offline:0,request:1,kit:1})
+ const d20=body.days.find(d=>d.date==='2026-12-20')
+ assert.deepEqual(d20,{date:'2026-12-20',register:3,verify_match:1,verify_unmatched:0,verify_limited:0,verify_offline:0,request:0,kit:1})
+ assert.deepEqual(body.sources,{
+  'yt-live':2,
+  'yt-desc':1,
+  google:4,
+  guide:2,
+  replay:1,
+  direct:1,
+  other:3
+ })
+ const rawBlob=JSON.stringify(await metricsDb.get('daily/2026-12-21'))+JSON.stringify(body)
+ assert.ok(!rawBlob.includes('user@example.com')&&!rawBlob.includes('secret=123')&&!rawBlob.includes('utm_campaign=leak'))
 })

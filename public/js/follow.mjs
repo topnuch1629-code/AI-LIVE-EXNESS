@@ -1,7 +1,7 @@
-import {renderHistory} from './trade-history.mjs?v=1.7.0'
-import {initAuth,renderAuth,session,resetLogin} from './membership.mjs?v=1.8.0'
-import {startLanguage,t} from './language.mjs?v=1.5.0'
-import {teams,youtube,current} from './core.mjs?v=1.3.0'
+import {renderHistory} from './trade-history.mjs?v=2.0.0'
+import {initAuth,renderAuth,session,resetLogin} from './membership.mjs?v=2.0.0'
+import {startLanguage,t} from './language.mjs?v=2.0.0'
+import {teams,youtube,current} from './core.mjs?v=2.0.0'
 
 const $=id=>document.getElementById(id)
 const put=(id,en,th)=>{$(id).textContent=t(en,th)}
@@ -149,7 +149,7 @@ function renderPreferences(){
   put('choicesTitle',...(prefs.accepted?['Email preferences','ตั้งค่าการรับอีเมล']:['Complete your membership','ยืนยันการสมัครสมาชิก']))
   put('choicesNote','We keep your email and consent history in the project’s private Google Drive. You can use the full trial without subscribing.','เราบันทึกอีเมลและประวัติการยินยอมไว้ใน Google Drive ส่วนตัวของโครงการ ใช้สิทธิ์ทดลองได้ครบแม้ไม่รับอีเมลทั้งสองประเภท')
   put('policy','Terms and privacy ↗','อ่านเงื่อนไขและความเป็นส่วนตัว ↗')
-  $('policy').href='/terms.html#'+document.documentElement.lang
+  $('policy').href='/terms.html?lang='+document.documentElement.lang+'#'+document.documentElement.lang
   put('acceptLabel','I am at least 18 and accept the terms. I have read the privacy notice. (Required)','ฉันมีอายุ 18 ปีขึ้นไป ยอมรับเงื่อนไขการใช้งาน และอ่านประกาศความเป็นส่วนตัวแล้ว (จำเป็น)')
   put('newsLabel','Email me AI Arena Trades news and competition updates. (Optional)','ฉันยินดีรับข่าวสารและสรุปการแข่งขันจาก AI Arena Trades ทางอีเมล (เลือกได้)')
   put('marketingLabel','Email me promotions and marketing offers from AI Arena Trades. (Optional)','ฉันยินดีรับโปรโมชันและข้อเสนอทางการตลาดจาก AI Arena Trades ทางอีเมล (เลือกได้)')
@@ -177,10 +177,50 @@ $('consentForm').onsubmit=e=>{
   update('preferences',{terms:true,news:$('receiveNews').checked,marketing:$('receiveMarketing').checked,
     revision:prefs.revision,version:prefs.version})
 }
+function withLang(href,lang){
+  const u=new URL(href,location.origin)
+  u.searchParams.set('lang',lang)
+  return u.pathname+u.search+u.hash
+}
+function renderStarterBanners(){
+  const meta=t(
+    'Partner link · We may earn commission on qualifying referrals. 18+ only. AI Arena Trades is not owned or operated by Exness. Educational simulation only — not investment advice.',
+    'ลิงก์แนะนำ · เราอาจได้รับค่าคอมมิชชั่นเมื่อการแนะนำเข้าเงื่อนไข สำหรับผู้มีอายุ 18 ปีขึ้นไป AI Arena Trades ไม่ได้เป็นเจ้าของหรือดำเนินการโดย Exness ใช้จำลองเพื่อการศึกษาเท่านั้น ไม่ใช่คำแนะนำการลงทุน'
+  )
+  put('authStarterTitle','Want to test Gemini on your own Exness MT5?','อยากลองเชื่อม Gemini กับบัญชี Exness MT5 ของคุณเองไหม')
+  put('authStarterBody',
+    'Arena Replay uses simulated competition data only. To download the separate Windows x64 + Python 3.11 Gemini Starter Kit (requires your own Gemini API key), register through our Exness partner link and verify your MT5 login number.',
+    'Arena Replay ใช้ข้อมูลจำลองของการแข่งขันเท่านั้น หากต้องการดาวน์โหลดชุดเริ่มต้น Gemini (แยกจากระบบแข่งขัน สำหรับ Windows x64 + Python 3.11 และใช้ Gemini API key ของคุณเอง) ให้สมัครผ่านลิงก์พาร์ทเนอร์ Exness แล้วกรอกเลขล็อกอิน MT5'
+  )
+  put('authRegisterCta','Register with Exness →','สมัครบัญชี Exness →')
+  put('authKitCta','Gemini Starter Kit steps','ขั้นตอนรับชุดเริ่มต้น Gemini')
+  $('authStarterMeta').textContent=meta
+  put('memberStarterTitle','Run Gemini locally on Exness MT5','ทดลองรัน Gemini บนเครื่องกับ Exness MT5')
+  put('memberStarterBody',
+    'Your 30-day Arena Replay pass is simulated and separate from the starter kit. Ready to test analysis-first Mode 1 on Windows x64 with Python 3.11 and your own Gemini API key?',
+    'สิทธิ์ Arena Replay 30 วันใช้ข้อมูลจำลองและแยกจากชุดเริ่มต้น หากพร้อมทดลอง Mode 1 (วิเคราะห์กราฟอย่างเดียว) บน Windows x64 ด้วย Python 3.11 และ Gemini API key ของคุณเอง สามารถสมัครและรับไฟล์ได้ที่หน้าหลัก'
+  )
+  put('memberRegisterCta','Register with Exness →','สมัครบัญชี Exness →')
+  put('memberKitCta','Unlock Gemini Starter Kit','ปลดล็อกชุดเริ่มต้น Gemini')
+  $('memberStarterMeta').textContent=meta
+}
 function render(){
   const lang=document.documentElement.lang
-  $('home').href='/?lang='+lang
-  $('standings').href=$('back').href='/?lang='+lang+'#standings'
+  $('home').href=withLang('/',lang)
+  $('standings').href=$('back').href=withLang('/#standings',lang)
+  $('authRegisterCta').href=$('memberRegisterCta').href=withLang('/#register-exness',lang)
+  $('authKitCta').href=$('memberKitCta').href=withLang('/#demo',lang)
+  $('footHome').href=$('footArena').href=withLang('/',lang)
+  $('footGuide').href=withLang('/guide',lang)
+  $('footReplay').href=withLang('/replay',lang)
+  $('footMethod').href=withLang('/methodology',lang)
+  $('footTerms').href=withLang('/terms.html#'+lang,lang)
+  put('footArena','Arena','หน้าแรก')
+  put('footGuide','Guide','คู่มือ')
+  put('footReplay','Preview','ตัวอย่าง')
+  put('footMethod','Methodology','กติกาและวิธีคำนวณ')
+  put('footTerms','Terms & privacy','เงื่อนไขและความเป็นส่วนตัว')
+  renderStarterBanners()
   $('watch').href=youtube.liveUrl
   put('back','← Back to results','← กลับไปดูผลการแข่งขัน')
   put('watch','Watch on YouTube ↗','ดูไลฟ์บน YouTube ↗')

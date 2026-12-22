@@ -49,7 +49,7 @@ const dict={
  'Exness eligibility and restrictions':'เงื่อนไขและข้อจำกัดของ Exness',
  'I am 18 or older and want to continue to Exness.':'ฉันมีอายุ 18 ปีขึ้นไปและต้องการไปที่ Exness',
  'Loading registration…':'กำลังโหลดหน้าสมัคร…','Try again':'ลองอีกครั้ง','My starter kit':'ชุดเริ่มต้นของฉัน',
- 'Exness trading account number':'เลขบัญชีเทรด Exness','Use your MT5 login number. We check it against our partner report without saving the full number. Never enter your password or API key.':'ใช้เลขบัญชีที่ใช้เข้า MT5 เราจะตรวจเทียบกับรายงานพาร์ทเนอร์โดยไม่บันทึกเลขเต็ม ห้ามกรอกรหัสผ่านหรือ API key',
+ 'Exness trading account number':'เลขบัญชีเทรด Exness','Use your MT5 login number. We check it against our partner report without saving the full number. Never enter your password or API key.':'ใช้เลขบัญชีที่ใช้เข้า MT5 เราจะตรวจเทียบกับ รายงานพาร์ทเนอร์ โดยไม่บันทึกเลขเต็ม ห้ามกรอกรหัสผ่านหรือ API key',
  'This is my account. I agree to the referral check.':'นี่คือบัญชีของฉัน และฉันยินยอมให้ตรวจสอบการสมัครผ่านลิงก์แนะนำ',
  'Verify and unlock':'ตรวจสอบและปลดล็อก','Request manual review':'ให้ผู้ดูแลตรวจสอบ','Date you registered with Exness':'วันที่สมัคร Exness',
  'Last 6 digits of your trading account number':'เลขท้าย 6 หลักของบัญชีเทรด','Enter only the last six digits here. Come back in the same browser to check your request.':'กรอกเฉพาะเลขท้าย 6 หลัก แล้วกลับมาตรวจคำขอด้วยเบราว์เซอร์นี้',
@@ -58,11 +58,11 @@ const dict={
 }
 Object.assign(dict,{
  'Manual review · AI Arena Trades':'ตรวจสิทธิ์ · AI Arena Trades','Partner report ↗':'รายงานพาร์ทเนอร์ ↗','Referral review':'ตรวจสิทธิ์ผู้สมัคร',
- 'Match the registration date and final six trading account digits to a unique new referral in your own Exness partner report. Verify the referral belongs to this link. A matching number alone does not prove account ownership. Leave uncertain cases pending.':'เทียบวันที่สมัครและเลขท้าย 6 หลักกับรายงานพาร์ทเนอร์ของคุณ ตรวจว่าตรงกับผู้สมัครผ่านลิงก์นี้เพียงรายเดียว เลขบัญชีอย่างเดียวไม่ยืนยันตัวเจ้าของ หากไม่แน่ใจให้รอตรวจเพิ่ม',
+ 'Match the registration date and final six trading account digits to a unique new referral in your own Exness partner report. Verify the referral belongs to this link. A matching number alone does not prove account ownership. Leave uncertain cases pending.':'เทียบวันที่สมัครและเลขท้าย 6 หลักกับ รายงานพาร์ทเนอร์ ของคุณ ตรวจว่าตรงกับผู้สมัครผ่านลิงก์นี้เพียงรายเดียว เลขบัญชีอย่างเดียวไม่ยืนยันตัวเจ้าของ หากไม่แน่ใจให้รอตรวจเพิ่ม',
  'Owner review key':'รหัสผู้ดูแล','Load requests':'โหลดคำขอ','Lock':'ล็อก','Configured registration destination':'ปลายทางลิงก์แนะนำ','For owner verification. After age confirmation, the website opens this address for all visitors. Exness checks account eligibility.':'สำหรับตรวจสอบลิงก์ เมื่อยืนยันอายุแล้วผู้ชมทุกประเทศจะไปยังปลายทางเดียวกัน โดย Exness เป็นผู้ตรวจสิทธิ์',
  'Check registration on this device ↗':'ตรวจหน้าลงทะเบียน ↗','Verified referral list':'รายชื่อบัญชีที่ตรวจแล้ว',
  'Optional backup for the API. Only include trading account numbers you matched to this partner link in your Exness report. Saving replaces the backup list. Each entry is stored as a keyed hash. No passwords or customer names.':'ใช้สำรองเมื่อ API ไม่พร้อม ใส่เฉพาะเลขบัญชีที่ตรงกับรหัสลิงก์นี้ในรายงาน Exness การบันทึกจะแทนที่รายการเดิม ระบบจะเก็บเฉพาะค่าแฮชที่สร้างด้วยกุญแจลับ ห้ามใส่ชื่อหรือรหัสผ่านของลูกค้า',
- 'Up to 40 numbers, one per line':'สูงสุด 40 บัญชี บรรทัดละหนึ่งเลขบัญชี','I verified these accounts in the partner report.':'ฉันตรวจเลขเหล่านี้ในรายงานพาร์ทเนอร์แล้ว','Replace backup list':'บันทึกแทนรายการเดิม'
+ 'Up to 40 numbers, one per line':'สูงสุด 40 บัญชี บรรทัดละหนึ่งเลขบัญชี','I verified these accounts in the partner report.':'ฉันตรวจเลขเหล่านี้ใน รายงานพาร์ทเนอร์ แล้ว','Replace backup list':'บันทึกแทนรายการเดิม'
 })
 Object.assign(dict,{
  'Already registered? Enter account number':'สมัครแล้ว? กรอกเลขบัญชี',
@@ -111,7 +111,7 @@ Object.assign(dict,{
  'Common Verification & Setup Issues':'ปัญหาที่พบบ่อยในการยืนยันสิทธิ์และการตั้งค่า',
  'Quick Fixes':'วิธีแก้เบื้องต้น',
  'Account number shows not matched yet':'กรอกเลขบัญชีแล้วขึ้นยังไม่พบข้อมูล',
- 'Confirm you entered your MT5 login number rather than an investor password or server name. Newly opened accounts can take time to appear in the Exness partner report — wait and retry in any browser.':'ตรวจสอบว่ากรอกเลขล็อกอิน MT5 (ไม่ใช่รหัสผ่านหรือชื่อเซิร์ฟเวอร์) บัญชีที่เพิ่งเปิดอาจใช้เวลาอัปเดตเข้ารายงานพาร์ทเนอร์ โปรดรอสักครู่แล้วลองใหม่ได้จากทุกเบราว์เซอร์',
+ 'Confirm you entered your MT5 login number rather than an investor password or server name. Newly opened accounts can take time to appear in the Exness partner report — wait and retry in any browser.':'ตรวจสอบว่ากรอกเลขล็อกอิน MT5 (ไม่ใช่รหัสผ่านหรือชื่อเซิร์ฟเวอร์) บัญชีที่เพิ่งเปิดอาจใช้เวลาอัปเดตเข้า รายงานพาร์ทเนอร์ โปรดรอสักครู่แล้วลองใหม่ได้จากทุกเบราว์เซอร์',
  'Too many checks on mobile data or Wi-Fi':'ขึ้นแจ้งเตือนตรวจเกินโควตาบนมือถือหรือ Wi-Fi',
  'Verification limits 6 checks per 15 minutes per network address. On shared Wi-Fi or Thai mobile CGNAT networks, wait 15 minutes or switch between Wi-Fi and mobile data before retrying.':'ระบบจำกัด 6 ครั้งต่อ 15 นาทีต่อที่อยู่เครือข่าย บน Wi-Fi สาธารณะหรือเน็ตมือถือ CGNAT ในไทยอาจใช้ IP ร่วมกับผู้อื่น โปรดรอ 15 นาทีหรือสลับ Wi-Fi/เน็ตมือถือแล้วลองใหม่',
  'Switched from the YouTube in-app browser':'สลับออกจากเบราว์เซอร์ในแอป YouTube',
@@ -119,12 +119,50 @@ Object.assign(dict,{
  'Does this site ever ask for passwords or API keys?':'เว็บไซต์นี้ขอรหัสผ่านหรือ API key หรือไม่',
  'Sign in with Google on Google’s own page. Only existing members use an Arena Replay password. Never enter your MT5 password, OTP, or Gemini API key on this website.':'ให้เข้าสู่ระบบ Google ที่หน้า Google เท่านั้น เฉพาะสมาชิกเดิมใช้รหัสผ่าน Arena Replay ได้ ห้ามกรอกรหัสผ่าน MT5, OTP หรือ Gemini API key บนเว็บไซต์นี้'
 })
+export function registerTranslations(entries){
+ if(entries&&typeof entries==='object')Object.assign(dict,entries)
+}
 export function preferred(explicit,languages,thaiLocation=false){
  if(explicit==='th'||explicit==='en')return explicit
  return thaiLocation||languages.some(s=>/^th(?:-|$)/i.test(s))?'th':'en'
 }
 let lang='en'
 export const t=(en,th)=>lang==='th'?th:en
+function altUrl(hreflang,targetLang){
+ const alt=document.head.querySelector(`link[rel="alternate"][hreflang="${hreflang}"]`)
+ let path='/'
+ if(alt?.getAttribute('href')){
+   try{path=new URL(alt.getAttribute('href'),location.origin).pathname}catch{path='/'}
+ }
+ const u=new URL(path+location.hash,location.origin)
+ if(targetLang)u.searchParams.set('lang',targetLang)
+ return u.pathname+u.search+u.hash
+}
+function syncLinks(activeLang,keepExplicit){
+ const pageLang=document.documentElement.dataset.pageLang
+ for(const a of document.querySelectorAll('a[href]')){
+   if(a.hasAttribute('data-no-lang-rewrite'))continue
+   const raw=a.dataset.baseHref??a.getAttribute('href')
+   if(!raw||raw.startsWith('#')||raw.startsWith('mailto:')||raw.startsWith('tel:'))continue
+   a.dataset.baseHref??=raw
+   let u
+   try{u=new URL(raw,location.origin)}catch{continue}
+   if(u.origin!==location.origin||u.pathname.startsWith('/api/')||u.pathname.startsWith('/assets/'))continue
+   if(pageLang==='th'&&activeLang==='th'){
+     if(u.pathname.startsWith('/follow')||u.pathname==='/terms.html'||u.pathname==='/terms'){
+       u.searchParams.set('lang','th')
+       a.setAttribute('href',u.pathname+u.search+u.hash)
+     }
+     continue
+   }
+   if(activeLang==='th'||keepExplicit){
+     u.searchParams.set('lang',activeLang)
+   }else{
+     u.searchParams.delete('lang')
+   }
+   a.setAttribute('href',u.pathname+u.search+u.hash)
+ }
+}
 export function startLanguage(onChange){
  const entries=[],attrEntries=[]
  const walker=document.createTreeWalker(document.documentElement,NodeFilter.SHOW_TEXT)
@@ -138,9 +176,20 @@ export function startLanguage(onChange){
  }
  const params=new URL(location.href)
  const storage='arena.language'
- let explicit=params.searchParams.get('lang')
- if(!['en','th'].includes(explicit)){try{explicit=localStorage.getItem(storage)}catch{explicit=null}}
- if(!['en','th'].includes(explicit))explicit=null
+ const pageLang=document.documentElement.dataset.pageLang
+ const queryLang=params.searchParams.get('lang')
+ let explicit=queryLang
+ if(pageLang==='th'){
+   if(queryLang==='en'){
+     try{localStorage.setItem(storage,'en')}catch{}
+     location.assign(altUrl('en','en'))
+     return
+   }
+   explicit='th'
+ }else{
+   if(!['en','th'].includes(explicit)){try{explicit=localStorage.getItem(storage)}catch{explicit=null}}
+   if(!['en','th'].includes(explicit))explicit=null
+ }
  const fontPreloads={
    en:['/assets/type/display.woff2','/assets/type/body.woff2'],
    th:['/assets/type/thai-heading.woff2','/assets/type/thai.woff2']
@@ -161,14 +210,28 @@ export function startLanguage(onChange){
    for(const [n,en,th] of entries)n.nodeValue=t(en,th)
    for(const [n,a,en,th] of attrEntries)n.setAttribute(a,t(en,th))
    for(const b of document.querySelectorAll('[data-lang]'))b.setAttribute('aria-pressed',String(b.dataset.lang===lang))
+   syncLinks(lang,Boolean(explicit))
    onChange()
  }
  for(const b of document.querySelectorAll('[data-lang]'))b.onclick=()=>{
-   explicit=b.dataset.lang
+   const target=b.dataset.lang
+   if(target!=='en'&&target!=='th')return
+   explicit=target
    try{localStorage.setItem(storage,explicit)}catch{}
-   const next=new URL(location.href)
-   if(next.searchParams.has('lang')){next.searchParams.set('lang',explicit);history.replaceState(null,'',next)}
+   if(pageLang==='th'&&explicit==='en'){
+     location.assign(altUrl('en','en'))
+     return
+   }
+   const next=new URL(location.pathname+location.search+location.hash,location.origin)
+   if(pageLang!=='th'||next.searchParams.has('lang')){
+     next.searchParams.set('lang',explicit)
+     history.replaceState(null,'',next.pathname+next.search+next.hash)
+   }
    show(explicit)
+ }
+ if(pageLang==='th'){
+   show('th')
+   return
  }
  show(preferred(explicit,navigator.languages||[navigator.language]))
  if(!explicit&&lang!=='th')fetch('/api/language',{cache:'no-store',signal:AbortSignal.timeout(4000)}).then(r=>r.json()).then(d=>{if(!explicit&&d.th===true)show('th')}).catch(()=>{})

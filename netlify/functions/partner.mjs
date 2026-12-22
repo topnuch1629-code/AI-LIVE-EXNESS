@@ -2,6 +2,7 @@ import {verifyReferral,accountPattern,reportReady,probeReport} from '../lib/exne
 import {getStore} from '@netlify/blobs'
 import {randomBytes,createHash,createHmac,timingSafeEqual} from 'node:crypto'
 import kit from '../lib/kit.mjs'
+import {attributionSources,normalizeSource} from '../../public/js/core.mjs'
 // Exness evaluates the applicant. The arena validates only the configured destination.
 const partnerFormat=url=>/^https:\/\/one\.toexness\.com\/a\/[a-zA-Z0-9_-]{4,64}$/.test(url||'')
 const headers={'Cache-Control':'private, no-store','Netlify-CDN-Cache-Control':'no-store','X-Content-Type-Options':'nosniff'}
@@ -72,7 +73,17 @@ async function readBodyLimit(req,limit=2048){
 const fingerprint=(secret,code,account)=>hash(secret,'partner:'+code+':'+account)
 const indexKey=code=>'roster/'+code
 const metricFields=['register','verify_match','verify_unmatched','verify_limited','verify_offline','request','kit']
-async function recordMetric(metricsDb,now,field){
+async function readSource(req){
+  const ct=req.headers.get('content-type')||''
+  if(ct.includes('application/json')){
+    try{const d=await req.json();return typeof d?.source==='string'?d.source:null}catch{return null}
+  }
+  if(ct.includes('application/x-www-form-urlencoded')||ct.includes('multipart/form-data')){
+    try{const f=await req.formData();const s=f.get('source');return typeof s==='string'?s:null}catch{return null}
+  }
+  return null
+}
+async function recordMetric(metricsDb,now,field,source=null){
   if(!metricsDb||!metricFields.includes(field))return
   try{
     const k='daily/'+new Date(now).toISOString().slice(0,10)
@@ -84,6 +95,13 @@ async function recordMetric(metricsDb,now,field){
         counts[f]=Number.isInteger(v)&&v>=0?v:0
       }
       counts[field]+=1
+      const sources={}
+      for(const s of attributionSources){
+        const v=row?.data?.sources?.[s]
+        sources[s]=Number.isInteger(v)&&v>=0?v:0
+      }
+      if(field==='register')sources[normalizeSource(source)]+=1
+      counts.sources=sources
       const saved=await metricsDb.setJSON(k,counts,row?.etag?{onlyIfMatch:row.etag}:{onlyIfNew:true})
       if(saved?.modified)return
     }
@@ -115,6 +133,7 @@ async function review(req,db,secret,now,url,env,send,archive,metricsDb=null) {
       const {blobs}=await metricsDb.list({prefix:'daily/'})
       const recent=blobs.filter(b=>/^daily\/\d{4}-\d{2}-\d{2}$/.test(b.key)).sort((a,b)=>b.key.localeCompare(a.key)).slice(0,90)
       const days=[]
+      const sources=Object.fromEntries(attributionSources.map(s=>[s,0]))
       for(let i=0;i<recent.length;i+=16){
         await Promise.all(recent.slice(i,i+16).map(async ({key:k})=>{
           const row=await metricsDb.get(k,{type:'json'})
@@ -122,10 +141,14 @@ async function review(req,db,secret,now,url,env,send,archive,metricsDb=null) {
           const counts={}
           for(const f of metricFields)counts[f]=Number.isInteger(row[f])&&row[f]>=0?row[f]:0
           days.push({date:k.slice(6),...counts})
+          for(const s of attributionSources){
+            const v=row.sources?.[s]
+            if(Number.isInteger(v)&&v>=0)sources[s]+=v
+          }
         }))
       }
       days.sort((a,b)=>b.date.localeCompare(a.date))
-      return json({available:true,days})
+      return json({available:true,days,sources})
     }catch{
       return json({available:false,days:[]})
     }
@@ -176,26 +199,27 @@ export async function handle(req,ctx,db,env=process.env,now=Date.now(),send=fetc
     if(!configured)return no(503)
     if(!sizedReq.headers.get('content-type')?.startsWith('application/x-www-form-urlencoded'))return no(415)
     const form=await sizedReq.formData()
-    const account=form.get('account')
+    const account=form.get('account'),source=form.get('source')
     if(typeof account!=='string'||!accountPattern.test(account)||form.get('consent')!=='on')return no(400)
-    if(!await allowAttempt(db,ctx,sizedReq,secret,now)){await recordMetric(metricsDb,now,'verify_limited');return json({state:'limited'},429,{'Retry-After':'900'})}
+    if(!await allowAttempt(db,ctx,sizedReq,secret,now)){await recordMetric(metricsDb,now,'verify_limited',source);return json({state:'limited'},429,{'Retry-After':'900'})}
     const code=url.split('/').at(-1)
     const roster=await db.get(indexKey(code),{type:'json'})
     const id=fingerprint(secret,code,account)
     const status=roster?.hashes?.includes(id)?'match':await verifyReferral(env,code,account,send,now)
-    if(status!=='match'){await recordMetric(metricsDb,now,status==='offline'?'verify_offline':'verify_unmatched');return json({state:status},status==='offline'?503:200)}
+    if(status!=='match'){await recordMetric(metricsDb,now,status==='offline'?'verify_offline':'verify_unmatched',source);return json({state:status},status==='offline'?503:200)}
     const newID=randomBytes(16).toString('hex')
     const signed=newID+'.'+now
     const result=await db.setJSON(key(newID),{state:'approved',expires:now+days*1000,reviewed:now,method:'report'},{onlyIfNew:true})
     if(!result.modified)return no(409)
     if(sess)await db.delete(key(sess.id))
-    await recordMetric(metricsDb,now,'verify_match')
+    await recordMetric(metricsDb,now,'verify_match',source)
     return json({state:'approved'},200,{'Set-Cookie':cookie(signed+'.'+hash(secret,signed),days)})
   }
   if(path==='/api/register'){
     if(!configured)return no(503)
-    if((await sizedReq.formData()).get('eligible')!=='yes')return no(400)
-    await recordMetric(metricsDb,now,'register')
+    const form=await sizedReq.formData()
+    if(form.get('eligible')!=='yes')return no(400)
+    await recordMetric(metricsDb,now,'register',form.get('source'))
     const s=randomBytes(16).toString('hex')+'.'+now
     return new Response(null,{status:303,headers:{...headers,Location:url,'Referrer-Policy':'no-referrer',
       ...(sess?{}:{'Set-Cookie':cookie(s+'.'+hash(secret,s),days)})}})
@@ -208,14 +232,15 @@ export async function handle(req,ctx,db,env=process.env,now=Date.now(),send=fetc
     const t=Date.parse(date+'T00:00:00Z')
     if(!Number.isFinite(t)||new Date(t).toISOString().slice(0,10)!==date||t<sess.issued-2*86400000||t>now+86400000)return no(400)
     const saved=await db.setJSON(k,{created:now,expires:sess.issued+days*1000,date,suffix,state:'pending'},{onlyIfNew:true})
-    if(saved.modified)await recordMetric(metricsDb,now,'request')
+    if(saved.modified)await recordMetric(metricsDb,now,'request',form.get('source'))
     return saved.modified?json({state:'pending'},201):no(409)
   }
   if(path==='/api/kit'){
     const row=await db.get(k,{type:'json'})
     if(row?.state!=='approved'||row.expires<=now)return no()
     if(!archive)return no(503)
-    await recordMetric(metricsDb,now,'kit')
+    const source=await readSource(sizedReq)
+    await recordMetric(metricsDb,now,'kit',source)
     return new Response(Buffer.from(archive,'base64'),{headers:{...headers,'Content-Type':'application/zip','Content-Disposition':'attachment; filename="Gemini-MT5-Starter.zip"'}})
   }
   return no(404)

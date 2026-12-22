@@ -1,5 +1,5 @@
 import GoTrue from './gotrue.mjs?v=1.0.2'
-import {t} from './language.mjs?v=1.5.0'
+import {t} from './language.mjs?v=2.0.0'
 
 const auth=new GoTrue()
 const $=id=>document.getElementById(id)
@@ -8,8 +8,9 @@ const params=new URLSearchParams(location.hash.slice(1))
 let recovery=params.get('recovery_token'),confirmation=params.get('confirmation_token')
 const oauth=['access_token','error','error_description'].some(key=>params.has(key))
 const intent='arena.google'
+const queryMode=new URLSearchParams(location.search).get('mode')
 if(recovery||confirmation||oauth)history.replaceState(null,'',location.pathname+location.search)
-let mode=recovery?'reset':'google'
+let mode=recovery?'reset':(!recovery&&!confirmation&&!oauth&&queryMode==='login'?'login':'google')
 let message='',pending=false
 const messages={
   google:['Google sign-in did not finish. Try again in the same tab.','เข้าสู่ระบบ Google ไม่สำเร็จ กรุณาลองอีกครั้งในแท็บเดิม'],
@@ -25,13 +26,13 @@ const messages={
 }
 export function renderAuth(){
   const reset=mode==='reset',login=mode==='login',forgot=mode==='forgot'
-  $('googleBox').hidden=reset||forgot
+  $('googleBox').hidden=mode!=='google'
   $('credentials').hidden=mode==='google'
   $('legacy').setAttribute('aria-expanded',String(mode!=='google'))
   put('googleText','Continue with Google','ดำเนินการต่อด้วย Google')
   put('identityNote','Google will show Netlify Identity. After sign-in, review the terms and choose which emails to receive. We keep your email and choices in a private Google Drive folder.','หน้าขอสิทธิ์ Google จะแสดงชื่อ Netlify Identity จากนั้นอ่านเงื่อนไขและเลือกอีเมลที่ต้องการรับ เราเก็บอีเมลและประวัติการยินยอมใน Google Drive ส่วนตัวของโครงการ')
   put('readTerms','Terms and privacy ↗','เงื่อนไขและความเป็นส่วนตัว ↗')
-  $('readTerms').href='/terms.html#'+document.documentElement.lang
+  $('readTerms').href='/terms.html?lang='+document.documentElement.lang+'#'+document.documentElement.lang
   put('legacy',...(mode==='google'?['Already have a password? Sign in','สมาชิกเดิมที่มีรหัสผ่าน เข้าสู่ระบบที่นี่']:['← Back to Google sign-in','← กลับไปเข้าด้วย Google']))
   put('authTitle',...({
     google:['Join or sign in','สมัครหรือเข้าสู่ระบบ'],

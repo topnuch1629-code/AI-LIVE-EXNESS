@@ -24,6 +24,23 @@ The owner selected no expiration. Revoke the credential in Exness if it is expos
 4. Check the confirmation box on one application and approve or decline it. This is final for the request and removes the matching fields. Lock the owner screen when finished. Only the original browser can download after approval. The anonymous session lasts up to 30 days from handoff. Requests can be erased by the applicant. Expired records are purged daily.
 5. Rotate the review key and redeploy if exposed. Rotating the session key also invalidates existing visitor cookies. Do not export applicant data into the project or issue tracker.
 
+## Conversion metrics
+
+The partner function records privacy-safe daily aggregate counters in a dedicated Netlify Blobs store named `arena-metrics-v1` (strong consistency). Each UTC day uses a single blob keyed as `daily/YYYY-MM-DD`, updated with a bounded 3-attempt conditional write (`onlyIfNew` / `onlyIfMatch`) loop. Metrics writes and reads fail open so storage errors or contention never block visitor registration, verification, or kit downloads.
+
+- **Zero PII**: `arena-metrics-v1` stores only aggregate integer counts. It never stores IP addresses, trading account numbers, session IDs, emails, request identifiers, or raw query parameter strings.
+- **Retention and purge boundary**: `netlify/functions/expire.mjs` purges only expired `requests/` and `limits/` records in `arena-access-v1`. It never touches or purges `arena-metrics-v1`. The owner metrics endpoint aggregates up to the latest 90 `daily/YYYY-MM-DD` blobs.
+- **Funnel counters**: Each `daily/YYYY-MM-DD` blob tracks 7 integer fields: `register`, `verify_match`, `verify_unmatched`, `verify_limited`, `verify_offline`, `request`, and `kit`.
+- **Bounded `utm_source` attribution**: Both the browser (`public/js/core.mjs` `normalizeSource`) and server (`netlify/functions/partner.mjs`) normalize `utm_source` against a fixed 7-bucket allowlist: `yt-live`, `yt-desc`, `google`, `guide`, `replay`, `direct`, and `other`. Empty or missing values map to `direct`; exact lowercase allowlist matches are kept; any other non-empty string collapses to `other`. Daily `sources` bucket counts are stored inside the same `daily/YYYY-MM-DD` blob and incremented only when `POST /api/register` succeeds (never double-counted on subsequent verify, request, or download calls). Legacy daily blobs without `sources` default to `0` across all buckets.
+
+To inspect metrics, send an authenticated same-origin `POST /api/review` with the owner bearer token (`ARENA_REVIEW_KEY`) and JSON `{"action":"metrics"}`. The endpoint returns:
+
+- `available`: boolean indicating whether `arena-metrics-v1` is readable.
+- `days`: array of up to 90 recent daily objects sorted newest first, each containing `{ date, register, verify_match, verify_unmatched, verify_limited, verify_offline, request, kit }`.
+- `sources`: 90-day aggregate totals across the 7 bounded attribution buckets (`yt-live`, `yt-desc`, `google`, `guide`, `replay`, `direct`, `other`).
+
+In `public/review.html` (`public/js/review.mjs`), unlocking the owner console fetches both `{"action":"list"}` and `{"action":"metrics"}` and reveals `#metricsPanel` (hidden and cleared on `lock()` or `pagehide`). The panel displays 90-day funnel totals, derived conversion rates (`verify_match / register` match rate, `kit / verify_match` download completion, and `kit / register` end-to-end rate, showing `—` when the denominator is `0`), the 7-bucket source attribution breakdown, and a newest-first daily table in both English and Thai.
+
 ## Deployment
 
 Use the Netlify team which operates this channel. Set production-only EXNESS_PARTNER_URL, ARENA_SESSION_KEY and ARENA_REVIEW_KEY in the new site settings. Use independent random values with at least 32 bytes of entropy for both keys. After the age confirmation, the server redirects visitors to the configured Exness partner URL. Exness checks account eligibility. The site never uses the visitor's location to decide access. Confirmed matches unlock immediately. Manual decisions remain available for exceptions. Check the [Exness Channel Policy](https://get.exness.help/hc/en-us/p/article?return_to=17456377861020) separately when planning promotions.

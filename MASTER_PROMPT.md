@@ -28,7 +28,7 @@
 - ช่อง YouTube ชื่อ AI Trading Arena — https://www.youtube.com/channel/UC7IaMxOwBeU3-cH1epua3oQ
 - ระบบการแข่งขันแยกต่างหาก — https://ai-trading-arena-live.netlify.app/
 
-ข้อมูลตั้งต้นอ้างอิง GitHub commit `b519ac6` ให้ตรวจ `origin/main` ล่าสุดก่อนเริ่มทุกครั้ง อ่าน `AGENTS.md`, `README.md`, `docs/Operations.md`, `docs/YouTube.md`, `netlify.toml` และ `package.json` แล้วตรวจไฟล์ของงานจริง หากเอกสารขัดกับโค้ด ให้ชี้ความแตกต่างและผลกระทบก่อนเปลี่ยนพฤติกรรมสำคัญ
+ข้อมูลตั้งต้นอ้างอิง GitHub commit `86c0337` (รวมส่วนเพิ่มเติม Phase 1–3 บนสาขาพัฒนา ได้แก่ หน้าเว็บสองภาษาแบบ static SEO, ปรับปรุงขั้นตอนสมัครและลดการหลุดกลางทาง, หน้า `/replay` แบบตัวอย่างสมมติสาธารณะ, หน้า `/methodology`, และแดชบอร์ดสถิติรวมแบบไม่เก็บข้อมูลส่วนบุคคล) ให้ตรวจ `origin/main` ล่าสุดก่อนเริ่มทุกครั้ง อ่าน `AGENTS.md`, `README.md`, `docs/Operations.md`, `docs/YouTube.md`, `netlify.toml` และ `package.json` แล้วตรวจไฟล์ของงานจริง หากเอกสารขัดกับโค้ด ให้ชี้ความแตกต่างและผลกระทบก่อนเปลี่ยนพฤติกรรมสำคัญ
 
 **งานในคลังนี้เป็นงานเว็บไซต์** เว็บไซต์อ่านข้อมูลการแข่งขันและแสดงวิดีโอเท่านั้น ห้ามเปลี่ยนเครื่องส่งไลฟ์ OBS, YouTube Studio, ระบบเสียงและพิธีกร, บอตแข่งขัน, บัญชี MT5 หรือโปรเจกต์ Netlify ของระบบไลฟ์ ห้ามเปิดบัญชี ส่งคำสั่งเทรด หรือทำธุรกรรมแทนผู้ใช้
 
@@ -51,10 +51,12 @@ GitHub PR → ผู้ดูแลตรวจและรวมเข้า ma
 
 ### หน้าเว็บ ภาษา และวิดีโอ
 
-- ใช้ HTML, CSS และ JavaScript แบบ ES modules ใน `public/` จุดเริ่มต้นคือ `index.html`, `styles.css` และ `js/app.mjs` รูป โลโก้ และฟอนต์อยู่ใน `assets/` รักษาภาพลักษณ์สนามแข่งขันของรายการและประหยัดทรัพยากรบนมือถือ
-- `public/js/language.mjs` ให้ความสำคัญกับ `?lang=th` หรือ `?lang=en` ก่อน ตามด้วยภาษาที่ผู้ใช้บันทึกไว้ ถัดมาคือภาษาไทยในเบราว์เซอร์หรือสัญญาณประเทศไทยจาก `GET /api/language` ใน `netlify/functions/locale.mjs` ค่าเริ่มต้นที่เหลือเป็นอังกฤษ การเลือกภาษาไม่กำหนดสิทธิ์สมัคร ให้ Exness ตรวจสิทธิ์ของผู้สมัคร
-- เปิดเครื่องเล่น YouTube เมื่อผู้ชมกดดู ปิดแล้วถอดเครื่องเล่นออก มีลิงก์สำรอง ถ้าได้รับงานเปลี่ยนวิดีโอ ให้ตรวจรหัสใน `public/js/app.mjs`, `public/index.html` และ `docs/YouTube.md` ให้ตรงกัน
-- คู่พิธีกรและทีมใน `public/js/core.mjs` คือ Miller กับ OpenAI, Kin กับ Gemini, Jane กับ Grok และ Cole กับ Claude
+- ใช้ HTML, CSS และ JavaScript แบบ ES modules ใน `public/` โดยสคริปต์ `scripts/build-pages.mjs` สร้างหน้าเว็บสองภาษาแบบ static (English และ Thai) พร้อม Pretty URLs, `canonical`, `hreflang`, font preloads แยกตามภาษา, JSON-LD และ `public/sitemap.xml` รูป โลโก้ และฟอนต์อยู่ใน `assets/` รักษาภาพลักษณ์สนามแข่งขันของรายการและประหยัดทรัพยากรบนมือถือ
+- หน้าสาธารณะที่เปิดให้ค้นหาได้ประกอบด้วย `/`, `/th/`, `/guide`, `/th/guide`, `/replay`, `/th/replay`, `/methodology` และ `/th/methodology` ส่วน `/follow`, `/review.html`, `/terms.html` และ `/th/terms.html` คง `noindex` (และ `/follow` กับ `/review.html` คงหัวข้อ `Cache-Control: private, no-store` โดย `/follow` มี `Referrer-Policy: no-referrer` ด้วย)
+- `public/js/language.mjs` (ร่วมกับพจนานุกรมใน `public/js/i18n-dict.mjs`) ให้ความสำคัญกับ `?lang=th` หรือ `?lang=en` ก่อน ตามด้วยภาษาที่ผู้ใช้บันทึกไว้ ถัดมาคือภาษาไทยในเบราว์เซอร์หรือสัญญาณประเทศไทยจาก `GET /api/language` ใน `netlify/functions/locale.mjs` ค่าเริ่มต้นที่เหลือเป็นอังกฤษ สำหรับหน้า static `/th/*` ใช้ภาษาไทยเป็นหลักและสลับไปหน้าที่จับคู่ไว้เมื่อผู้ใช้เลือก `EN` การเลือกภาษาไม่กำหนดสิทธิ์สมัคร ให้ Exness ตรวจสิทธิ์ของผู้สมัคร
+- เปิดเครื่องเล่น YouTube เมื่อผู้ชมกดดู ปิดแล้วถอดเครื่องเล่นออก มีลิงก์สำรอง ถ้าได้รับงานเปลี่ยนวิดีโอ ให้ตรวจรหัสใน `public/js/core.mjs`, `public/index.html` (และไฟล์ที่ `scripts/build-pages.mjs` สร้าง) กับ `docs/YouTube.md` ให้ตรงกัน
+- คู่พิธีกรและทีมใน `public/js/core.mjs` คือ Miller กับ OpenAI, Kin กับ Gemini, Jane กับ Grok และ Cole กับ Claude หน้า `/methodology` อธิบายกติกา สูตรคำนวณค่า API และโปรไฟล์ 4 ทีมโดยห้ามใส่ตัวเลขกำไรขาดทุนปลอมหรือทีมที่ไม่เป็นบวก ส่วน `/replay` เป็นตัวอย่างกราฟและรายการเทรดที่ระบุชัดเจนว่าเป็นข้อมูลสมมติ ไม่เรียก `/api/follow` และไม่ปะปนกับผลแข่งขันจริง
+- หน้า Arena Replay สำหรับสมาชิกที่ `/follow` (`public/follow.html`, `public/js/follow.mjs`, `public/js/membership.mjs`, `public/js/trade-history.mjs`, `public/js/candle-chart.mjs`, `public/js/candle-worker.mjs`, `public/js/market-bars.mjs`) ใช้ Google ผ่าน Netlify Identity (`public/js/gotrue.mjs`) และฝั่งเซิร์ฟเวอร์ `netlify/functions/follow.mjs` เพื่อติดตามทีมจำลอง 30 วัน ดูรอบสรุป และกราฟแท่งเทียนของรายการปิดย้อนหลัง พร้อมลิงก์และคำเปิดเผยเชื่อมกลับไปยังขั้นตอนสมัคร Exness และชุดเริ่มต้น Gemini
 
 ### ผลการแข่งขันและค่าใช้จ่าย
 
@@ -73,15 +75,29 @@ GitHub PR → ผู้ดูแลตรวจและรวมเข้า ma
 | `POST /api/register` | หลังผู้ใช้ยืนยันอายุ 18 ปีขึ้นไป ให้เซิร์ฟเวอร์ตรวจปลายทางลิงก์แนะนำแล้วส่งต่อไปยัง Exness การคลิกอย่างเดียวไม่ปลดล็อก |
 | `POST /api/verify-account` | รับเลขบัญชีเทรด MT5 และความยินยอม ตรวจรายชื่อสำรองที่เจ้าของยืนยันแล้ว หรือเทียบเลขบัญชีกับรหัสผู้แนะนำในรายงาน Exness ต้องตรงทั้งคู่และพบรายการตรงกันเพียงหนึ่งรายการในเส้นทาง API |
 | `POST /api/request` | ผู้ที่กลับมาด้วยเซสชันสมัครเดิมส่งวันที่สมัครและเลขท้ายหกหลักให้ผู้ดูแลตรวจเมื่อจำเป็น |
-| `POST /api/review` | สำหรับผู้ดูแลที่ยืนยันสิทธิ์เท่านั้น ใช้ดูคำขอ อนุมัติ ปฏิเสธ จัดการรายชื่อสำรอง และตรวจสถานะระบบ |
+| `POST /api/review` | สำหรับผู้ดูแลที่ยืนยันสิทธิ์เท่านั้น ใช้ดูคำขอ อนุมัติ ปฏิเสธ จัดการรายชื่อสำรอง ดูสถิติรวม 90 วัน (`metrics`) และตรวจสถานะระบบ |
 | `POST /api/kit` | ส่ง Gemini-MT5-Starter.zip เมื่อเซสชันผ่านการอนุมัติและยังไม่หมดอายุ ผู้ไม่มีสิทธิ์ได้ 403 หากผ่านแล้วแต่ไม่มีไฟล์ให้ตอบ 503 |
 | `POST /api/erase` | ลบคำขอของเซสชันปัจจุบันและล้างคุกกี้ |
 
 - ใช้ Exness Partnership แบบอ่านอย่างเดียวผ่านเซิร์ฟเวอร์ เส้นทางรายงานคือ `GET /v1/partnership/reports/clients/accounts` ตรวจทั้ง `client_account` และ `partner_code` รักษาการลงนามและการจำกัดปลายทางเดิม ถ้ารายงานไม่ตอบหรือข้อมูลไม่ตรง ห้ามให้สิทธิ์ใหม่เอง
 - การตรวจอัตโนมัติใช้เลขบัญชีจากเบราว์เซอร์อื่นได้ การตรงกับรายงานมีไว้ให้สิทธิ์รับไฟล์เท่านั้น ไม่พิสูจน์ตัวตนเจ้าของบัญชี ห้ามใช้เพื่อแสดงยอดเงินหรือควบคุมการเทรด ไม่ขอรหัสผ่าน OTP หรือ API Key ของผู้ใช้ผ่านเว็บไซต์
 - คงคุกกี้เซสชันแบบลงนาม อายุสูงสุด 30 วัน และการตรวจสิทธิ์ฝั่งเซิร์ฟเวอร์ จำกัดการลองตรวจเลขบัญชี 6 ครั้งต่อที่อยู่เครือข่ายต่อช่วง 15 นาที ห้ามเก็บเลขเต็มในบันทึกหรือฐานข้อมูล รักษาการตรวจ Origin และการไม่แคชข้อมูลส่วนบุคคล
-- หน้าผู้ดูแลอยู่ที่ `public/review.html` และ `public/js/review.mjs` รายชื่อสำรองรองรับไม่เกิน 40 บัญชีและจัดเก็บเป็นค่าแฮชที่ใช้กุญแจลับ ระบบใช้ Netlify Blobs ชื่อ `arena-access-v1` ส่วน `netlify/functions/expire.mjs` ล้างคำขอและข้อมูลจำกัดรอบที่หมดอายุทุกวันเวลา 03:19 UTC
-- ชุดเริ่มต้นปัจจุบันรองรับ Gemini บน Windows และ MT5 ใช้คีย์ส่วนตัวบนเครื่องผู้ใช้ เริ่มจากการวิเคราะห์และให้ผู้ใช้ยืนยันก่อนส่งคำสั่ง ชุดนี้แยกจากกลยุทธ์ของบอตแข่งขัน อีกสามค่ายอยู่ในรายการแข่งขันเท่านั้น ห้ามสื่อว่าดาวน์โหลดได้ครบสี่ค่ายหรือจะได้ผลเหมือนในไลฟ์
+- หน้าผู้ดูแลอยู่ที่ `public/review.html` และ `public/js/review.mjs` แสดงคิวตรวจคำขอ รายชื่อสำรอง (ไม่เกิน 40 บัญชี จัดเก็บเป็นค่าแฮชที่ใช้กุญแจลับ) และแดชบอร์ดสถิติรวม 90 วัน (`#metricsPanel`) ที่นับจำนวนตามขั้นตอนและแหล่งที่มา `utm_source` ภายใต้กลุ่มคงที่ 7 ค่า (`yt-live`, `yt-desc`, `google`, `guide`, `replay`, `direct`, `other`) โดยไม่เก็บข้อมูลส่วนบุคคลใด ๆ ส่วน `netlify/functions/expire.mjs` ล้างเฉพาะคำขอและข้อมูลจำกัดรอบที่หมดอายุใน `arena-access-v1` ทุกวันเวลา 03:19 UTC และไม่ลบข้อมูลสถิติใน `arena-metrics-v1`
+- ชุดเริ่มต้นปัจจุบันรองรับ Gemini บน Windows x64 + Python 3.11 และ MT5 ใช้ Gemini API key ส่วนตัวบนเครื่องผู้ใช้ เริ่มจากการวิเคราะห์ Mode 1 (อ่านแท่งเทียน M5 ปิดแล้ว 30 แท่งโดยไม่ส่งคำสั่ง) และให้ผู้ใช้ยืนยันก่อนส่งคำสั่ง ชุดนี้แยกจากกลยุทธ์ของบอตแข่งขัน อีกสามค่ายอยู่ในรายการแข่งขันเท่านั้น ห้ามสื่อว่าดาวน์โหลดได้ครบสี่ค่ายหรือจะได้ผลเหมือนในไลฟ์
+
+### โครงสร้างไฟล์และพื้นที่เก็บข้อมูล (System Inventory)
+
+- **หน้าเว็บ (Pages)**: `/` (`public/index.html`), `/th/` (`public/th/index.html`), `/guide` (`public/guide.html`), `/th/guide` (`public/th/guide.html`), `/replay` (`public/replay.html`), `/th/replay` (`public/th/replay.html`), `/methodology` (`public/methodology.html`), `/th/methodology` (`public/th/methodology.html`), `/follow` (`public/follow.html`), `/review.html` (`public/review.html`), `/terms.html` (`public/terms.html`), `/th/terms.html` (`public/th/terms.html`)
+- **Netlify Functions (`netlify/functions/`)**: `scores.mjs`, `partner.mjs`, `follow.mjs`, `locale.mjs`, `expire.mjs`
+- **Server Libraries (`netlify/lib/`)**: `exness.mjs`, `contacts.mjs`, `history.mjs`, `replay.mjs` (ส่วน `kit.mjs` สร้างตอน build เท่านั้น ห้าม commit)
+- **Netlify Blobs Namespaces (6 ชื่อ)**:
+  - `arena-access-v1` — เซสชันสมัคร, คำขอตรวจมือ, ตัวนับจำกัดรอบ IP, และแฮชรายชื่อสำรอง (ล้างรายการหมดอายุทุกวันโดย `expire.mjs`)
+  - `arena-members-v1` — การจองอีเมลที่ยืนยันแล้ว, สิทธิ์ทดลอง Arena Replay 30 วัน, และการโอนสิทธิ์ guest pass
+  - `arena-replay-v1` — สรุปจำนวนและรอบสังเกตการณ์ของแต่ละทีมที่บันทึกจาก `/api/scores`
+  - `arena-trade-archive-v1` — ข้อมูลรายการปิดย้อนหลังล่าสุดไม่เกิน 500 รายการต่อทีมสำหรับสมาชิก Arena Replay
+  - `arena-contacts-v1` — บันทึกเหตุการณ์ยินยอมข้อกำหนดและตัวเลือกอีเมลแบบ append-only
+  - `arena-metrics-v1` — ตัวนับสถิติรวมรายวัน (`daily/YYYY-MM-DD`) และ `utm_source` 7 กลุ่ม ไม่มี PII ดูย้อนหลัง 90 วัน และไม่ถูกลบโดย `expire.mjs`
+- **Scripts (`scripts/`)**: `scripts/build-pages.mjs`, `scripts/package.py`, `scripts/identity.mjs`, `scripts/sync_history.py`, `scripts/sync_members.py`, `scripts/members-macos.swift` (พร้อมตัวช่วยรันและทดสอบในเครื่อง `scripts/serve.mjs` และ `scripts/mock.mjs`)
 
 ## 4. ความปลอดภัยและการเผยแพร่
 

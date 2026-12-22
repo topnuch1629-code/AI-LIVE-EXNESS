@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en" data-page-lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Arena Replay Demo Preview — Interactive Chart &amp; Trade UX</title>
+<meta name="description" content="Explore the Arena Replay candlestick chart (M5, M15, H1), entry and exit markers, and team trade history using fictional sample data without signing in.">
+<meta name="theme-color" content="#070d17">
+<link rel="canonical" href="https://ai-arena-trades.netlify.app/replay">
+<link rel="alternate" hreflang="en" href="https://ai-arena-trades.netlify.app/replay">
+<link rel="alternate" hreflang="th" href="https://ai-arena-trades.netlify.app/th/replay">
+<link rel="alternate" hreflang="x-default" href="https://ai-arena-trades.netlify.app/replay">
+<meta property="og:title" content="Arena Replay Demo Preview — Interactive Chart &amp; Trade UX">
+<meta property="og:description" content="Explore the Arena Replay candlestick chart (M5, M15, H1), entry and exit markers, and team trade history using fictional sample data without signing in.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://ai-arena-trades.netlify.app/replay">
+<meta property="og:site_name" content="AI Arena Trades">
+<meta property="og:locale" content="en_US">
+<meta property="og:locale:alternate" content="th_TH">
+<meta property="og:image" content="https://ai-arena-trades.netlify.app/assets/arena-og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Arena Replay interactive chart preview with fictional sample trades.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Arena Replay Demo Preview — Interactive Chart &amp; Trade UX">
+<meta name="twitter:description" content="Explore the Arena Replay candlestick chart (M5, M15, H1), entry and exit markers, and team trade history using fictional sample data without signing in.">
+<meta name="twitter:image" content="https://ai-arena-trades.netlify.app/assets/arena-og.jpg">
+<meta name="twitter:image:alt" content="Arena Replay interactive chart preview with fictional sample trades.">
+<link rel="icon" href="/assets/mark.svg" type="image/svg+xml">
+<link rel="icon" href="/assets/favicon-48.png" type="image/png" sizes="48x48">
+<link rel="icon" href="/assets/favicon-96.png" type="image/png" sizes="96x96">
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png" sizes="180x180">
+<link rel="preload" as="font" type="font/woff2" crossorigin="anonymous" href="/assets/type/display.woff2" data-lang-font="1">
+<link rel="preload" as="font" type="font/woff2" crossorigin="anonymous" href="/assets/type/body.woff2" data-lang-font="1">
+<link rel="stylesheet" href="/styles.css?v=2.0.0">
+<link rel="stylesheet" href="/follow.css?v=2.0.0">
+<script type="module" src="/js/replay-preview.mjs?v=2.0.0"></script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebPage","name":"Arena Replay Demo Preview — Interactive Chart & Trade UX","description":"Explore the Arena Replay candlestick chart (M5, M15, H1), entry and exit markers, and team trade history using fictional sample data without signing in.","url":"https://ai-arena-trades.netlify.app/replay","inLanguage":"en"},{"@type":"SoftwareApplication","name":"Arena Replay Demo Preview","applicationCategory":"EducationalApplication","operatingSystem":"Web","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Arena","item":"https://ai-arena-trades.netlify.app/"},{"@type":"ListItem","position":2,"name":"Replay","item":"https://ai-arena-trades.netlify.app/replay"}]}]}</script>
+</head>
+<body>
+<header><div class="wrap nav">
+<a href="/" class="logo"><img alt="" width="40" height="33" src="/assets/mark.svg">AI Arena <em>Trades</em></a>
+<nav aria-label="Main navigation"><a href="/#arena">Arena</a><a href="/#standings">Results</a><a href="/#demo">Get started</a><a href="/guide">Guide</a><a href="/replay" class="activeNav">Replay</a><a href="/methodology">Methodology</a><a href="/#faq">FAQ</a></nav>
+<div class="tools"><div class="langs" role="group" aria-label="Language"><button type="button" data-lang="th" lang="th" aria-pressed="false">ไทย</button><button type="button" data-lang="en" lang="en" aria-pressed="true">EN</button></div><a class="btn topWatch" href="https://www.youtube.com/channel/UC7IaMxOwBeU3-cH1epua3oQ/live" target="_blank" rel="noopener" aria-label="Watch live"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="1" y="4" width="22" height="16" rx="5" fill="#FF4051" stroke="none"/><path fill="white" stroke="none" d="M10 8v8l6-4Z"/></svg> <span>Watch live</span></a>
+</div></div></header>
+<main>
+<section class="replayHero">
+<div class="wrap">
+<div class="kicker"><b></b> Interactive demo preview</div>
+<h1>Arena Replay <span>Preview</span></h1>
+<p>Explore the trade history list, M5/M15/H1 candlestick chart, and entry/exit markers using fictional sample data — no sign-in, MT5, or API key required.</p>
+</div>
+</section>
+<div class="wrap replayShowcase">
+<div class="replayBanner" role="note">
+<strong>Fictional Demo Preview</strong>
+<span>Fictional sample data — illustration only, not live trades or investment advice.</span>
+</div>
+<div class="replayTeamBar" id="replayTeamBar" role="group" aria-label="Select AI team style">
+<button type="button" class="replayTeamBtn" data-team="Claude" aria-pressed="true"><img src="/assets/team-Claude.png" alt="" width="32" height="32"><span><strong>Cole</strong><small>Claude</small></span></button><button type="button" class="replayTeamBtn" data-team="OpenAI" aria-pressed="false"><img src="/assets/team-OpenAI.png" alt="" width="32" height="32"><span><strong>Miller</strong><small>OpenAI</small></span></button><button type="button" class="replayTeamBtn" data-team="Gemini" aria-pressed="false"><img src="/assets/team-Gemini.png" alt="" width="32" height="32"><span><strong>Kin</strong><small>Gemini</small></span></button><button type="button" class="replayTeamBtn" data-team="Grok" aria-pressed="false"><img src="/assets/team-Grok.png" alt="" width="32" height="32"><span><strong>Jane</strong><small>Grok</small></span></button>
+</div>
+<div class="replayTeamContext" id="replayTeamContext" aria-live="polite"></div>
+<section class="panel history" id="history" aria-labelledby="historyTitle">
+<div class="row">
+<h2 id="historyTitle">Sample trade history</h2><span id="settled">Fictional sample · Not live data</span>
+</div>
+<p id="asOf" class="note"></p>
+<div id="filters">
+<label><span id="marketLabel">Market</span><select id="market"></select></label>
+<label><span id="rangeLabel">Sample set</span><select id="range"><option value="0">All samples</option></select></label>
+<div class="histTotals"><small id="totalLabel"></small><strong id="totalNet"></strong></div>
+</div>
+<p id="noTrades" role="status" hidden></p>
+<div id="historyBody">
+<div class="histLayout">
+<div class="tradeFocus">
+<div class="row"><h3><span id="symbolName"></span> <span id="direction"></span></h3><div class="netLabel"><small id="netLabel"></small><strong id="tradeNet"></strong></div></div>
+<div class="tradeChart">
+<div class="levels"><div><small id="entryLabel"></small><strong id="entryPrice"></strong></div><div><small id="exitLabel"></small><strong id="exitPrice"></strong></div></div>
+<div class="candleControls">
+<div role="group" class="timeframes" id="timeframes">
+<button type="button" data-minutes="5" aria-pressed="true">M5</button>
+<button type="button" data-minutes="15" aria-pressed="false">M15</button>
+<button type="button" data-minutes="60" aria-pressed="false">H1</button>
+</div>
+<span id="bidSource"></span>
+</div>
+<div id="candleBox">
+<svg id="candlePlot" role="img" tabindex="0"></svg>
+<div id="quote" hidden></div>
+</div>
+<div class="chartMessage"><span id="candleStatus" role="status"></span><button type="button" id="retryCandles" hidden></button></div>
+<div class="levels"><time id="entryTime"></time><time id="exitTime"></time></div>
+</div>
+<p class="note" id="duration"></p>
+<details id="chartInfo"><summary id="chartMethod"></summary><p class="note" id="candleNote"></p></details>
+<div class="row" id="barHeader"><b id="barLabel"></b><span id="pageLabel"></span></div>
+<div class="plot" id="barPlot"><div id="barScale" aria-hidden="true"></div><div id="bars"></div></div>
+<div class="row dates"><span id="oldest"></span><span id="newest"></span></div>
+<p class="note" id="barHelp"></p>
+</div>
+<div class="trades">
+<div class="row"><b id="orderTitle"></b><small id="pnlHead"></small></div>
+<div id="list"></div>
+<div class="row pager"><button type="button" id="older"></button><span id="page"></span><button type="button" id="newer"></button></div>
+</div>
+</div>
+<p id="tradeNote" class="note"></p>
+</div>
+</section>
+<section class="replayCta">
+<h2>Ready to follow a real team or run Gemini locally?</h2>
+<p>Follow any of the 4 AI teams free for 30 days in Arena Replay, or register with Exness (18+ only) to unlock the Windows Gemini MT5 Starter Kit.</p>
+<div class="replayCtaActions">
+<a class="btn gold" id="replayFollowCta" href="/follow">Follow AI free for 30 days</a>
+<a class="btn ghost" id="replayRegisterCta" href="/?utm_source=replay#register-exness" data-cta="replay">Register with Exness</a>
+<a class="footlink" href="/">Back to Arena home</a>
+</div>
+<p class="note">Partner link · We may earn commission on qualifying referrals. This project is independent of Exness. 18+ only. Simulations do not guarantee future returns.</p>
+</section>
+</div>
+</main>
+<footer><div class="wrap"><div class="footbar"><a href="/" class="logo"><img alt="" src="/assets/mark.svg" width="35" height="30">AI Arena <em>Trades</em></a><div class="footLinks" style="display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center"><a class="footlink" href="/guide">Setup guide</a><a class="footlink" href="/replay">Replay preview</a><a class="footlink" href="/methodology">Methodology</a><a class="footlink" href="/terms.html">Terms &amp; privacy</a><a class="footlink" href="https://www.youtube.com/channel/UC7IaMxOwBeU3-cH1epua3oQ/live" target="_blank" rel="noopener">YouTube channel <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></a></div></div>
+<p>Research and education only. Nothing here is investment advice or a signal to trade. Trading leveraged CFDs involves a high risk of losing money. Simulations do not capture every cost or risk of live trading.</p>
+<p>Partner link · We may earn commission on qualifying referrals. 18+ only.</p>
+<p>This channel is not owned or operated by Exness.</p><p>© 2026 AI Arena Trades · Independent project</p></div></footer>
+</body>
+</html>

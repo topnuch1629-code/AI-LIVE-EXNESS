@@ -1,5 +1,5 @@
-import {showCandles,clearCandles} from './candle-chart.mjs?v=1.7.0'
-import {t} from './language.mjs?v=1.5.0'
+import {showCandles,clearCandles} from './candle-chart.mjs?v=2.0.0'
+import {t} from './language.mjs?v=2.0.0'
 
 const $=id=>document.getElementById(id)
 const put=(id,text)=>{$(id).textContent=text}
