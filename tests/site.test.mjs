@@ -409,3 +409,28 @@ test('R2/R3 conversion flow, replay preview, methodology profiles, Mode 1 exampl
  assert.ok(langJs.includes('u.pathname+u.search+u.hash'))
  assert.ok(langJs.includes("pageLang==='th'")&&langJs.includes("altUrl('en','en')")&&langJs.includes('location.origin'))
 })
+
+test('netlify.toml redirects public HTML pages from default Netlify host to ai-arena.live safely',async()=>{
+ const toml=await readFile(new URL('../netlify.toml',import.meta.url),'utf8')
+ const blocks=[...toml.matchAll(/\[\[redirects\]\]([\s\S]*?)(?=\[\[redirects\]\]|$)/g)].map(m=>m[1])
+ assert.ok(blocks.length>=21,'expected redirects for all public HTML routes')
+ for(const block of blocks){
+  const from=block.match(/from\s*=\s*"([^"]+)"/)?.[1]
+  const to=block.match(/to\s*=\s*"([^"]+)"/)?.[1]
+  assert.ok(from?.startsWith('https://ai-arena-trades.netlify.app/'),`unexpected redirect source ${from}`)
+  assert.ok(to?.startsWith(ORIGIN+'/'),`unexpected redirect target ${to}`)
+  assert.match(block,/status\s*=\s*301/)
+  assert.match(block,/force\s*=\s*true/)
+  assert.ok(!/\/(?:api\/|\.netlify\/|follow|review|google4e2fa427c9e2eacc\.html)/.test(from),`protected path redirected: ${from}`)
+ }
+ const pairs=[
+  ['/','/'],['/th/','/th/'],['/th','/th/'],
+  ['/guide','/guide'],['/th/guide','/th/guide'],
+  ['/replay','/replay'],['/th/replay','/th/replay'],
+  ['/methodology','/methodology'],['/th/methodology','/th/methodology'],
+  ['/terms.html','/terms.html'],['/th/terms.html','/th/terms.html']
+ ]
+ for(const [src,dst] of pairs){
+  assert.ok(toml.includes(`from = "https://ai-arena-trades.netlify.app${src}"\n  to = "${ORIGIN}${dst}"`),`missing redirect ${src} -> ${dst}`)
+ }
+})
