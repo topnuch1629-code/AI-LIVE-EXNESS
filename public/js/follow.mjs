@@ -1,0 +1,205 @@
+import {startLanguage,t} from './language.mjs?v=1.4.0'
+import {teams,youtube,current} from './core.mjs?v=1.3.0'
+
+const $=id=>document.getElementById(id)
+const put=(id,en,th)=>{$(id).textContent=t(en,th)}
+const show=(id,on)=>{$(id).hidden=!on}
+const day=86400000
+let choice='Gemini', pass=null, busy=false, error=false, step=0, lastSeen=0, notify=false
+let expiryTimer
+const names=Object.keys(teams)
+for(const name of names){
+  const button=document.createElement('button')
+  button.className='pick'
+  button.dataset.team=name
+  button.innerHTML='<img alt="" src="/assets/team-'+name+'.png"><span><strong>'+teams[name].host+'</strong><small>'+name+'</small></span>'
+  button.onclick=()=>{choice=name;renderChoice()}
+  $('options').append(button)
+}
+function renderChoice(){
+  for(const button of $('options').children){
+    button.setAttribute('aria-pressed',String(button.dataset.team===choice))
+    button.disabled=busy
+  }
+  const name=teams[choice].host
+  put('start','Follow '+name+' free for 30 days →','ลองตาม '+name+' ฟรี 30 วัน →')
+}
+function date(epoch){
+  return new Intl.DateTimeFormat(t('en-GB','th-TH'),{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit',hourCycle:'h23',timeZoneName:'short'}).format(epoch)
+}
+function renderPractice(){
+  const phases=[
+    t('Waiting','รอรายการ'),
+    t('Position opened','เปิดสถานะ'),
+    t('Protection updated','ปรับการป้องกัน'),
+    t('Position closed','ปิดสถานะ')
+  ]
+  const stories=[
+    t('The simulated team waits for a candle to close.','ทีมจำลองรอให้แท่งเทียนปิดก่อนประเมิน'),
+    t('The team opens a simulated position when its conditions are met.','ทีมเปิดสถานะจำลองเมื่อเงื่อนไขครบ'),
+    t('The team adjusts its protection as volatility rises.','ทีมปรับการป้องกันเมื่อความผันผวนเพิ่มขึ้น'),
+    t('The team exits when the original conditions change.','ทีมปิดสถานะเมื่อเงื่อนไขเปลี่ยนไป')
+  ]
+  put('lesson','Walk through a simulated trade','ลองตามจังหวะเข้า–ออก')
+  put('fiction','Fictional example','ตัวอย่างสมมติ')
+  put('lessonText','Step through a practice position. This example is separate from the competition and sends no orders.','กดทีละขั้นเพื่อดูพอร์ตจำลองทำตามทีม เหตุการณ์นี้แต่งขึ้นเพื่อสาธิต แยกจากผลการแข่งขัน ไม่มีการส่งคำสั่งซื้อขาย')
+  put('masterTitle',teams[pass.team].host+' · Example','ตัวอย่างทีม '+teams[pass.team].host)
+  put('mirrorTitle','My simulated portfolio','พอร์ตจำลองของฉัน')
+  $('master').textContent=$('mirror').textContent=phases[step]
+  $('events').replaceChildren(...stories.slice(0,step+1).map(text=>{
+    const li=document.createElement('li')
+    li.textContent=text
+    return li
+  }))
+  $('next').textContent=[t('Simulate opening','จำลองการเปิดสถานะ'),t('Simulate adjustment','จำลองการปรับการป้องกัน'),t('Simulate closing','จำลองการปิดสถานะ'),t('Start again','เริ่มตัวอย่างใหม่')][step]
+}
+function showRounds(rounds){
+  const expanded=new Set([...$('rounds').querySelectorAll('details[open]')].map(el=>el.dataset.stamp))
+  $('rounds').replaceChildren(...rounds.map(({from,changes,trimmed,to,wins,losses})=>{
+    const block=document.createElement('details'),label=document.createElement('summary'),line=document.createElement('ol')
+    block.dataset.stamp=String(to)
+    block.open=expanded.has(block.dataset.stamp)
+    label.textContent=date(to)+' · '+t(wins+' wins / '+losses+' losses','ชนะ '+wins+' · แพ้ '+losses)
+    const legend=document.createElement('p')
+    legend.className='note'
+    legend.textContent=t('Open positions at each observed change','จำนวนสถานะที่เปิดอยู่ ณ แต่ละจังหวะที่ตรวจพบ')
+    const peak=Math.max(1,...changes.map(([,n])=>n))
+    const samples=[[from,0],...changes,[to,0]]
+    if(!changes.length)samples.splice(1,0,[null,null])
+    if(trimmed)samples.splice(2,0,[null,null])
+    for(const [stamp,count] of samples){
+      const item=document.createElement('li')
+      if(stamp){
+        const bar=document.createElement('span')
+        bar.className='observation'
+        bar.style.setProperty('--ratio',(100*count/peak)+'%')
+        bar.textContent=String(count)
+        item.append(date(stamp),bar)
+      }else{
+        item.textContent=trimmed?t('Intermediate observations omitted.','ละบางจุดระหว่างรอบ'):t('Entry was between observations.','เข้าเทรดระหว่างรอบเก็บข้อมูล จึงไม่ทราบเวลาเข้า')
+      }
+      line.append(item)
+    }
+    block.append(label,legend,line)
+    return block
+  }))
+}
+function renderSummary(){
+  const {state,summary}=pass
+  put('records','Competition recap','สรุปผลการแข่งขันจำลอง')
+  const active=state==='active'
+  show('counts',active&&!!summary)
+  show('method',active&&!!summary)
+  $('notice').textContent=$('date').textContent=''
+  showRounds(active&&summary?summary.rounds:[])
+  if(!active){
+    $('notice').textContent=state==='paused'?t('Updates are paused. Resume to view the latest recap.','พักการติดตามแล้ว กดติดตามต่อเพื่อดูสรุปล่าสุด'):t('Your trial has ended. No payment was taken.','ครบกำหนดทดลองแล้ว ไม่มีการเรียกเก็บเงิน')
+    return
+  }
+  if(!summary){
+    put('notice','Waiting for a verified team summary. You can explore the example below.','กำลังรอสรุปที่ตรวจสอบได้ของทีมนี้ ระหว่างนี้ลองเล่นตัวอย่างด้านล่างได้')
+    return
+  }
+  $('date').textContent=t('Snapshot taken ','บันทึกเมื่อ ')+date(summary.stamp)
+  put('winLabel','Total wins','ชนะสะสม')
+  put('loseLabel','Total losses','แพ้สะสม')
+  $('won').textContent=summary.wins
+  $('lost').textContent=summary.losses
+  if(error||!current(summary.stamp)){
+    put('notice','Updates delayed. Showing a historical summary only.','ข้อมูลล่าช้า แสดงเฉพาะสรุปย้อนหลัง')
+  }else if(notify){
+    put('notice','New completed round available. Expand the first row to review it.','มีรอบที่ปิดครบแล้ว กดรายการแรกเพื่อดูย้อนหลัง')
+  }else if(!summary.rounds.length){
+    put('notice','Waiting for a full round with no positions open at either end.','รอเก็บข้อมูลครบหนึ่งรอบ ตั้งแต่ก่อนเข้าเทรดจนปิดสถานะทั้งหมด')
+  }
+  put('method','Team totals cover the contest. Each row groups all trades between two observations with no open positions. Times are observation times. Some updates may be missing. Up to 60 rounds from the last 30 days.','ยอดสะสมเป็นของทีมตลอดการแข่งขัน แต่ละแถวรวมรายการระหว่างสองช่วงที่ไม่มีสถานะค้าง เวลาเป็นเวลาที่ระบบตรวจพบ อาจมีช่วงที่ไม่ได้เก็บข้อมูล แสดงสูงสุด 60 รอบใน 30 วันล่าสุด')
+}
+function render(){
+  const lang=document.documentElement.lang
+  $('home').href='/?lang='+lang
+  $('standings').href=$('back').href='/?lang='+lang+'#standings'
+  $('watch').href=youtube.liveUrl
+  put('back','← Back to results','← กลับไปดูผลการแข่งขัน')
+  put('watch','Watch on YouTube ↗','ดูไลฟ์บน YouTube ↗')
+  put('warning','Educational simulation only. No trading signals or real orders. Past performance does not predict returns. AI Arena Trades is independent of Exness.','ใช้เงินจำลองเพื่อการศึกษาเท่านั้น ไม่มีสัญญาณให้เทรดตามหรือการส่งคำสั่งจริง ผลในอดีตไม่รับประกันผลในอนาคต AI Arena Trades เป็นโครงการอิสระจาก Exness')
+  put('heading','Follow an AI team','ลองตามทีม AI')
+  put('offer','Free for 30 days','ฟรี 30 วัน')
+  put('lead','Pick a team from the broadcast, review completed rounds and practice with a simulated portfolio. No MT5 or API key needed.','เลือกทีมจากไลฟ์ ดูสรุปรอบที่จบแล้ว แล้วลองกับพอร์ตจำลองบนเว็บ ไม่ต้องติดตั้ง MT5 หรือใช้ API Key')
+  put('choose','Choose one team','เลือกทีมที่อยากติดตาม 1 ทีม')
+  put('terms','Starts when you select the trial. A cookie saves your team and expiry in this browser. No broker signup, card or auto-renewal. An expiry marker remains for another 30 days.','เริ่มนับเมื่อกดทดลอง ระบบใช้คุกกี้บันทึกทีมและวันหมดอายุในเบราว์เซอร์นี้ ไม่ต้องสมัครโบรกเกอร์ ไม่ใช้บัตร ไม่ต่ออายุอัตโนมัติ เก็บสถานะหมดอายุไว้อีก 30 วัน')
+  put('error','Could not verify your pass. Allow cookies and try again.','ตรวจสิทธิ์ไม่ได้ โปรดเปิดใช้คุกกี้แล้วลองอีกครั้ง')
+  put('retry','Retry','ลองอีกครั้ง')
+  put('loading','Checking your trial…','กำลังตรวจสิทธิ์ทดลอง…')
+  show('alert',error)
+  show('loading',!pass&&!error)
+  const member=!!pass&&pass.state!=='new'
+  show('intro',!member)
+  show('select',pass?.state==='new')
+  show('member',member)
+  show('practice',pass?.state==='active')
+  renderChoice()
+  if(!member)return
+  const {state,team,expires}=pass
+  const left=Math.max(0,Math.min(30,Math.ceil((expires-Date.now())/day)))
+  $('myTeam').textContent=teams[team].host+' / '+team
+  $('state').textContent=state==='expired'?t('Expired','หมดอายุ'):state==='paused'?t('Paused','พักการติดตาม'):t('Following','กำลังติดตาม')
+  put('pass',left+' days left', 'เหลือ '+left+' วัน')
+  $('timebar').style.width=(100*left/30)+'%'
+  $('expires').textContent=t('Trial ends ','วันหมดอายุ ')+date(expires)
+  put('passNote','This trial is saved in this browser only. Pausing does not extend it. There are no charges or automatic renewals.','สิทธิ์ผูกกับเบราว์เซอร์นี้ การพักไม่เลื่อนวันหมดอายุ ไม่มีค่าใช้จ่ายและไม่ต่ออายุอัตโนมัติ')
+  show('pause',state!=='expired')
+  $('pause').textContent=state==='paused'?t('Resume','ติดตามต่อ'):t('Pause updates','พักการติดตาม')
+  renderSummary()
+  if(state==='active')renderPractice()
+}
+function expire(){
+  if(pass?.expires&&pass.expires<=Date.now()){
+    pass={state:'expired',team:pass.team,expires:pass.expires}
+    render()
+  }
+}
+async function update(action){
+  if(busy)return
+  busy=true
+  for(const id of ['start','retry','pause'])$(id).disabled=true
+  renderChoice()
+  const get=async method=>{
+    const res=await fetch('/api/follow',{method,cache:'no-store',redirect:'error',signal:AbortSignal.timeout(7500),
+      headers:method==='POST'?{'X-Arena-Action':action,'X-Arena-Team':choice}:{}})
+    if(!res.ok&&!(res.status===409&&action==='start'))throw Error()
+    return res.json()
+  }
+  try{
+    if(action)await get('POST')
+    const result=await get('GET')
+    if(action&&result.state==='new')throw Error()
+    if(!['new','active','paused','expired'].includes(result.state))throw Error()
+    if(result.state!=='new'&&(!Object.hasOwn(teams,result.team)||!Number.isFinite(result.expires)))throw Error()
+    const latest=result.summary?.rounds?.[0]?.to
+    if(result.state!=='active'||action){lastSeen=0;notify=false;step=0}
+    if(latest&&latest>lastSeen){
+      notify=!!lastSeen||(!action&&!!pass?.summary?.stamp&&latest>pass.summary.stamp)
+      lastSeen=latest
+    }
+    pass=result
+    error=false
+    clearTimeout(expiryTimer)
+    if(pass.expires>Date.now())expiryTimer=setTimeout(expire,Math.min(pass.expires-Date.now()+50,day))
+  }catch{error=true}
+  finally{
+    busy=false
+    for(const id of ['start','retry','pause'])$(id).disabled=false
+    expire()
+    render()
+    if(action==='start'&&!error)$('myTeam').focus()
+  }
+}
+$('start').onclick=()=>update('start')
+$('pause').onclick=()=>update(pass.state==='active'?'pause':'resume')
+$('retry').onclick=()=>update()
+$('next').onclick=()=>{expire();if(pass.state==='active'){step=(step+1)%4;renderPractice()}}
+$('rounds').addEventListener('click',()=>{if(notify){notify=false;$('notice').textContent=''}})
+startLanguage(render)
+update()
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){expire();update()}})
+setInterval(()=>{expire();if(!document.hidden&&pass?.state==='active')update()},60000)
