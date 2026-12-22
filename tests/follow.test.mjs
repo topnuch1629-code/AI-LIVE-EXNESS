@@ -15,7 +15,7 @@ const add=(db,time,...bots)=>capture({bots},time,db,time)
 const member={id:'member-1',email:'member@example.org'}
 const call=(db,action='',user=member,team='Grok',time=now,source=origin,cookie='',summary=db)=>follow(new Request(origin+'/api/follow',
   {method:action?'POST':'GET',headers:{cookie,origin:source,'x-arena-action':action,'x-arena-team':team}}),
-  secret,{members:()=>db,identify:async()=>user,summary:()=>summary,now:time})
+  secret,{members:()=>db,identify:async()=>user,summary:()=>summary,history:()=>db,now:time})
 const legacy=(team='Grok',start=now-1000,flag='on')=>{
   const data=[team,start,flag].join('.')
   return '__Host-arena_trial='+data+'.'+createHmac('sha256',secret).update('arena-replay-v1/'+data).digest('base64url')

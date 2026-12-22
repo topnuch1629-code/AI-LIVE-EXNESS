@@ -1,3 +1,4 @@
+import {historyFor,historyStore} from '../lib/history.mjs'
 import {getStore} from '@netlify/blobs'
 import {createHash,createHmac,timingSafeEqual} from 'node:crypto'
 import {teams} from '../../public/js/core.mjs'
@@ -50,7 +51,7 @@ async function reserve(db,key,owner){
   return existing.owner===owner
 }
 
-export async function follow(req,secret,{identify=verifiedUser,members=memberStore,summary=replayStore,now=Date.now()}={}){
+export async function follow(req,secret,{identify=verifiedUser,members=memberStore,summary=replayStore,history=historyStore,now=Date.now()}={}){
   if(!secret||secret.length<32)return fail(503)
   const url=new URL(req.url)
   const post=req.method==='POST'
@@ -101,8 +102,13 @@ export async function follow(req,secret,{identify=verifiedUser,members=memberSto
   const state=now>=expires?'expired':trial.paused?'paused':'active'
   const result={state,expires,team:trial.team,now}
   if(state==='active'){
-    try{result.summary=await readSummary(summary(),trial.team,now)}
-    catch{result.summary=null;result.waiting=true}
+    const [recap,archive]=await Promise.allSettled([
+      Promise.resolve().then(()=>readSummary(summary(),trial.team,now)),
+      Promise.resolve().then(()=>historyFor(history(),trial.team,now))
+    ])
+    result.summary=recap.value??null
+    if(recap.status==='rejected')result.waiting=true
+    result.history=archive.value??null
   }
   return reply(result,200,extra)
 }
