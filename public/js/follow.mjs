@@ -1,5 +1,5 @@
 import {renderHistory} from './trade-history.mjs?v=1.7.0'
-import {initAuth,renderAuth,session,resetLogin} from './membership.mjs?v=1.5.0'
+import {initAuth,renderAuth,session,resetLogin} from './membership.mjs?v=1.8.0'
 import {startLanguage,t} from './language.mjs?v=1.5.0'
 import {teams,youtube,current} from './core.mjs?v=1.3.0'
 
@@ -121,6 +121,62 @@ function renderSummary(){
   }
   put('method','Team totals cover the contest. Each row groups all trades between two observations with no open positions. Times are observation times. Some updates may be missing. Up to 60 rounds from the last 30 days.','ยอดสะสมเป็นของทีมตลอดการแข่งขัน แต่ละแถวรวมรายการระหว่างสองช่วงที่ไม่มีสถานะค้าง เวลาเป็นเวลาที่ระบบตรวจพบ อาจมีช่วงที่ไม่ได้เก็บข้อมูล แสดงสูงสุด 60 รอบใน 30 วันล่าสุด')
 }
+let editing=false,notice='',formKey=''
+function renderPreferences(){
+  const prefs=pass?.preferences
+  const showForm=!!prefs&&(editing||!prefs.accepted)
+  const googleRequired=pass?.state==='googleRequired'
+  const conflict=notice==='conflict'
+  show('preferencesButton',!!prefs?.accepted&&!editing)
+  put('preferencesButton','Email preferences','ตั้งค่าการรับอีเมล')
+  show('preferenceStatus',googleRequired||!!notice)
+  $('preferenceStatus').dataset.error=String(googleRequired||conflict)
+  if(googleRequired)put('preferenceStatus','New members need Google. Sign out and continue with Google.','สมาชิกใหม่ต้องเข้าด้วย Google โปรดออกจากระบบแล้วเลือกดำเนินการต่อด้วย Google')
+  else if(conflict)put('preferenceStatus','Your settings changed on another device. Review the latest choices below.','การตั้งค่าเปลี่ยนไปจากอีกเครื่อง โปรดตรวจสอบค่าล่าสุดด้านล่างอีกครั้ง')
+  else if(notice)put('preferenceStatus','Email choices saved.','บันทึกการตั้งค่าอีเมลแล้ว')
+  show('choices',showForm)
+  if(!showForm){formKey='';return}
+  const key=[account,prefs.revision,prefs.version].join('|')
+  if(formKey!==key){
+    formKey=key
+    $('acceptTerms').checked=prefs.accepted
+    $('receiveNews').checked=prefs.news
+    $('receiveMarketing').checked=prefs.marketing
+  }
+  show('termsChoice',!prefs.accepted)
+  $('acceptTerms').required=!prefs.accepted
+  show('cancelChoices',prefs.accepted)
+  put('choicesTitle',...(prefs.accepted?['Email preferences','ตั้งค่าการรับอีเมล']:['Complete your membership','ยืนยันการสมัครสมาชิก']))
+  put('choicesNote','We keep your email and consent history in the project’s private Google Drive. You can use the full trial without subscribing.','เราบันทึกอีเมลและประวัติการยินยอมไว้ใน Google Drive ส่วนตัวของโครงการ ใช้สิทธิ์ทดลองได้ครบแม้ไม่รับอีเมลทั้งสองประเภท')
+  put('policy','Terms and privacy ↗','อ่านเงื่อนไขและความเป็นส่วนตัว ↗')
+  $('policy').href='/terms.html#'+document.documentElement.lang
+  put('acceptLabel','I am at least 18 and accept the terms. I have read the privacy notice. (Required)','ฉันมีอายุ 18 ปีขึ้นไป ยอมรับเงื่อนไขการใช้งาน และอ่านประกาศความเป็นส่วนตัวแล้ว (จำเป็น)')
+  put('newsLabel','Email me AI Arena Trades news and competition updates. (Optional)','ฉันยินดีรับข่าวสารและสรุปการแข่งขันจาก AI Arena Trades ทางอีเมล (เลือกได้)')
+  put('marketingLabel','Email me promotions and marketing offers from AI Arena Trades. (Optional)','ฉันยินดีรับโปรโมชันและข้อเสนอทางการตลาดจาก AI Arena Trades ทางอีเมล (เลือกได้)')
+  put('changeNote','Change or withdraw either choice at any time under Email preferences.','เปลี่ยนใจหรือยกเลิกได้ทุกเมื่อที่ “ตั้งค่าการรับอีเมล”')
+  put('saveChoices',...(prefs.accepted?['Save changes','บันทึกการเปลี่ยนแปลง']:['Confirm membership →','ยืนยันการสมัครสมาชิก →']))
+  put('cancelChoices','Cancel','ยกเลิก')
+}
+$('preferencesButton').onclick=()=>{
+  if(busy)return
+  editing=true
+  notice=''
+  renderPreferences()
+  $('choicesTitle').focus()
+}
+$('cancelChoices').onclick=()=>{
+  editing=false
+  notice=''
+  renderPreferences()
+  $('preferencesButton').focus()
+}
+$('consentForm').onsubmit=e=>{
+  e.preventDefault()
+  const prefs=pass?.preferences
+  if(!prefs||busy||!$('acceptTerms').checked)return
+  update('preferences',{terms:true,news:$('receiveNews').checked,marketing:$('receiveMarketing').checked,
+    revision:prefs.revision,version:prefs.version})
+}
 function render(){
   const lang=document.documentElement.lang
   $('home').href='/?lang='+lang
@@ -149,6 +205,7 @@ function render(){
   show('auth',pass?.state==='anonymous')
   show('profile',!!account)
   $('account').textContent=account
+  renderPreferences()
   show('used',pass?.state==='used')
   show('intro',!member)
   show('select',pass?.state==='new')
@@ -172,14 +229,17 @@ function render(){
 }
 function expire(){
   if(pass?.expires&&pass.expires<=serverTime()){
-    pass={state:'expired',team:pass.team,expires:pass.expires}
+    pass={state:'expired',team:pass.team,expires:pass.expires,preferences:pass.preferences}
     render()
   }
 }
-async function update(action){
+const controls=['start','retry','pause','preferencesButton','cancelChoices','saveChoices','acceptTerms','receiveNews','receiveMarketing']
+async function update(action,payload){
+  if(!action&&formKey&&!error)return
   if(busy)return
   busy=true
-  for(const id of ['start','retry','pause'])$(id).disabled=true
+  notice=''
+  for(const id of controls)$(id).disabled=true
   renderChoice()
   try{
     const user=session()
@@ -193,18 +253,28 @@ async function update(action){
     const get=async method=>{
       const jwt=await user.jwt()
       const res=await fetch('/api/follow',{method,cache:'no-store',redirect:'error',signal:AbortSignal.timeout(12000),
-        headers:{Authorization:'Bearer '+jwt,...(method==='POST'?{'X-Arena-Action':action,'X-Arena-Team':choice}:{})}})
+        body:method==='POST'&&payload?JSON.stringify(payload):undefined,
+        headers:{Authorization:'Bearer '+jwt,...(method==='POST'?{'X-Arena-Action':action,
+          ...(payload?{'Content-Type':'application/json'}:{'X-Arena-Team':choice})}:{})}})
       if(res.status===401){
         resetLogin()
         return {state:'anonymous'}
       }
-      if(method==='POST'&&res.status===409)return get('GET')
+      if(method==='POST'&&res.status===409){
+        if(payload){notice='conflict';editing=true;formKey=''}
+        return get('GET')
+      }
       if(!res.ok)throw Error()
       return res.json()
     }
-    const result=await get(action?'POST':'GET')
-    if(result.state==='anonymous')account=''
-    else if(!['new','used','active','paused','expired'].includes(result.state))throw Error()
+    let result=await get(action?'POST':'GET')
+    if(payload&&result.state==='saved'){
+      editing=false
+      notice='saved'
+      result=await get('GET')
+    }
+    if(result.state==='anonymous'){account='';editing=false;notice=''}
+    else if(!['googleRequired','consent','new','used','active','paused','expired'].includes(result.state))throw Error()
     if(['active','paused','expired'].includes(result.state)){
       if(!Object.hasOwn(teams,result.team)||!Number.isFinite(result.expires)||!Number.isFinite(result.now))throw Error()
       clockOffset=result.now-Date.now()
@@ -221,14 +291,16 @@ async function update(action){
     if(pass.expires>serverTime())expiryTimer=setTimeout(expire,Math.min(pass.expires-serverTime()+50,day))
   }catch{
     pass=null
+    notice=''
     error=true
     try{if(!session()){account='';pass={state:'anonymous'};resetLogin()}}catch{}
   }
   finally{
     busy=false
-    for(const id of ['start','retry','pause'])$(id).disabled=false
+    for(const id of controls)$(id).disabled=false
     expire()
     render()
+    if(payload&&notice&&!error)$('preferenceStatus').focus()
     if(action==='start'&&pass?.team&&!error)$('myTeam').focus()
   }
 }

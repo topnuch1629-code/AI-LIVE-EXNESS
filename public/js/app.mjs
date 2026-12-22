@@ -1,6 +1,7 @@
-import {t,startLanguage} from './language.mjs?v=1.5.0'
+import {t,startLanguage} from './language.mjs?v=1.8.0'
 import {teams,cash,current,youtube} from './core.mjs?v=1.3.0'
-if(/^#(?:confirmation|recovery)_token=/.test(location.hash)){
+const callback=new URLSearchParams(location.hash.slice(1))
+if(['confirmation_token','recovery_token','access_token','error','error_description'].some(key=>callback.has(key))){
   location.replace('/follow'+location.hash)
 }
 const $=s=>document.querySelector(s)

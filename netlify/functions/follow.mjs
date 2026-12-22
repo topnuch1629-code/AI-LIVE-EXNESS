@@ -1,3 +1,4 @@
+import {contactStore,accountMethod,preferences} from '../lib/contacts.mjs'
 import {historyFor,historyStore} from '../lib/history.mjs'
 import {getStore} from '@netlify/blobs'
 import {createHash,createHmac,timingSafeEqual} from 'node:crypto'
@@ -29,10 +30,11 @@ export async function verifiedUser(req,request=fetch){
   })
   if([400,401,403,404].includes(response.status))return null
   if(!response.ok)throw Error('Identity unavailable')
-  const {id,email,confirmed_at}=await response.json()
+  const profile=await response.json()
+  const {id,email,confirmed_at}=profile
   if(typeof id!=='string'||!id||typeof email!=='string'||!/^[^@\s]+@[^@\s]+$/.test(email)||
     !Number.isFinite(Date.parse(confirmed_at)))return null
-  return {id,email}
+  return {id,email,method:accountMethod(profile)}
 }
 
 const memberStore=()=>getStore({name:'arena-members-v1',consistency:'strong'})
@@ -112,7 +114,23 @@ export async function follow(req,secret,{identify=verifiedUser,members=memberSto
   }
   return reply(result,200,extra)
 }
+// All public traffic passes this gate, including direct POSTs from an old client.
+export async function memberRequest(req,secret,{identify=verifiedUser,contacts=contactStore,now=Date.now(),...stores}={}){
+  if(!secret||secret.length<32)return fail(503)
+  if(!['POST','GET'].includes(req.method))return fail(405)
+  if(req.method==='POST'&&req.headers.get('origin')!==new URL(req.url).origin)return fail(403)
+  const user=await identify(req)
+  if(!user)return reply({state:'anonymous'},401)
+  if(!['google','email'].includes(user.method))return reply({state:'googleRequired'})
+  const gate=await preferences(req,user,contacts(),now)
+  if(gate.code)return reply({state:gate.state||'invalid'},gate.code)
+  if(gate.state!=='ready')return reply(gate)
+  const response=await follow(req,secret,{...stores,now,identify:()=>user})
+  if(!response.ok)return response
+  const data=await response.json()
+  return reply({...data,preferences:gate.preferences},200,Object.fromEntries(response.headers))
+}
 export default async function handler(req){
-  try{return await follow(req,process.env.ARENA_SESSION_KEY)}catch{return fail(503)}
+  try{return await memberRequest(req,process.env.ARENA_SESSION_KEY)}catch{return fail(503)}
 }
 export const config={path:'/api/follow'}

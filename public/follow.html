@@ -8,8 +8,8 @@
 <title>AI Arena Trades — Arena Replay</title>
 <link rel="icon" href="/assets/mark.svg">
 <link rel="stylesheet" href="/styles.css?v=1.5.0">
-<link rel="stylesheet" href="/follow.css?v=1.7.0">
-<script type="module" src="/js/follow.mjs?v=1.7.0"></script>
+<link rel="stylesheet" href="/follow.css?v=1.8.0">
+<script type="module" src="/js/follow.mjs?v=1.8.0"></script>
 </head>
 <body>
 <header><div class="wrap nav">
@@ -33,13 +33,24 @@
 <div id="loading" role="status">…</div>
 <section id="auth" class="panel" hidden>
 <div class="authBox">
-<div class="switch"><button id="signup"></button><button id="signin"></button></div>
 <h2 id="authTitle"></h2>
-<form id="credentials" method="post">
+<div id="googleBox">
+<button class="google" id="google">
+<svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true">
+<path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>
+<path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/>
+<path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.75-2.99-.75-4.59s.27-3.14.75-4.59l-7.98-6.19A23.94 23.94 0 0 0 0 24c0 3.88.93 7.54 2.56 10.78l7.97-6.19z"/>
+<path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.31-8.16 2.31-6.26 0-11.57-4.22-13.46-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/>
+</svg><span id="googleText"></span></button>
+<p id="identityNote" class="note"></p>
+<a class="footlink termsLink" target="_blank" rel="noopener" href="/terms.html" id="readTerms"></a>
+</div>
+<button class="footlink" id="legacy" aria-controls="credentials"></button>
+<p id="message" role="status" tabindex="-1"></p>
+<form id="credentials" method="post" hidden>
 <label class="field" id="emailField"><span id="emailLabel"></span><input id="email" type="email" required autocomplete="username" maxlength="254" autocapitalize="none" spellcheck="false" placeholder="you@example.com"></label>
 <label class="field" id="passwordField"><span id="passwordLabel"></span><input id="password" type="password" required autocomplete="new-password" maxlength="72" minlength="10"></label>
 <div class="row"><small id="pwHelp"></small><button type="button" id="forgot" class="footlink"></button></div>
-<p id="message" role="status" tabindex="-1"></p>
 <button class="btn gold" type="submit" id="submit"></button>
 </form>
 </div>
@@ -49,7 +60,19 @@
 <details><summary id="privacy"></summary><p id="dataNote" class="note"></p><p class="note" id="migration"></p></details>
 </div>
 </section>
-<div id="profile" class="row" hidden><span id="account"></span><button id="signout" class="footlink"></button></div>
+<div id="profile" class="row" hidden><span id="account"></span><button class="footlink" id="preferencesButton" hidden></button><button id="signout" class="footlink"></button></div>
+<p id="preferenceStatus" role="status" tabindex="-1" hidden></p>
+<section class="panel" id="choices" aria-labelledby="choicesTitle" hidden>
+<h2 id="choicesTitle" tabindex="-1"></h2>
+<p id="choicesNote" class="note"></p>
+<a id="policy" class="footlink termsLink" href="/terms.html" target="_blank" rel="noopener"></a>
+<form id="consentForm" autocomplete="off">
+<label id="termsChoice"><input type="checkbox" id="acceptTerms" required><span id="acceptLabel"></span></label>
+<label><input type="checkbox" id="receiveNews"><span id="newsLabel"></span></label>
+<label><input type="checkbox" id="receiveMarketing"><span id="marketingLabel"></span></label>
+<p id="changeNote" class="note"></p>
+<div class="row"><button id="saveChoices" class="btn gold" type="submit"></button><button id="cancelChoices" class="footlink" type="button"></button></div>
+</form></section>
 <p id="used" role="status" hidden></p>
 <section id="select" hidden>
 <h2 id="choose"></h2>
