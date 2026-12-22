@@ -208,3 +208,10 @@ html[lang=th] .guideFormula p,html[lang=th] .guideCallout ul{font-size:16px}
   .guideTable th,.guideTable td{padding:12px;font-size:13px}
   .guideCallout{padding:18px}
 }
+
+/* The free follow pass is separate from the broker registration and download. */
+.trialCall{display:flex;justify-content:space-between;align-items:center;gap:18px;padding:22px clamp(20px,3vw,38px);background:linear-gradient(115deg,#0c293c,#101a29 70%);border:1px solid #244257;border-radius:14px;margin:6px auto 36px}
+html .trialCall h2,html[lang=th] .trialCall h2{font-size:clamp(25px,2.2vw,34px)}
+.trialCall p{margin-top:7px;font-size:15px}
+.trialCall a{flex-shrink:0}
+@media(max-width:740px){.trialCall{flex-direction:column;align-items:stretch;gap:14px;margin:14px auto 30px}.trialCall p{font-size:14px}.trialCall a{min-height:47px;font-size:14px}}

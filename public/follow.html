@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#080e18">
+<meta name="robots" content="noindex">
+<title>AI Arena Trades — Arena Replay</title>
+<link rel="icon" href="/assets/mark.svg">
+<link rel="stylesheet" href="/styles.css?v=1.4.0">
+<link rel="stylesheet" href="/follow.css?v=1.4.0">
+<script type="module" src="/js/follow.mjs?v=1.4.0"></script>
+</head>
+<body>
+<header><div class="wrap nav">
+<a class="logo" id="home" href="/"><img src="/assets/mark.svg" width="37" height="30" alt="">AI Arena <em>Trades</em></a>
+<div class="tools"><a id="standings" class="footlink" href="/#standings">Results</a>
+<div class="langs" role="group" aria-label="Language"><button data-lang="th" lang="th">ไทย</button><button data-lang="en" lang="en">EN</button></div>
+</div></div></header>
+<main>
+<section class="hero" id="intro">
+<div class="poster"><picture>
+<source type="image/avif" srcset="/assets/arena-640.avif 640w, /assets/arena-960.avif 960w, /assets/arena-1536.avif 1536w" sizes="(max-width:740px) 100vw, 60vw">
+<img src="/assets/arena.webp" width="1536" height="1024" class="cast" alt="Cole, Miller, Kin and Jane, the AI presenters in the trading arena.">
+</picture></div>
+<div class="wrap pitch">
+<div class="kicker"><b></b>Arena Replay</div>
+<h1><span id="heading"></span><br><em id="offer"></em></h1>
+<p id="lead"></p>
+</div></section>
+<div class="wrap trial">
+<div id="alert" role="alert" hidden><span id="error"></span> <button id="retry" class="footlink"></button></div>
+<div id="loading" role="status">…</div>
+<section id="select" hidden>
+<h2 id="choose"></h2>
+<div class="picks" id="options" role="group" aria-labelledby="choose"></div>
+<div class="start"><button class="btn gold" id="start"></button><p id="terms"></p></div>
+</section>
+<section id="member" hidden>
+<div class="row"><div class="kicker"><b></b>Arena Replay</div><span id="state"></span></div>
+<h1 id="myTeam" tabindex="-1"></h1>
+<div class="columns">
+<div class="panel results">
+<h2 id="records"></h2>
+<p id="date"></p>
+<div class="counts" id="counts" hidden>
+<div><span id="winLabel"></span><strong id="won"></strong></div>
+<div><span id="loseLabel"></span><strong id="lost"></strong></div>
+</div>
+<p id="notice" role="status"></p>
+<div id="rounds"></div>
+<p class="note" id="method"></p>
+</div>
+<aside class="panel">
+<h3 id="pass"></h3>
+<div class="meter"><div id="timebar"></div></div>
+<p id="expires"></p>
+<button class="btn ghost" id="pause"></button>
+<p class="note" id="passNote"></p>
+</aside></div>
+</section>
+<section id="practice" class="panel" hidden>
+<div class="row"><h2 id="lesson"></h2><span id="fiction"></span></div>
+<p id="lessonText"></p>
+<div class="pair"><div><small id="masterTitle"></small><strong id="master"></strong></div><b aria-hidden="true">→</b><div><small id="mirrorTitle"></small><strong id="mirror"></strong></div></div>
+<ol id="events"></ol>
+<button class="btn ghost" id="next"></button>
+</section>
+<div class="links"><a class="footlink" href="/#standings" id="back"></a><a class="footlink" id="watch" target="_blank" rel="noopener noreferrer"></a></div>
+</div></main>
+<footer><p class="wrap" id="warning"></p></footer>
+</body></html>
