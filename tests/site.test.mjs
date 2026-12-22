@@ -290,7 +290,7 @@ test('sitemap.xml includes lastmod and all 8 Pretty URLs with bidirectional xhtm
  }
 })
 
-test('R1 fixes: guide icons/headings, ?v=2.0.0 alignment, login mode, sizes, terms links, tap targets, headers & docs',async()=>{
+test('R1 fixes: guide icons/headings, ?v=2.0.1 alignment, login mode, sizes, terms links, tap targets, headers & docs',async()=>{
  for(const file of ['guide.html','th/guide.html']){
   const g=await readPublic(file)
   const watchMatch=g.match(/<a[^>]*class="btn topWatch"[^>]*>[\s\S]*?<\/a>/)
@@ -304,7 +304,7 @@ test('R1 fixes: guide icons/headings, ?v=2.0.0 alignment, login mode, sizes, ter
  for(const file of htmlFiles){
   const html=await readPublic(file)
   for(const m of html.matchAll(/(?:href|src)="(\/(?:styles\.css|follow\.css|js\/[^"]+\.mjs)[^"]*)"/g)){
-   assert.ok(m[1].endsWith('?v=2.0.0'),`${file} asset ${m[1]} missing ?v=2.0.0`)
+   assert.ok(m[1].endsWith('?v=2.0.1'),`${file} asset ${m[1]} missing ?v=2.0.1`)
   }
  }
  const jsFiles=['app.mjs','guide.mjs','replay-preview.mjs','follow.mjs','membership.mjs','review.mjs','trade-history.mjs','candle-chart.mjs','candle-worker.mjs']
@@ -312,7 +312,7 @@ test('R1 fixes: guide icons/headings, ?v=2.0.0 alignment, login mode, sizes, ter
   const code=await readPublic('js/'+file)
   for(const m of code.matchAll(/(?:from\s+['"]|new Worker\(['"])([^'"]+\.mjs(?:\?[^'"]*)?)['"]/g)){
    if(m[1].includes('gotrue.mjs'))assert.ok(m[1].endsWith('?v=1.0.2'))
-   else assert.ok(m[1].endsWith('?v=2.0.0'),`js/${file} import ${m[1]} missing ?v=2.0.0`)
+   else assert.ok(m[1].endsWith('?v=2.0.1'),`js/${file} import ${m[1]} missing ?v=2.0.1`)
   }
  }
  const membership=await readPublic('js/membership.mjs')

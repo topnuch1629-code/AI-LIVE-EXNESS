@@ -1,5 +1,5 @@
-import {startLanguage,t} from './language.mjs?v=2.0.0'
-import {attributionSources} from './core.mjs?v=2.0.0'
+import {startLanguage,t} from './language.mjs?v=2.0.1'
+import {attributionSources} from './core.mjs?v=2.0.1'
 const $=s=>document.querySelector(s)
 let key='',snapshot=null,metricsSnapshot=null
 function lock(){

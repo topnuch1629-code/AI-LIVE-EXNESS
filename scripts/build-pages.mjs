@@ -7,7 +7,7 @@ import {i18nDict} from '../public/js/i18n-dict.mjs'
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const PUBLIC = resolve(ROOT, 'public')
 const ORIGIN = 'https://ai-arena-trades.netlify.app'
-const ASSET_V = '2.0.0'
+const ASSET_V = '2.0.1'
 const LASTMOD = '2026-12-22'
 const OG_IMAGE = `${ORIGIN}/assets/arena-og.jpg`
 
@@ -354,7 +354,7 @@ ${faqItems.map(([q, a]) => `<details><summary>${esc(q)}</summary><p>${esc(a)}</p
 </main>
 <div class="mobileBar" id="mobileBar" aria-label="${th ? 'เมนูด่วน' : 'Quick actions'}">
 <button type="button" class="btn watch"><svg><use href="#play"/></svg> <span>${th ? 'ดูไลฟ์' : 'Watch live'}</span></button>
-<button type="button" class="btn gold" id="mobileRegister">${th ? 'สมัครบัญชี Exness' : 'Register with Exness'} <svg><use href="#out"/></svg></button>
+<button type="button" class="btn gold" id="mobileRegister">${th ? 'สมัคร Exness' : 'Join Exness'} <svg><use href="#out"/></svg></button>
 </div>
 ${siteFooter(lang, 'index')}
 <dialog id="video" aria-labelledby="videoTitle"><div class="dialogTop"><h3 id="videoTitle">AI Arena Trades</h3><button class="x" aria-label="${th ? 'ปิดวิดีโอ' : 'Close video'}" data-close><svg><use href="#close"/></svg></button></div>

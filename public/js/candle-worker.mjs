@@ -1,4 +1,4 @@
-import {loadDay} from './market-bars.mjs?v=2.0.0'
+import {loadDay} from './market-bars.mjs?v=2.0.1'
 
 // The worker never receives account data, exact fill times or prices.
 let job

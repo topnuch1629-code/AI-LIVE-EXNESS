@@ -8,6 +8,7 @@ export const i18nDict = {
   'Read methodology': 'อ่านกติกาและวิธีคำนวณ',
   'Try Replay preview': 'ลองดูตัวอย่างรีเพลย์',
   'Try interactive preview': 'ลองดูตัวอย่างกราฟ',
+  'Join Exness': 'สมัคร Exness',
 
   // Homepage standings static fallback & expanded trialCall
   'Four AI teams · $10,000 virtual funds each': '4 ทีม AI · เริ่มต้นทีมละ $10,000 จำลอง',

@@ -172,7 +172,7 @@ html[lang=th] .kitCheck,html[lang=th] .kitNote{font-size:15px}
   .kitDetails{grid-template-columns:1fr;gap:18px}
   .health,html[lang=th] .health{max-width:185px;text-align:right;line-height:1.38}
   .mobileBar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:20;gap:10px;padding:10px var(--gutter) calc(10px + env(safe-area-inset-bottom,0px));background:#080e18f2;border-top:1px solid #26374a;backdrop-filter:blur(8px)}
-  .mobileBar .btn{flex:1;min-height:44px;padding:0 12px;font-size:13px}
+  .mobileBar .btn{flex:1;min-height:44px;padding:0 12px;font-size:13px;white-space:nowrap}
   html[lang=th] .mobileBar .btn{font-size:14px}
   footer{padding-bottom:calc(35px + 74px + env(safe-area-inset-bottom,0px))}
 }
