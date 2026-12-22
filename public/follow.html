@@ -8,8 +8,8 @@
 <title>AI Arena Trades — Arena Replay</title>
 <link rel="icon" href="/assets/mark.svg">
 <link rel="stylesheet" href="/styles.css?v=1.5.0">
-<link rel="stylesheet" href="/follow.css?v=1.6.0">
-<script type="module" src="/js/follow.mjs?v=1.6.0"></script>
+<link rel="stylesheet" href="/follow.css?v=1.7.0">
+<script type="module" src="/js/follow.mjs?v=1.7.0"></script>
 </head>
 <body>
 <header><div class="wrap nav">
@@ -76,14 +76,24 @@
 <div class="row"><h3><span id="symbolName"></span> <span id="direction"></span></h3><div class="netLabel"><small id="netLabel"></small><strong id="tradeNet"></strong></div></div>
 <div class="tradeChart">
 <div class="levels"><div><small id="entryLabel"></small><strong id="entryPrice"></strong></div><div><small id="exitLabel"></small><strong id="exitPrice"></strong></div></div>
-<svg id="pathChart" role="img" viewBox="0 0 420 100" preserveAspectRatio="none">
-<path class="gridLine" d="M0 20H420 M0 50H420 M0 80H420 M210 0V100"/>
-<path class="guides" id="guides"/><path id="tradeLine"/>
-<path id="entryDot"/><path id="exitDot"/>
-</svg>
+<div class="candleControls">
+<div role="group" class="timeframes" id="timeframes">
+<button data-minutes="5" aria-pressed="true">M5</button>
+<button data-minutes="15" aria-pressed="false">M15</button>
+<button data-minutes="60" aria-pressed="false">H1</button>
+</div>
+<span id="bidSource"></span>
+</div>
+<div id="candleBox">
+<svg id="candlePlot" role="img" tabindex="0"></svg>
+<div id="quote" hidden></div>
+</div>
+<div class="chartMessage"><span id="candleStatus" role="status"></span><button id="retryCandles" hidden></button></div>
 <div class="levels"><time id="entryTime"></time><time id="exitTime"></time></div>
 </div>
 <p class="note" id="duration"></p>
+<details id="chartInfo"><summary id="chartMethod"></summary><p class="note" id="candleNote"></p>
+<a href="https://www.exness.com/tick-history/" target="_blank" rel="noopener noreferrer">Exness Tick History ↗</a></details>
 <div class="row" id="barHeader"><b id="barLabel"></b><span id="pageLabel"></span></div>
 <div class="plot" id="barPlot"><div id="barScale" aria-hidden="true"></div><div id="bars"></div></div>
 <div class="row dates"><span id="oldest"></span><span id="newest"></span></div>

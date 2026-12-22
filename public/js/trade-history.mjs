@@ -1,3 +1,4 @@
+import {showCandles,clearCandles} from './candle-chart.mjs?v=1.7.0'
 import {t} from './language.mjs?v=1.5.0'
 
 const $=id=>document.getElementById(id)
@@ -37,18 +38,10 @@ function detail(index){
     $(id).dateTime=new Date(at).toISOString()
     put(id,time(at))
   }
-  // Show only two fills. Neither intermediate quotes nor OHLC are available.
-  const move=Math.sign(row.exit-row.entry)
-  const y=50+move*30, end=100-y
-  $('guides').setAttribute('d','M18 0V100 M402 0V100 M0 '+y+'H60 M360 '+end+'H420')
-  $('tradeLine').setAttribute('d','M18 '+y+'L402 '+end)
-  $('tradeLine').dataset.outcome=sign(row.cents)
-  $('entryDot').setAttribute('d','M18 '+(y-8)+'l8 8-8 8-8-8Z')
-  $('exitDot').setAttribute('d','M395 '+(end-7)+'h14v14h-14Z')
-  $('pathChart').setAttribute('aria-label',row.symbol+' '+row.side+' · '+t('Entry ','เข้า ')+price(row.entry)+' · '+t('Exit ','ออก ')+price(row.exit)+' · '+money(row.cents))
+  showCandles(row)
   const seconds=Math.floor((row.closed-row.opened)/1000)
   const held=[Math.floor(seconds/3600),Math.floor(seconds/60)%60,seconds%60].map(n=>String(n).padStart(2,'0')).join(':')
-  put('duration',t('Held ','ถือสถานะ ')+held+t(' · Entry and exit only. No prices between fills.',' · แสดงเฉพาะราคาเข้าและออก ไม่มีข้อมูลราคาระหว่างทาง'))
+  put('duration',t('Held for ','ถือสถานะ ')+held+t(' · Bangkok time (UTC+7)',' · เวลาไทย (UTC+7)'))
   for(const el of $('historyBody').querySelectorAll('[data-index]')){
     el.setAttribute('aria-pressed',String(Number(el.dataset.index)===index))
   }
@@ -103,6 +96,7 @@ function filter(keep=false){
   $('historyBody').hidden=!rows.length
   $('noTrades').hidden=!!rows.length
   if(!rows.length){
+    clearCandles()
     put('totalNet','—')
     put('noTrades',t('No closed trades for these filters.','ไม่มีรายการปิดตามตัวกรองนี้'))
     return
@@ -118,8 +112,7 @@ function clear(){
   for(const id of ['list','market','bars','barScale'])$(id).replaceChildren()
   for(const id of ['asOf','symbolName','direction','tradeNet','totalNet','entryPrice','exitPrice','entryTime','exitTime','duration','oldest','newest','totalLabel','pageLabel','page'])put(id,'')
   for(const id of ['entryTime','exitTime'])$(id).removeAttribute('datetime')
-  for(const id of ['tradeLine','entryDot','exitDot','guides'])$(id).removeAttribute('d')
-  $('pathChart').removeAttribute('aria-label')
+  clearCandles()
   $('range').value='0'
 }
 export function renderHistory(pass){
@@ -160,8 +153,8 @@ export function renderHistory(pass){
   for(const opt of $('range').options){
     opt.textContent=opt.value==='0'?t('All available','ทั้งหมด'):opt.value==='1'?t('Last 24 hours','24 ชั่วโมงล่าสุด'):opt.value+t(' days',' วันล่าสุด')
   }
-  put('entryLabel',t('◆ Entry price','◆ ราคาเข้า'))
-  put('exitLabel',t('■ Exit price','■ ราคาออก'))
+  put('entryLabel',t('Entry price','ราคาเข้า'))
+  put('exitLabel',t('Exit price','ราคาออก'))
   put('netLabel',t('Net P&L','กำไรขาดทุนสุทธิ'))
   put('barLabel',t('P&L by trade · USD','กำไรขาดทุนรายออร์เดอร์ · USD'))
   put('barHelp',t('Select a bar to inspect a trade. Oldest to newest on this page.','กดแท่งกราฟเพื่อดูรายการ เรียงตามเวลาปิดจากเก่าไปใหม่ในหน้านี้'))
