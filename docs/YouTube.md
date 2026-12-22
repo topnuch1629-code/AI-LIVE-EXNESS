@@ -6,10 +6,10 @@ The YouTube channel name is AI Trading Arena. AI Arena Trades is the program and
 
 Profile link title — Gemini MT5 Starter Kit
 
-Profile destination — https://ai-arena-trades.netlify.app/
+Profile destination — https://ai-arena.live/?utm_source=yt-desc
 
 Introduction above the existing live description
 
-Explore the Gemini MT5 starter kit and featured team results after API costs • https://ai-arena-trades.netlify.app/
+Explore the Gemini MT5 starter kit and featured team results after API costs • https://ai-arena.live/?utm_source=yt-desc
 
 Simulated results, not investment advice. Past results do not predict returns. We may earn commission through the Exness partner link where available. This channel is not owned or operated by Exness.

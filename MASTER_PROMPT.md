@@ -23,8 +23,8 @@
 ## 2. แหล่งอ้างอิงและขอบเขต
 
 - GitHub — https://github.com/topnuch1629-code/AI-LIVE-EXNESS
-- เว็บภาษาไทย — https://ai-arena-trades.netlify.app/?lang=th
-- เว็บภาษาอังกฤษ — https://ai-arena-trades.netlify.app/?lang=en
+- เว็บภาษาไทย — https://ai-arena.live/th/
+- เว็บภาษาอังกฤษ — https://ai-arena.live/ (โดเมน Netlify สำรอง/Identity: https://ai-arena-trades.netlify.app/)
 - ช่อง YouTube ชื่อ AI Trading Arena — https://www.youtube.com/channel/UC7IaMxOwBeU3-cH1epua3oQ
 - ระบบการแข่งขันแยกต่างหาก — https://ai-trading-arena-live.netlify.app/
 

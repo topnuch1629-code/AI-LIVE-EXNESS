@@ -4,4 +4,4 @@ Disallow: /review.html
 Disallow: /review
 Disallow: /api/
 
-Sitemap: https://ai-arena-trades.netlify.app/sitemap.xml
+Sitemap: https://ai-arena.live/sitemap.xml
