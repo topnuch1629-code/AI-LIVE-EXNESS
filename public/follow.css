@@ -69,9 +69,6 @@
 .observation:before{content:'';height:8px;flex:0 0 min(var(--ratio),calc(100% - 60px));min-width:2px;border-radius:3px;background:var(--sky)}
 #auth{display:grid;grid-template-columns:1fr 1fr;gap:clamp(26px,5vw,70px);padding:clamp(20px,4vw,44px);background:linear-gradient(110deg,#101d30,#0c1624)}
 .authBox,.authInfo{min-width:0}
-.switch{display:flex;gap:4px;background:#070e19;padding:5px;border-radius:10px;margin-bottom:20px}
-.switch button{flex:1 1 0;border-radius:7px;font-size:15px;font-weight:700;color:var(--muted);min-height:42px}
-.switch button[aria-pressed=true]{background:#1c3249;color:var(--sky)}
 #auth .field{margin-top:12px;font-weight:600}
 #auth input{margin-top:6px;min-height:46px;font:500 16px Manrope,ArenaThai,sans-serif}
 #authTitle{font-size:26px;line-height:1.3}
@@ -91,7 +88,7 @@
 @media(max-width:740px){
 #auth{grid-template-columns:1fr;gap:22px}.authInfo{border-top:1px solid var(--line);padding-top:24px}
 .authInfo ol{margin-block:12px}#authTitle{font-size:23px}
-.switch button{font-size:14px}.pitch p{font-size:14px}
+.pitch p{font-size:14px}
 }
 
 /* Settled fills are separate from the competition totals and practice panel. */
@@ -183,3 +180,17 @@
 #bidSource{font-size:11px}.timeframes button{padding:8px 10px}
 #candlePlot .arrowText{font-size:11px}
 }
+
+.google{display:flex;align-items:center;justify-content:center;gap:12px;width:100%;min-height:48px;margin:22px 0 14px;padding:10px 14px;background:white;color:#1f1f1f;border:1px solid #747775;border-radius:8px;font:600 16px/1.4 Arial,ArenaThai,sans-serif}
+.google:hover{background:#edf3fb}
+#legacy{display:block;border-top:1px solid var(--line);margin-top:12px;width:100%;text-align:left;padding-top:16px!important}
+#profile #account{margin-right:auto}
+#choices{max-width:740px;margin:0 auto 32px}
+#choices .note,#identityNote{font-size:15px;margin:8px 0;color:var(--muted)}
+.termsLink,#cancelChoices{display:inline-block;color:var(--sky);padding:6px 0}
+#consentForm{margin-top:12px}
+#consentForm label{display:flex;align-items:flex-start;gap:14px;line-height:1.6;cursor:pointer;border-top:1px solid var(--line);padding:16px 0}
+#consentForm input{flex:0 0 21px;width:21px;height:21px;margin:3px 0 0;accent-color:var(--gold);cursor:pointer}
+#consentForm .row{justify-content:flex-start;gap:25px;margin-top:18px}
+#preferenceStatus{color:var(--mint);margin-bottom:20px}
+#preferenceStatus[data-error=true]{color:var(--gold)}

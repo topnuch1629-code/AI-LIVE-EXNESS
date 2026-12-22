@@ -1,6 +1,6 @@
 const dict={
  'Can I use the same trial on my phone and computer?':'ใช้สิทธิ์ทดลองเดียวกันบนมือถือและคอมพิวเตอร์ได้ไหม',
- 'Yes. Verify your email and use the same Arena Replay account on every device. Your 30 days begin when you follow a team. Pausing, clearing cookies or resetting your password keeps the original end date. Your trial is separate from Exness registration and the Gemini download.':'ได้ ยืนยันอีเมลแล้วใช้บัญชี Arena Replay เดิมได้ทุกเครื่อง เริ่มนับ 30 วันเมื่อกดติดตามทีม การพัก ล้างคุกกี้ หรือเปลี่ยนรหัสผ่านไม่เปลี่ยนวันหมดอายุ สิทธิ์นี้แยกจากการสมัคร Exness และการดาวน์โหลดชุด Gemini',
+ 'Yes. Sign in with the same Google account on every device. Existing members can still sign in with their original password. Your 30 days begin when you follow a team. Pausing, clearing cookies or resetting your password keeps the original end date. Your trial is separate from Exness registration and the Gemini download.':'ได้ เข้าด้วยบัญชี Google เดียวกันทุกเครื่อง สมาชิกเดิมยังใช้รหัสผ่านเดิมได้ เริ่มนับ 30 วันเมื่อกดติดตามทีม การพัก ล้างคุกกี้ หรือเปลี่ยนรหัสผ่านไม่เปลี่ยนวันหมดอายุ สิทธิ์นี้แยกจากการสมัคร Exness และการดาวน์โหลดชุด Gemini',
  'AI Arena Trades — Explore AI trading on MT5':'AI Arena Trades — ทดลองเทรดด้วย AI บน MT5',
  'Main navigation':'เมนูหลัก','Language':'ภาษา','Arena':'สนามแข่ง','Results':'ผลการแข่งขัน','Get started':'เริ่มต้น','Connect AI':'เชื่อมต่อ AI','FAQ':'คำถามที่พบบ่อย','Watch on YouTube':'ดูไลฟ์บน YouTube',
  'Cole, Miller, Kin and Jane, the AI presenters in the trading arena.':'โคล มิลเลอร์ คิน และเจน พิธีกร AI ทั้งสี่ทีม',
@@ -14,7 +14,7 @@ const dict={
  'Get the Gemini starter kit':'ดาวน์โหลดชุดเริ่มต้น Gemini','Register to try trading':'ลงทะเบียนเพื่อทดลองเทรด',
  'Member sign in':'เข้าสู่ระบบสมาชิก',
  'Follow an AI team':'ติดตามทีมที่คุณเลือก',
- 'Sign up by email and follow one team on any device. Simulated trading only.':'สมัครด้วยอีเมล ติดตามทีมเดิมได้ทุกเครื่อง ใช้พอร์ตจำลองเท่านั้น',
+ 'Sign in with Google and follow one team on any device. Simulated trading only.':'เข้าด้วย Google ติดตามทีมเดิมได้ทุกเครื่อง ใช้พอร์ตจำลองเท่านั้น',
  'Follow AI free for 30 days':'ทดลองติดตาม AI ฟรี 30 วัน',
  'Register directly with Exness through our partner link. Exness checks your eligibility. The arena does not require a deposit.':'สมัครกับ Exness ผ่านลิงก์แนะนำของเรา โดย Exness จะตรวจสอบสิทธิ์การสมัคร เว็บไซต์นี้ไม่กำหนดให้ฝากเงิน',
  'Partner link · We may earn commission on qualifying referrals. 18+ only.':'เรามีโอกาสได้รับค่าคอมมิชชั่นเมื่อการแนะนำเข้าเงื่อนไข สำหรับผู้มีอายุ 18 ปีขึ้นไป',
@@ -117,7 +117,7 @@ Object.assign(dict,{
  'Switched from the YouTube in-app browser':'สลับออกจากเบราว์เซอร์ในแอป YouTube',
  'Automatic MT5 account lookup works in any browser even if you cleared cookies. Manual review (registration date plus last 6 digits) requires the original browser session from Step 01.':'การตรวจเลขบัญชี MT5 อัตโนมัติใช้ได้ทุกเบราว์เซอร์แม้ล้างคุกกี้แล้ว ส่วนการส่งตรวจด้วยตนเอง (วันที่สมัคร + 6 หลักท้าย) ต้องใช้เบราว์เซอร์เดิมจากขั้นตอน 01',
  'Does this site ever ask for passwords or API keys?':'เว็บไซต์นี้ขอรหัสผ่านหรือ API key หรือไม่',
- 'Only Arena Replay uses a separate member password. Never enter your MT5 password, OTP, or Gemini API key on this website.':'เฉพาะ Arena Replay ใช้รหัสผ่านสมาชิกแยกต่างหาก ห้ามกรอกรหัสผ่าน MT5, OTP หรือ Gemini API key บนเว็บไซต์นี้'
+ 'Sign in with Google on Google’s own page. Only existing members use an Arena Replay password. Never enter your MT5 password, OTP, or Gemini API key on this website.':'ให้เข้าสู่ระบบ Google ที่หน้า Google เท่านั้น เฉพาะสมาชิกเดิมใช้รหัสผ่าน Arena Replay ได้ ห้ามกรอกรหัสผ่าน MT5, OTP หรือ Gemini API key บนเว็บไซต์นี้'
 })
 export function preferred(explicit,languages,thaiLocation=false){
  if(explicit==='th'||explicit==='en')return explicit

@@ -38,7 +38,7 @@ test('only confirmed Identity users can read or start even with an old cookie',a
   })
   assert.equal(await check({},401),null)
   assert.equal(await check({...member,user_metadata:{confirmed_at:new Date().toISOString()}}),null)
-  assert.deepEqual(await check({...member,confirmed_at:new Date().toISOString()}),member)
+  assert.deepEqual(await check({...member,confirmed_at:new Date().toISOString(),app_metadata:{provider:'google'}}),{...member,method:'google'})
   await assert.rejects(check({},503))
   assert.equal((await follow(new Request(origin+'/api/follow'),null)).status,503)
   assert.equal((await follow(new Request(origin+'/api/follow'),secret)).status,401)
