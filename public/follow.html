@@ -7,9 +7,9 @@
 <meta name="robots" content="noindex">
 <title>AI Arena Trades — Arena Replay</title>
 <link rel="icon" href="/assets/mark.svg">
-<link rel="stylesheet" href="/styles.css?v=1.4.0">
-<link rel="stylesheet" href="/follow.css?v=1.4.0">
-<script type="module" src="/js/follow.mjs?v=1.4.0"></script>
+<link rel="stylesheet" href="/styles.css?v=1.5.0">
+<link rel="stylesheet" href="/follow.css?v=1.5.0">
+<script type="module" src="/js/follow.mjs?v=1.5.0"></script>
 </head>
 <body>
 <header><div class="wrap nav">
@@ -31,6 +31,26 @@
 <div class="wrap trial">
 <div id="alert" role="alert" hidden><span id="error"></span> <button id="retry" class="footlink"></button></div>
 <div id="loading" role="status">…</div>
+<section id="auth" class="panel" hidden>
+<div class="authBox">
+<div class="switch"><button id="signup"></button><button id="signin"></button></div>
+<h2 id="authTitle"></h2>
+<form id="credentials" method="post">
+<label class="field" id="emailField"><span id="emailLabel"></span><input id="email" type="email" required autocomplete="username" maxlength="254" autocapitalize="none" spellcheck="false" placeholder="you@example.com"></label>
+<label class="field" id="passwordField"><span id="passwordLabel"></span><input id="password" type="password" required autocomplete="new-password" maxlength="72" minlength="10"></label>
+<div class="row"><small id="pwHelp"></small><button type="button" id="forgot" class="footlink"></button></div>
+<p id="message" role="status" tabindex="-1"></p>
+<button class="btn gold" type="submit" id="submit"></button>
+</form>
+</div>
+<div class="authInfo">
+<h2 id="how"></h2>
+<ol><li id="howEmail"></li><li id="howTeam"></li><li id="howDevice"></li></ol>
+<details><summary id="privacy"></summary><p id="dataNote" class="note"></p><p class="note" id="migration"></p></details>
+</div>
+</section>
+<div id="profile" class="row" hidden><span id="account"></span><button id="signout" class="footlink"></button></div>
+<p id="used" role="status" hidden></p>
 <section id="select" hidden>
 <h2 id="choose"></h2>
 <div class="picks" id="options" role="group" aria-labelledby="choose"></div>

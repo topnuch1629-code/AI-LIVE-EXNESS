@@ -1,4 +1,5 @@
-import {startLanguage,t} from './language.mjs?v=1.4.0'
+import {initAuth,renderAuth,session,resetLogin} from './membership.mjs?v=1.5.0'
+import {startLanguage,t} from './language.mjs?v=1.5.0'
 import {teams,youtube,current} from './core.mjs?v=1.3.0'
 
 const $=id=>document.getElementById(id)
@@ -6,7 +7,8 @@ const put=(id,en,th)=>{$(id).textContent=t(en,th)}
 const show=(id,on)=>{$(id).hidden=!on}
 const day=86400000
 let choice='Gemini', pass=null, busy=false, error=false, step=0, lastSeen=0, notify=false
-let expiryTimer
+let expiryTimer,account='',clockOffset=0
+const serverTime=()=>Date.now()+clockOffset
 const names=Object.keys(teams)
 for(const name of names){
   const button=document.createElement('button')
@@ -22,6 +24,10 @@ function renderChoice(){
     button.disabled=busy
   }
   const name=teams[choice].host
+  if(pass?.previous){
+    put('start','Link my existing trial →','เชื่อมสิทธิ์ทดลองเดิม →')
+    return
+  }
   put('start','Follow '+name+' free for 30 days →','ลองตาม '+name+' ฟรี 30 วัน →')
 }
 function date(epoch){
@@ -126,13 +132,23 @@ function render(){
   put('offer','Free for 30 days','ฟรี 30 วัน')
   put('lead','Pick a team from the broadcast, review completed rounds and practice with a simulated portfolio. No MT5 or API key needed.','เลือกทีมจากไลฟ์ ดูสรุปรอบที่จบแล้ว แล้วลองกับพอร์ตจำลองบนเว็บ ไม่ต้องติดตั้ง MT5 หรือใช้ API Key')
   put('choose','Choose one team','เลือกทีมที่อยากติดตาม 1 ทีม')
-  put('terms','Starts when you select the trial. A cookie saves your team and expiry in this browser. No broker signup, card or auto-renewal. An expiry marker remains for another 30 days.','เริ่มนับเมื่อกดทดลอง ระบบใช้คุกกี้บันทึกทีมและวันหมดอายุในเบราว์เซอร์นี้ ไม่ต้องสมัครโบรกเกอร์ ไม่ใช้บัตร ไม่ต่ออายุอัตโนมัติ เก็บสถานะหมดอายุไว้อีก 30 วัน')
-  put('error','Could not verify your pass. Allow cookies and try again.','ตรวจสิทธิ์ไม่ได้ โปรดเปิดใช้คุกกี้แล้วลองอีกครั้ง')
+  const previous=pass?.previous
+  show('options',!previous)
+  if(previous){
+    $('choose').textContent=t('Earlier trial · ','สิทธิ์เดิมของทีม ')+teams[previous.team].host
+    $('terms').textContent=t('Keep the same team and end date · ','ใช้ทีมและวันหมดอายุเดิม · ')+date(previous.expires)
+  }else put('terms','One trial per verified account. Your 30 days begin when you follow a team. Use the same email on all your devices.','ทดลองได้ครั้งเดียวต่อบัญชีที่ยืนยันอีเมล เริ่มนับ 30 วันเมื่อกดติดตามทีม ใช้อีเมลเดิมได้ทุกเครื่อง')
+  put('error','Could not check membership. Allow site storage and try again.','ตรวจสิทธิ์ไม่ได้ โปรดอนุญาตการจัดเก็บข้อมูลเว็บไซต์แล้วลองอีกครั้ง')
   put('retry','Retry','ลองอีกครั้ง')
   put('loading','Checking your trial…','กำลังตรวจสิทธิ์ทดลอง…')
   show('alert',error)
   show('loading',!pass&&!error)
-  const member=!!pass&&pass.state!=='new'
+  renderAuth()
+  const member=['active','paused','expired'].includes(pass?.state)
+  show('auth',pass?.state==='anonymous')
+  show('profile',!!account)
+  $('account').textContent=account
+  show('used',pass?.state==='used')
   show('intro',!member)
   show('select',pass?.state==='new')
   show('member',member)
@@ -140,20 +156,20 @@ function render(){
   renderChoice()
   if(!member)return
   const {state,team,expires}=pass
-  const left=Math.max(0,Math.min(30,Math.ceil((expires-Date.now())/day)))
+  const left=Math.max(0,Math.min(30,Math.ceil((expires-serverTime())/day)))
   $('myTeam').textContent=teams[team].host+' / '+team
   $('state').textContent=state==='expired'?t('Expired','หมดอายุ'):state==='paused'?t('Paused','พักการติดตาม'):t('Following','กำลังติดตาม')
   put('pass',left+' days left', 'เหลือ '+left+' วัน')
   $('timebar').style.width=(100*left/30)+'%'
   $('expires').textContent=t('Trial ends ','วันหมดอายุ ')+date(expires)
-  put('passNote','This trial is saved in this browser only. Pausing does not extend it. There are no charges or automatic renewals.','สิทธิ์ผูกกับเบราว์เซอร์นี้ การพักไม่เลื่อนวันหมดอายุ ไม่มีค่าใช้จ่ายและไม่ต่ออายุอัตโนมัติ')
+  put('passNote','One trial across all devices. Pausing won’t extend it. No charges or automatic renewal.','ทุกเครื่องใช้สิทธิ์เดียวกัน การพักไม่เลื่อนวันหมดอายุ ไม่มีค่าใช้จ่ายและไม่ต่ออายุอัตโนมัติ')
   show('pause',state!=='expired')
   $('pause').textContent=state==='paused'?t('Resume','ติดตามต่อ'):t('Pause updates','พักการติดตาม')
   renderSummary()
   if(state==='active')renderPractice()
 }
 function expire(){
-  if(pass?.expires&&pass.expires<=Date.now()){
+  if(pass?.expires&&pass.expires<=serverTime()){
     pass={state:'expired',team:pass.team,expires:pass.expires}
     render()
   }
@@ -163,18 +179,34 @@ async function update(action){
   busy=true
   for(const id of ['start','retry','pause'])$(id).disabled=true
   renderChoice()
-  const get=async method=>{
-    const res=await fetch('/api/follow',{method,cache:'no-store',redirect:'error',signal:AbortSignal.timeout(7500),
-      headers:method==='POST'?{'X-Arena-Action':action,'X-Arena-Team':choice}:{}})
-    if(!res.ok&&!(res.status===409&&action==='start'))throw Error()
-    return res.json()
-  }
   try{
-    if(action)await get('POST')
-    const result=await get('GET')
-    if(action&&result.state==='new')throw Error()
-    if(!['new','active','paused','expired'].includes(result.state))throw Error()
-    if(result.state!=='new'&&(!Object.hasOwn(teams,result.team)||!Number.isFinite(result.expires)))throw Error()
+    const user=session()
+    if(!user){
+      account=''
+      pass={state:'anonymous'}
+      error=false
+      return
+    }
+    account=user.email
+    const get=async method=>{
+      const jwt=await user.jwt()
+      const res=await fetch('/api/follow',{method,cache:'no-store',redirect:'error',signal:AbortSignal.timeout(12000),
+        headers:{Authorization:'Bearer '+jwt,...(method==='POST'?{'X-Arena-Action':action,'X-Arena-Team':choice}:{})}})
+      if(res.status===401){
+        resetLogin()
+        return {state:'anonymous'}
+      }
+      if(method==='POST'&&res.status===409)return get('GET')
+      if(!res.ok)throw Error()
+      return res.json()
+    }
+    const result=await get(action?'POST':'GET')
+    if(result.state==='anonymous')account=''
+    else if(!['new','used','active','paused','expired'].includes(result.state))throw Error()
+    if(['active','paused','expired'].includes(result.state)){
+      if(!Object.hasOwn(teams,result.team)||!Number.isFinite(result.expires)||!Number.isFinite(result.now))throw Error()
+      clockOffset=result.now-Date.now()
+    }
     const latest=result.summary?.rounds?.[0]?.to
     if(result.state!=='active'||action){lastSeen=0;notify=false;step=0}
     if(latest&&latest>lastSeen){
@@ -184,14 +216,18 @@ async function update(action){
     pass=result
     error=false
     clearTimeout(expiryTimer)
-    if(pass.expires>Date.now())expiryTimer=setTimeout(expire,Math.min(pass.expires-Date.now()+50,day))
-  }catch{error=true}
+    if(pass.expires>serverTime())expiryTimer=setTimeout(expire,Math.min(pass.expires-serverTime()+50,day))
+  }catch{
+    pass=null
+    error=true
+    try{if(!session()){account='';pass={state:'anonymous'};resetLogin()}}catch{}
+  }
   finally{
     busy=false
     for(const id of ['start','retry','pause'])$(id).disabled=false
     expire()
     render()
-    if(action==='start'&&!error)$('myTeam').focus()
+    if(action==='start'&&pass?.team&&!error)$('myTeam').focus()
   }
 }
 $('start').onclick=()=>update('start')
@@ -200,6 +236,10 @@ $('retry').onclick=()=>update()
 $('next').onclick=()=>{expire();if(pass.state==='active'){step=(step+1)%4;renderPractice()}}
 $('rounds').addEventListener('click',()=>{if(notify){notify=false;$('notice').textContent=''}})
 startLanguage(render)
-update()
-document.addEventListener('visibilitychange',()=>{if(!document.hidden){expire();update()}})
+initAuth(()=>update())
+window.addEventListener('storage',event=>{
+  if((event.key==='gotrue.user'||!event.key)&&!location.hash)location.reload()
+})
+window.addEventListener('pageshow',e=>{if(e.persisted)location.reload()})
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&pass?.state!=='anonymous'){expire();update()}})
 setInterval(()=>{expire();if(!document.hidden&&pass?.state==='active')update()},60000)

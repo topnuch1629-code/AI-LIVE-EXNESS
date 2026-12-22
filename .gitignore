@@ -17,3 +17,4 @@ demo-agent/
 *.pfx
 *.secrets
 *.local
+public/js/gotrue.mjs
