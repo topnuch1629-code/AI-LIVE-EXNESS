@@ -16,13 +16,21 @@ After deploying, send an authenticated same-origin POST to `/api/review` with th
 
 The owner selected no expiration. Revoke the credential in Exness if it is exposed or the integration is retired. For planned rotation, verify the replacement before revoking the previous key.
 
+## Owner sign-in
+
+Configure `ARENA_REVIEW_GOOGLE_EMAILS` as a sensitive variable for **Production Functions only** on the website. Supply exactly two distinct comma-separated Google email addresses. Keep them out of source control, browser code, logs, and previews. Deploy the reviewed change after configuring the variable.
+
+Each Google-authenticated request to `/api/review` requires a session validated at the website's Netlify Identity service. Access requires a confirmed profile with Google as its primary provider and an exact address match after trimming and lowercasing. No wildcard, domain, alias, or membership exceptions apply. An absent or invalid list disables this path. The existing owner key continues to work independently.
+
+The page clears the callback URL, keeps the session token in memory, and locks after 30 minutes or when you leave. **Lock console** clears the view on this device. It does not sign you out of Google or revoke an Identity session. To disable Google owner access, remove the new allowlist and redeploy the website. Leave the previous review and session keys unchanged.
+
 ## Review an application
 
-1. Sign in to the website project's Netlify dashboard. Under project configuration, open environment variables. Reveal the production value of ARENA_REVIEW_KEY only. Keep it private and out of chat, screenshots and source control. ARENA_SESSION_KEY is a separate signing secret and is never needed for review.
-2. Open https://ai-arena.live/review.html on your own device. Enter the owner key. Check the configured registration destination shown above your queue. The public path /#register-exness opens the partner disclosure and age confirmation. The queue is fetched on demand. The page does not write the key to web storage.
+1. Open [Owner Review](https://ai-arena.live/review.html), choose **Continue with Google** and select one of the designated accounts. Complete sign-in in the same tab. If needed, choose **Use owner review key** and enter the existing key only on that page.
+2. Check the configuration indicators and queue. Use **Probe Exness API Fields** for a read-only report check. Keep exports, credentials and account information private.
 3. In your authenticated Exness partner dashboard, check the registration date, account suffix and referral link. Allow for time zones. Verify that the registration is unique and attributed to you. Treat the suffix as a matching hint, never proof of identity. If the report cannot match a demo number to a new registration, leave it pending. Do not ask for credentials or require a deposit.
 4. Check the confirmation box on one application and approve or decline it. This is final for the request and removes the matching fields. Lock the owner screen when finished. Only the original browser can download after approval. The anonymous session lasts up to 30 days from handoff. Requests can be erased by the applicant. Expired records are purged daily.
-5. Rotate the review key and redeploy if exposed. Rotating the session key also invalidates existing visitor cookies. Do not export applicant data into the project or issue tracker.
+5. Request owner approval before rotating either key. Rotating the session key also invalidates existing visitor cookies. Keep applicant data out of the project and issue tracker.
 
 ## Conversion metrics
 
