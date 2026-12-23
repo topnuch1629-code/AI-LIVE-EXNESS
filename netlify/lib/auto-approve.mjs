@@ -1,3 +1,4 @@
+import { serviceBlock } from './access.mjs'
 import { lookupClientAccount, lookupClientReport, reportReady } from './exness.mjs'
 import { generateLicenseKey, maskEmail, maskLogin, sha256Hex } from './http.mjs'
 import { sendApprovalNotice } from './mailer.mjs'
@@ -23,6 +24,10 @@ export async function evaluateCopierAccount({
   send = fetch,
   now = Date.now(),
 }) {
+  // A stale callback must never undo an owner's decision or revoke an active license.
+  if (!['pending_ib', 'pending_deposit', 'pending_verification'].includes(accountRow.status)) {
+    return { account: accountRow, outcome: accountRow.status, plaintextLicenseKey: null }
+  }
   const nowIso = new Date(now).toISOString()
   const attempts = Number(accountRow.verify_attempts || 0) + 1
   const minDeposit = cfg.minDepositUsd
@@ -33,31 +38,26 @@ export async function evaluateCopierAccount({
     apiRes = await lookupClientAccount(cfg, cfg.partnerCode, accountRow.exness_login, send, now)
   }
 
-  let affClient = apiRes.affClient || accountRow.aff_client || null
-  let apiDepositUsd = Math.max(
-    Number(accountRow.api_deposit_usd || 0),
-    Number.isFinite(apiRes.depositUsd) ? Number(apiRes.depositUsd) : 0,
-  )
-
-  // If account endpoint lacks deposit amount but provides aff_client, enrich from /clients report
-  if (apiRes.ibVerified && !Number.isFinite(apiRes.depositUsd) && affClient && reportReady(cfg)) {
-    const cliRes = await lookupClientReport(cfg, cfg.partnerCode, affClient, send, now)
-    if (cliRes.status === 'match' && Number.isFinite(cliRes.depositUsd)) {
-      apiDepositUsd = Math.max(apiDepositUsd, Number(cliRes.depositUsd))
-    }
+  const affClient = apiRes.affClient || null
+  const ibVerified = apiRes.status === 'match' && apiRes.ibVerified === true
+  const ibVerifiedAt = ibVerified ? accountRow.ib_verified_at || nowIso : null
+  let apiDepositUsd = ibVerified && Number.isFinite(apiRes.depositUsd) ? apiRes.depositUsd : 0
+  if (ibVerified && !Number.isFinite(apiRes.depositUsd) && affClient) {
+    const client = await lookupClientReport(cfg, cfg.partnerCode, affClient, send, now)
+    if (client.status === 'match' && Number.isFinite(client.depositUsd)) apiDepositUsd = client.depositUsd
   }
 
-  const ibVerified = Boolean(accountRow.ib_verified || apiRes.ibVerified)
-  const ibVerifiedAt = accountRow.ib_verified_at || (ibVerified ? nowIso : null)
-
-  // Layer 1: Sum/max matched Exness Global Postback deposits
-  const postbackDepositUsd = Math.max(
-    Number(accountRow.postback_deposit_usd || 0),
-    await repo.sumPostbackDeposits({ affClient, clickId: accountRow.click_id }),
-  )
+  // A click may wake the queue but cannot prove a deposit for this client.
+  const postbackDepositUsd = ibVerified && affClient
+    ? await repo.sumPostbackDeposits({ affClient })
+    : 0
 
   const bestDepositUsd = Math.max(apiDepositUsd, postbackDepositUsd)
-  const minDepositVerified = bestDepositUsd >= minDeposit
+  const blocked = serviceBlock(accountRow, cfg)
+  const clientOnly = bestDepositUsd >= minDeposit && !(apiRes.depositUsd >= minDeposit)
+  const ambiguousDeposit = !!(ibVerified && !blocked && apiRes.reportType === 'cent' && clientOnly &&
+    (!affClient || !await repo.reserveClientDeposit(accountRow.id, affClient)))
+  const minDepositVerified = bestDepositUsd >= minDeposit && !ambiguousDeposit
 
   let nextStatus = accountRow.status
   let errorCode = null
@@ -68,14 +68,20 @@ export async function evaluateCopierAccount({
   let nextCheckAt = null
   let auditAction = 'evaluated_pending'
 
-  if (accountRow.status === 'suspended' || accountRow.status === 'declined') {
-    return { account: accountRow, outcome: accountRow.status, plaintextLicenseKey: null }
-  }
-
-  if (ibVerified && minDepositVerified) {
+  if (ambiguousDeposit) {
+    nextStatus = 'pending_verification'
+    errorCode = 'account_deposit_unverified'
+    auditAction = 'manual_review_required'
+    nextCheckAt = computeNextCheckAt(attempts, accountRow.created_at, now)
+  } else if (blocked || (ibVerified && apiRes.reportType !== 'cent')) {
+    nextStatus = 'pending_verification'
+    errorCode = blocked || (apiRes.reportType === 'non_cent' ? 'cent_required' : 'cent_unverified')
+    auditAction = 'manual_review_required'
+    if (errorCode !== 'cent_required') nextCheckAt = computeNextCheckAt(attempts, accountRow.created_at, now)
+  } else if (ibVerified && minDepositVerified) {
     nextStatus = 'active'
     auditAction = 'auto_approved'
-    if (issueKeyNow && !licenseKeyHash) {
+    if (issueKeyNow && accountRow.service_path === 'mt5_vps_ea' && !licenseKeyHash) {
       plaintextLicenseKey = generateLicenseKey()
       licenseKeyHash = sha256Hex(plaintextLicenseKey)
       keyHint = plaintextLicenseKey.slice(-4)
@@ -99,7 +105,7 @@ export async function evaluateCopierAccount({
   }
 
   const updated = await repo.updateCopierAccount(accountRow.id, {
-    aff_client: affClient,
+    aff_client: affClient || (!ibVerified ? accountRow.aff_client : null),
     ib_verified: ibVerified,
     ib_verified_at: ibVerifiedAt,
     api_deposit_usd: apiDepositUsd,
@@ -114,7 +120,12 @@ export async function evaluateCopierAccount({
     next_check_at: nextStatus === 'active' ? null : nextCheckAt,
     last_verify_error: errorCode,
     updated_at: nowIso,
-  })
+  }, accountRow)
+  if (!updated) {
+    const latest = await repo.getCopierAccountById(accountRow.id)
+    if (!latest) throw Error('account no longer available')
+    return { account: latest, outcome: latest.status, plaintextLicenseKey: null }
+  }
 
   await repo.logAudit({
     copierAccountId: accountRow.id,
@@ -123,8 +134,10 @@ export async function evaluateCopierAccount({
     evidenceJson: {
       ib_verified: ibVerified,
       api_status: apiRes.status,
+      report_type: apiRes.reportType || 'unknown',
       api_deposit_usd: apiDepositUsd,
       postback_deposit_usd: postbackDepositUsd,
+      client_only: clientOnly,
       min_required_usd: minDeposit,
       attempt: attempts,
       error: errorCode,
@@ -141,7 +154,7 @@ export async function evaluateCopierAccount({
       send,
     )
     if (member?.email && !issueKeyNow) {
-      await sendApprovalNotice({ cfg, to: member.email, loginMasked: maskLogin(updated.exness_login), send })
+      await sendApprovalNotice({ cfg, to: member.email, loginMasked: maskLogin(updated.exness_login), servicePath: updated.service_path, send })
     }
   } else if (attempts === 1 && nextStatus !== 'active') {
     await notifyAdminTelegram(

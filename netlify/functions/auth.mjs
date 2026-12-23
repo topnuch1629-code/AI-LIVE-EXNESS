@@ -1,3 +1,4 @@
+import { isApproved, serializeAccount } from '../lib/access.mjs'
 import { getRepo } from '../lib/db.mjs'
 import { getConfig } from '../lib/env.mjs'
 import {
@@ -23,8 +24,6 @@ import {
 } from '../lib/http.mjs'
 import { sendAuthEmail } from '../lib/mailer.mjs'
 
-const EA_ONLINE_MS = 120_000
-
 export async function getAuthenticatedMember(req, { repo, cfg, now = Date.now() }) {
   const url = new URL(req.url)
   const rawSid = readCookieValue(req, cookieNameFor(url))
@@ -32,32 +31,6 @@ export async function getAuthenticatedMember(req, { repo, cfg, now = Date.now() 
   const sidHash = hmacHex(cfg.sessionKey, `sid:${rawSid}`)
   const row = await repo.getSessionMember(sidHash, new Date(now).toISOString())
   return row ? { member: row, sidHash } : null
-}
-
-function serializeAccountForMember(row, now = Date.now()) {
-  const lastSeenMs = row.last_seen_at ? Date.parse(row.last_seen_at) : 0
-  return {
-    id: row.id,
-    exness_login: row.exness_login,
-    account_type: row.account_type,
-    service_path: row.service_path,
-    ib_verified: Boolean(row.ib_verified),
-    api_deposit_usd: Number(row.api_deposit_usd || 0),
-    postback_deposit_usd: Number(row.postback_deposit_usd || 0),
-    min_deposit_verified: Boolean(row.min_deposit_verified),
-    status: row.status,
-    has_license_key: Boolean(row.license_key_hash),
-    key_hint: row.key_hint || null,
-    key_issued_at: row.key_issued_at || null,
-    ea_connected: Boolean(lastSeenMs && now - lastSeenMs < EA_ONLINE_MS),
-    last_seen_at: row.last_seen_at || null,
-    ea_version: row.ea_version || null,
-    verify_attempts: Number(row.verify_attempts || 0),
-    last_checked_at: row.last_checked_at || null,
-    next_check_at: row.next_check_at || null,
-    last_verify_error: row.last_verify_error || null,
-    updated_at: row.updated_at,
-  }
 }
 
 async function createMemberSession({ repo, cfg, member, urlObj, now }) {
@@ -85,7 +58,7 @@ export async function handleAuth(req, ctx = {}, { repo = getRepo(), env, send = 
     const publicFlags = {
       partnerConfigured: cfg.partnerConfigured,
       copyStrategyConfigured: Boolean(cfg.copyStrategyUrl),
-      copyStrategyUrl: cfg.copyStrategyUrl || null,
+      copyEnrollmentOpen: cfg.copyEnrollmentOpen,
       minDepositUsd: cfg.minDepositUsd,
       maxDailyLossPct: cfg.maxDailyLossPct,
       termsVersion: cfg.termsVersion,
@@ -95,9 +68,13 @@ export async function handleAuth(req, ctx = {}, { repo = getRepo(), env, send = 
     if (!auth) {
       return json({ authenticated: false, member: null, accounts: [], config: publicFlags })
     }
-    const accRows = await repo.listCopierAccountsByMember(auth.member.id)
+    const [accRows, vpsRequest] = await Promise.all([
+      repo.listCopierAccountsByMember(auth.member.id),
+      repo.getVpsRequest(auth.member.id).catch(() => ({ state: 'unavailable' })),
+    ])
     return json({
       authenticated: true,
+      vpsRequest,
       member: {
         id: auth.member.id,
         email: auth.member.email,
@@ -108,8 +85,12 @@ export async function handleAuth(req, ctx = {}, { repo = getRepo(), env, send = 
         terms_version: auth.member.terms_version,
         accepted_at: auth.member.accepted_at,
       },
-      accounts: accRows.map((a) => serializeAccountForMember(a, now)),
-      config: publicFlags,
+      accounts: accRows.map((a) => serializeAccount(a, now)),
+      config: {
+        ...publicFlags,
+        copyStrategyUrl: cfg.copyStrategyUrl && accRows.some(a => a.service_path === 'exness_copy' && isApproved(a, now))
+          ? cfg.copyStrategyUrl : null,
+      },
     })
   }
 
@@ -124,7 +105,9 @@ export async function handleAuth(req, ctx = {}, { repo = getRepo(), env, send = 
     if (!otpRow || Date.parse(otpRow.expires_at) <= now) {
       return new Response(null, { status: 303, headers: { ...PRIVATE_HEADERS, Location: '/?auth=expired#portal' } })
     }
-    await repo.consumeOtp(otpRow.id, nowIso)
+    if (!await repo.consumeOtp(otpRow.id, nowIso)) {
+      return new Response(null, { status: 303, headers: { ...PRIVATE_HEADERS, Location: '/?auth=expired#portal' } })
+    }
     const member = await repo.upsertMember({
       email: otpRow.email,
       signupMethod: 'magic_link',
@@ -241,7 +224,7 @@ export async function handleAuth(req, ctx = {}, { repo = getRepo(), env, send = 
       return errJson('Incorrect verification code', 401, 'otp_invalid')
     }
 
-    await repo.consumeOtp(otpRow.id, nowIso)
+    if (!await repo.consumeOtp(otpRow.id, nowIso)) return errJson('Code already used or expired', 401, 'otp_invalid')
     const member = await repo.upsertMember({
       email,
       signupMethod: 'email_otp',
@@ -275,7 +258,7 @@ export async function handleAuth(req, ctx = {}, { repo = getRepo(), env, send = 
           marketing_opt_in: Boolean(member.marketing_opt_in),
           terms_version: member.terms_version,
         },
-        accounts: accRows.map((a) => serializeAccountForMember(a, now)),
+        accounts: accRows.map((a) => serializeAccount(a, now)),
       },
       200,
       { 'Set-Cookie': cookie },

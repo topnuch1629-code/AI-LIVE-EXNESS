@@ -1,3 +1,5 @@
+import { postgresWaitlist, memoryWaitlist } from './vps-waitlist.mjs'
+import { isApproved } from './access.mjs'
 import { getDatabase } from '@netlify/database'
 
 const THROTTLE_LAST_SEEN_MS = 30_000
@@ -17,6 +19,7 @@ function num(v, d = 0) {
 export function createPostgresRepo(db = getDatabase()) {
   const sql = db.sql
   return {
+    ...postgresWaitlist(sql),
     async checkRateLimit(keyHash, limit, expiresAtIso) {
       const rows = await sql`
         INSERT INTO rate_limits (key_hash, count, expires_at)
@@ -70,7 +73,12 @@ export function createPostgresRepo(db = getDatabase()) {
     },
 
     async consumeOtp(id, nowIso) {
-      await sql`UPDATE auth_otps SET consumed_at = ${nowIso} WHERE id = ${id}`
+      const rows = await sql`
+        UPDATE auth_otps SET consumed_at = ${nowIso}
+        WHERE id = ${id} AND consumed_at IS NULL AND expires_at > ${nowIso} AND attempts < 5
+        RETURNING id
+      `
+      return rows.length === 1
     },
 
     async upsertMember({ email, signupMethod, termsAccepted, newsletterOptIn, marketingOptIn, termsVersion, nowIso }) {
@@ -151,29 +159,29 @@ export function createPostgresRepo(db = getDatabase()) {
       return { inserted: rows.length > 0, event: rows[0] || null }
     },
 
-    async sumPostbackDeposits({ affClient, clickId }) {
-      if (!affClient && !clickId) return 0
-      let rows
-      if (affClient && clickId) {
-        rows = await sql`
-          SELECT COALESCE(MAX(amount_usd), 0) AS max_dep, COALESCE(SUM(CASE WHEN event_type = 'deposit' THEN amount_usd ELSE 0 END), 0) AS sum_dep
-          FROM exness_postback_events
-          WHERE event_type IN ('deposit', 'aggregated_deposit')
-            AND (aff_client = ${affClient} OR click_id = ${clickId})
-        `
-      } else if (affClient) {
-        rows = await sql`
-          SELECT COALESCE(MAX(amount_usd), 0) AS max_dep, COALESCE(SUM(CASE WHEN event_type = 'deposit' THEN amount_usd ELSE 0 END), 0) AS sum_dep
-          FROM exness_postback_events
-          WHERE event_type IN ('deposit', 'aggregated_deposit') AND aff_client = ${affClient}
-        `
-      } else {
-        rows = await sql`
-          SELECT COALESCE(MAX(amount_usd), 0) AS max_dep, COALESCE(SUM(CASE WHEN event_type = 'deposit' THEN amount_usd ELSE 0 END), 0) AS sum_dep
-          FROM exness_postback_events
-          WHERE event_type IN ('deposit', 'aggregated_deposit') AND click_id = ${clickId}
-        `
-      }
+    async reserveClientDeposit(id, affClient) {
+      // On concurrent submissions, at most one login may rely on customer-wide proof.
+      const rows = await sql`
+        INSERT INTO copier_client_deposit_claims (aff_client, copier_account_id)
+        SELECT ${affClient}::text, a.id FROM copier_accounts a
+        WHERE a.id = ${id} AND a.status IN ('pending_ib', 'pending_deposit', 'pending_verification')
+          AND NOT EXISTS (SELECT 1 FROM copier_accounts b WHERE b.aff_client = ${affClient} AND b.id <> a.id)
+        ON CONFLICT DO NOTHING RETURNING copier_account_id
+      `
+      if (rows.length) return true
+      const match = await sql`SELECT 1 FROM copier_client_deposit_claims
+        WHERE aff_client = ${affClient} AND copier_account_id = ${id}`
+      return match.length === 1
+    },
+
+    async sumPostbackDeposits({ affClient }) {
+      if (!affClient) return 0
+      const rows = await sql`
+        SELECT COALESCE(MAX(amount_usd), 0) AS max_dep,
+          COALESCE(SUM(CASE WHEN event_type = 'deposit' THEN amount_usd ELSE 0 END), 0) AS sum_dep
+        FROM exness_postback_events
+        WHERE event_type IN ('deposit', 'aggregated_deposit') AND aff_client = ${affClient}
+      `
       return Math.max(num(rows[0]?.max_dep, 0), num(rows[0]?.sum_dep, 0))
     },
 
@@ -232,14 +240,16 @@ export function createPostgresRepo(db = getDatabase()) {
       const existing = await sql`SELECT * FROM copier_accounts WHERE exness_login = ${String(exnessLogin)} LIMIT 1`
       if (existing[0]) return { row: existing[0], created: false }
       const rows = await sql`
-        INSERT INTO copier_accounts (member_id, exness_login, click_id, account_type, service_path, status, created_at, updated_at)
-        VALUES (${memberId}, ${String(exnessLogin)}, ${clickId ?? null}, ${accountType}, ${servicePath}, 'pending_verification', ${nowIso}, ${nowIso})
+        INSERT INTO copier_accounts (member_id, exness_login, click_id, account_type, service_path, status, created_at, updated_at, next_check_at)
+        VALUES (${memberId}, ${String(exnessLogin)}, ${clickId ?? null}, ${accountType}, ${servicePath}, 'pending_verification', ${nowIso}, ${nowIso}, ${nowIso}::timestamptz + INTERVAL '5 minutes')
+        ON CONFLICT (exness_login) DO NOTHING
         RETURNING *
       `
+      if (!rows.length) return { row: await this.getCopierAccountByLogin(exnessLogin), created: false }
       return { row: rows[0], created: true }
     },
 
-    async updateCopierAccount(id, patch) {
+    async updateCopierAccount(id, patch, expected = null) {
       const cur = await this.getCopierAccountById(id)
       if (!cur) return null
       const m = { ...cur, ...patch }
@@ -259,28 +269,43 @@ export function createPostgresRepo(db = getDatabase()) {
           key_hint = ${m.key_hint ?? null},
           key_issued_at = ${m.key_issued_at ?? null},
           expires_at = ${m.expires_at ?? null},
-          last_seen_at = ${m.last_seen_at ?? null},
-          ea_version = ${m.ea_version ?? null},
+          last_seen_at = CASE WHEN ${Object.hasOwn(patch, 'last_seen_at')} THEN NULL ELSE last_seen_at END,
+          ea_version = CASE WHEN ${Object.hasOwn(patch, 'ea_version')} THEN NULL ELSE ea_version END,
           verify_attempts = ${num(m.verify_attempts, 0)},
           last_checked_at = ${m.last_checked_at ?? null},
           next_check_at = ${m.next_check_at ?? null},
           last_verify_error = ${m.last_verify_error ?? null},
           updated_at = ${m.updated_at}
         WHERE id = ${id}
+          AND status = ${(expected || cur).status}
+          AND verify_attempts = ${(expected || cur).verify_attempts}
+          AND license_key_hash IS NOT DISTINCT FROM ${(expected || cur).license_key_hash ?? null}
         RETURNING *
       `
       return rows[0] || null
     },
 
-    async touchEaLastSeen(id, lastSeenAtIso, eaVersion, currentLastSeen) {
+    async transitionVps(id, from, to, nowIso) {
+      const rows = await sql`
+        UPDATE copier_accounts SET vps_setup = ${to}, updated_at = ${nowIso}
+        WHERE id = ${id} AND vps_setup IS NOT DISTINCT FROM ${from}
+          AND status = 'active' AND service_path = 'mt5_vps_ea' AND account_type = 'cent'
+          AND ib_verified AND min_deposit_verified AND (expires_at IS NULL OR expires_at > ${nowIso})
+        RETURNING *
+      `
+      return rows[0] || null
+    },
+
+    async touchEaLastSeen(id, lastSeenAtIso, eaVersion, currentLastSeen, keyHash) {
       const prevMs = currentLastSeen ? Date.parse(iso(currentLastSeen)) : 0
       const nowMs = Date.parse(lastSeenAtIso)
       if (prevMs && nowMs - prevMs < THROTTLE_LAST_SEEN_MS) return false
-      await sql`
+      const rows = await sql`
         UPDATE copier_accounts SET last_seen_at = ${lastSeenAtIso}, ea_version = COALESCE(${eaVersion || null}, ea_version), updated_at = ${lastSeenAtIso}
-        WHERE id = ${id}
+        WHERE id = ${id} AND status = 'active' AND license_key_hash = ${keyHash}
+        RETURNING id
       `
-      return true
+      return rows.length ? true : null
     },
 
     async logAudit({ copierAccountId, actor, action, evidenceJson, nowIso }) {
@@ -294,16 +319,18 @@ export function createPostgresRepo(db = getDatabase()) {
       const rows = await sql`
         INSERT INTO copier_signals (seq_id, signal_id, event, provider, payload_json, ts_utc, created_at)
         VALUES (${sig.seq_id}, ${sig.signal_id}, ${sig.event}, ${sig.provider || null}, ${JSON.stringify(sig)}::jsonb, ${sig.ts_utc}, ${nowIso})
-        ON CONFLICT (seq_id) DO NOTHING
+        ON CONFLICT DO NOTHING
         RETURNING seq_id
       `
       return { inserted: rows.length > 0 }
     },
 
-    async listSignalsSince(sinceSeqId, limit = 50) {
+    async listSignalsSince(sinceSeqId, limit = 50, openAfter = null, nowIso = null) {
       const rows = await sql`
         SELECT payload_json FROM copier_signals
         WHERE seq_id > ${sinceSeqId}
+          AND (event <> 'OPEN' OR ${openAfter}::timestamptz IS NULL
+               OR ts_utc BETWEEN ${openAfter}::timestamptz AND ${nowIso}::timestamptz)
         ORDER BY seq_id ASC
         LIMIT ${limit}
       `
@@ -342,15 +369,18 @@ export function createPostgresRepo(db = getDatabase()) {
       }))
     },
 
-    async getPublicStats() {
+    async getPublicStats(now = Date.now()) {
       const [mRow, sRow, tRow] = await Promise.all([
-        sql`SELECT COUNT(*)::int AS active_members FROM copier_accounts WHERE status = 'active'`,
-        sql`SELECT COUNT(*)::int AS total_signals FROM copier_signals`,
+        sql`SELECT COUNT(DISTINCT member_id)::int AS active_members FROM copier_accounts
+          WHERE status = 'active' AND account_type = 'cent' AND ib_verified AND min_deposit_verified
+          AND (expires_at IS NULL OR expires_at > ${new Date(now).toISOString()})`,
+        sql`SELECT COUNT(*)::int AS total_signals, MAX(ts_utc) AS last_signal_utc FROM copier_signals`,
         sql`SELECT MAX(updated_at) AS last_hub_utc FROM telemetry_snapshots WHERE source = 'master_live'`,
       ])
       return {
         active_members: num(mRow[0]?.active_members, 0),
         total_signals: num(sRow[0]?.total_signals, 0),
+        last_signal_utc: iso(sRow[0]?.last_signal_utc),
         last_hub_utc: iso(tRow[0]?.last_hub_utc),
       }
     },
@@ -362,6 +392,7 @@ export function createPostgresRepo(db = getDatabase()) {
           FROM copier_accounts a
           JOIN members m ON m.id = a.member_id
           ORDER BY
+            CASE WHEN a.status = 'active' AND a.vps_setup IN ('requested','assisting') THEN 0 ELSE 1 END,
             CASE WHEN a.status IN ('pending_verification', 'pending_deposit', 'pending_ib') THEN 0 ELSE 1 END,
             a.updated_at DESC
           LIMIT 200
@@ -393,6 +424,7 @@ export function createMemoryRepo() {
   const otps = []
   const sessions = new Map()
   const clicks = []
+  const clientClaims = new Map()
   const postbacks = []
   const accounts = []
   const audits = []
@@ -401,6 +433,7 @@ export function createMemoryRepo() {
   const rates = new Map()
 
   return {
+    ...memoryWaitlist(members, consentEvents, audits),
     async checkRateLimit(keyHash, limit, expiresAtIso) {
       const cur = rates.get(keyHash)
       if (!cur || Date.parse(cur.expires_at) <= Date.now()) {
@@ -451,7 +484,9 @@ export function createMemoryRepo() {
     },
     async consumeOtp(id, nowIso) {
       const row = otps.find((o) => o.id === id)
-      if (row) row.consumed_at = nowIso
+      if (!row || row.consumed_at || row.attempts >= 5 || Date.parse(row.expires_at) <= Date.parse(nowIso)) return false
+      row.consumed_at = nowIso
+      return true
     },
     async upsertMember(d) {
       let row = members.find((m) => m.email === d.email)
@@ -484,9 +519,13 @@ export function createMemoryRepo() {
       return r ? { ...r } : null
     },
     async deleteMember(id) {
+      this.deleteVpsRequest(id)
       const idx = members.findIndex((m) => m.id === id)
       if (idx >= 0) members.splice(idx, 1)
       for (const [k, v] of sessions) if (v.member_id === id) sessions.delete(k)
+      for (const [uid, accountId] of clientClaims) {
+        if (accounts.some(a => a.id === accountId && a.member_id === id)) clientClaims.delete(uid)
+      }
       for (let i = accounts.length - 1; i >= 0; i--) if (accounts[i].member_id === id) accounts.splice(i, 1)
       for (let i = consentEvents.length - 1; i >= 0; i--) if (consentEvents[i].member_id === id) consentEvents.splice(i, 1)
     },
@@ -529,11 +568,18 @@ export function createMemoryRepo() {
       postbacks.push(row)
       return { inserted: true, event: row }
     },
-    async sumPostbackDeposits({ affClient, clickId }) {
-      if (!affClient && !clickId) return 0
+    async reserveClientDeposit(id, affClient) {
+      if (clientClaims.has(affClient)) return clientClaims.get(affClient) === id
+      if ([...clientClaims.values()].includes(id) || accounts.some(a => a.aff_client === affClient && a.id !== id)) return false
+      if (!accounts.some(a => a.id === id && a.status.startsWith('pending_'))) return false
+      clientClaims.set(affClient, id)
+      return true
+    },
+    async sumPostbackDeposits({ affClient }) {
+      if (!affClient) return 0
       const matched = postbacks.filter((p) =>
         ['deposit', 'aggregated_deposit'].includes(p.event_type) &&
-        ((affClient && p.aff_client === affClient) || (clickId && p.click_id === clickId)),
+        p.aff_client === affClient,
       )
       const maxDep = matched.reduce((m, p) => Math.max(m, num(p.amount_usd, 0)), 0)
       const sumDep = matched.filter((p) => p.event_type === 'deposit').reduce((s, p) => s + num(p.amount_usd, 0), 0)
@@ -595,7 +641,7 @@ export function createMemoryRepo() {
         ea_version: null,
         verify_attempts: 0,
         last_checked_at: null,
-        next_check_at: null,
+        next_check_at: new Date(Date.parse(nowIso) + 300_000).toISOString(),
         last_verify_error: null,
         created_at: nowIso,
         updated_at: nowIso,
@@ -603,22 +649,32 @@ export function createMemoryRepo() {
       accounts.push(row)
       return { row: { ...row }, created: true }
     },
-    async updateCopierAccount(id, patch) {
+    async updateCopierAccount(id, patch, expected = null) {
       const row = accounts.find((a) => a.id === id)
       if (!row) return null
+      if (expected && (row.status !== expected.status || row.verify_attempts !== expected.verify_attempts ||
+        row.license_key_hash !== expected.license_key_hash)) return null
       Object.assign(row, patch)
       return { ...row }
     },
-    async touchEaLastSeen(id, lastSeenAtIso, eaVersion, currentLastSeen) {
+    async transitionVps(id, from, to, nowIso) {
+      const row = accounts.find(a => a.id === id)
+      if (!row || (row.vps_setup ?? null) !== from || row.status !== 'active' || row.account_type !== 'cent' ||
+        row.service_path !== 'mt5_vps_ea' || !row.ib_verified || !row.min_deposit_verified ||
+        (row.expires_at && Date.parse(row.expires_at) <= Date.parse(nowIso))) return null
+      row.vps_setup = to
+      row.updated_at = nowIso
+      return { ...row }
+    },
+    async touchEaLastSeen(id, lastSeenAtIso, eaVersion, currentLastSeen, keyHash) {
       const prevMs = currentLastSeen ? Date.parse(currentLastSeen) : 0
       const nowMs = Date.parse(lastSeenAtIso)
       if (prevMs && nowMs - prevMs < THROTTLE_LAST_SEEN_MS) return false
       const row = accounts.find((a) => a.id === id)
-      if (row) {
-        row.last_seen_at = lastSeenAtIso
-        if (eaVersion) row.ea_version = eaVersion
-        row.updated_at = lastSeenAtIso
-      }
+      if (!row || row.status !== 'active' || row.license_key_hash !== keyHash) return null
+      row.last_seen_at = lastSeenAtIso
+      if (eaVersion) row.ea_version = eaVersion
+      row.updated_at = lastSeenAtIso
       return true
     },
     async logAudit({ copierAccountId, actor, action, evidenceJson, nowIso }) {
@@ -630,9 +686,10 @@ export function createMemoryRepo() {
       signals.set(sig.seq_id, { ...sig, _created_at: nowIso })
       return { inserted: true }
     },
-    async listSignalsSince(sinceSeqId, limit = 50) {
+    async listSignalsSince(sinceSeqId, limit = 50, openAfter = null, nowIso = null) {
       return [...signals.values()]
-        .filter((s) => s.seq_id > sinceSeqId)
+        .filter((s) => s.seq_id > sinceSeqId && (s.event !== 'OPEN' || !openAfter ||
+          (s.ts_utc >= openAfter && s.ts_utc <= nowIso)))
         .sort((a, b) => a.seq_id - b.seq_id)
         .slice(0, limit)
     },
@@ -649,11 +706,12 @@ export function createMemoryRepo() {
         .slice(-limit)
         .map((t) => ({ equity_usd: t.equity_usd, daily_pnl_pct: t.daily_pnl_pct, updated_utc: t.updated_at }))
     },
-    async getPublicStats() {
+    async getPublicStats(now = Date.now()) {
       const last = telemetry.length ? [...telemetry].sort((a, b) => Date.parse(b.updated_at) - Date.parse(a.updated_at))[0].updated_at : null
       return {
-        active_members: accounts.filter((a) => a.status === 'active').length,
+        active_members: new Set(accounts.filter(a => isApproved(a, now)).map(a => a.member_id)).size,
         total_signals: signals.size,
+        last_signal_utc: [...signals.values()].map(s => s.ts_utc).sort().at(-1) || null,
         last_hub_utc: last,
       }
     },

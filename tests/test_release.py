@@ -4,7 +4,7 @@ import io
 import json
 import unittest
 from zipfile import ZipFile
-from scripts.package import FILES, PREFIX, production_release
+from scripts.legacy_release import FILES, PREFIX, production_release
 
 
 def fixture(files=FILES):
@@ -50,3 +50,28 @@ class ReleaseTest(unittest.TestCase):
         env, sha, _ = fixture(FILES[:-1])
         with self.assertRaises(ValueError):
             production_release(env, sha)
+
+
+class PrivateEaTest(unittest.TestCase):
+    def test_current_private_package_and_optional_build(self):
+        from pathlib import Path
+        from tempfile import TemporaryDirectory
+        from unittest.mock import patch
+        from scripts import package
+        with TemporaryDirectory() as directory:
+            source = Path(directory) / 'private' / 'mock.ex5'
+            dest = Path(directory) / 'netlify' / 'lib' / 'copier-ea.mjs'
+            with patch.object(package, 'SRC', source), patch.object(package, 'DEST', dest), \
+                    patch('sys.argv', ['package.py', '--optional']), patch('builtins.print'):
+                self.assertEqual(package.main(), 0)
+                self.assertFalse(dest.exists())
+                source.parent.mkdir()
+                source.write_bytes(b'short')
+                self.assertEqual(package.main(), 1)
+                self.assertFalse(dest.exists())
+                data = b'fixture' * 200
+                source.write_bytes(data)
+                self.assertEqual(package.main(), 0)
+                self.assertIn(hashlib.sha256(data).hexdigest(), dest.read_text())
+                self.assertIn(base64.b64encode(data).decode(), dest.read_text())
+                self.assertFalse((Path(directory) / 'public').exists())

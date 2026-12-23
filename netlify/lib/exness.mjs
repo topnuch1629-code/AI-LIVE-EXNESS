@@ -4,7 +4,7 @@ import { ACCOUNT_RE, sha256Hex } from './http.mjs'
 const ACCOUNTS_ROUTE = '/v1/partnership/reports/clients/accounts'
 const CLIENTS_ROUTE = '/v1/partnership/reports/clients'
 
-const CLIENT_UID_FIELDS = ['client_uid', 'client_id', 'user_id', 'aff_client']
+const CLIENT_UID_FIELDS = ['aff_client', 'client_uid', 'client_id', 'user_id']
 const DEPOSIT_FIELDS = [
   'total_deposits',
   'total_deposit',
@@ -34,25 +34,36 @@ function pickFirst(obj, fields) {
 }
 
 function toUsdAmount(value, currency = 'USD') {
+  if (typeof value !== 'number' && (typeof value !== 'string' || !/^\d+(?:\.\d+)?$/.test(value.trim()))) return null
   const n = Number(value)
   if (!Number.isFinite(n) || n < 0) return null
   const c = String(currency || 'USD').toUpperCase()
-  if (c === 'USC' || c === 'CNT') return Math.round((n / 100) * 100) / 100
-  if (c === 'USD' || c === 'USDT') return Math.round(n * 100) / 100
+  if (c === 'USC' || c === 'CNT') return Math.floor(n) / 100
+  if (c === 'USD') return Math.floor((n + Number.EPSILON * n) * 100) / 100
   // Non-USD currency requires manual/FX verification; do not guess FX rate.
   return null
+}
+
+// Only server-side account evidence counts. A deposit in USD alone cannot identify the account.
+export function reportAccountType(row) {
+  const labels = [row.account_type, row.client_account_type, row.account_type_name]
+    .map(v => String(v ?? '').toLowerCase().replace(/[ _-]/g, '')).filter(Boolean)
+  if (labels.some(v => ['standard', 'pro', 'zero', 'rawspread'].includes(v))) return 'non_cent'
+  if (labels.length) return labels.every(v => ['cent', 'standardcent', 'exnesscent'].includes(v)) ? 'cent' : 'unknown'
+  return ['USC', 'CNT'].includes(String(row.account_currency || row.currency || '').toUpperCase()) ? 'cent' : 'unknown'
 }
 
 export function extractRowMetrics(row) {
   if (!row || typeof row !== 'object') {
     return { affClient: null, depositUsd: null, depositField: null, balanceUsd: null, rawFields: [] }
   }
-  const currency = row.currency || row.deposit_currency || 'USD'
+  const currency = row.deposit_currency || row.currency || 'UNKNOWN'
   const uidMatch = pickFirst(row, CLIENT_UID_FIELDS)
+  const uid = String(uidMatch?.value ?? '').trim()
   const depMatch = pickFirst(row, DEPOSIT_FIELDS)
   const balMatch = pickFirst(row, BALANCE_FIELDS)
   return {
-    affClient: uidMatch ? String(uidMatch.value) : null,
+    affClient: /^[a-zA-Z0-9_-]{1,64}$/.test(uid) ? uid : null,
     depositUsd: depMatch ? toUsdAmount(depMatch.value, depMatch.field.endsWith('_usd') ? 'USD' : currency) : null,
     depositField: depMatch ? depMatch.field : null,
     balanceUsd: balMatch ? toUsdAmount(balMatch.value, balMatch.field.endsWith('_usd') ? 'USD' : currency) : null,
@@ -149,6 +160,7 @@ export async function lookupClientAccount(cfg, partnerCode, account, send = fetc
   return {
     status: 'match',
     ibVerified: true,
+    reportType: reportAccountType(exact[0]),
     httpStatus: resp.status,
     affClient: metrics.affClient,
     depositUsd: metrics.depositUsd,
@@ -169,12 +181,12 @@ export async function lookupClientReport(cfg, partnerCode, affClient, send = fet
   )
   if (resp.offline) return { status: 'offline', reason: resp.reason, depositUsd: null }
   if (!affClient) return { status: 'no_uid', depositUsd: null, rowCount: resp.rows.length }
-  const found = resp.rows.find((r) => {
+  const matches = resp.rows.filter((r) => {
     const m = extractRowMetrics(r)
-    return m.affClient && m.affClient === String(affClient)
+    return String(r.partner_code) === String(partnerCode) && m.affClient && m.affClient === String(affClient)
   })
-  if (!found) return { status: 'unmatched', depositUsd: null }
-  const metrics = extractRowMetrics(found)
+  if (matches.length !== 1) return { status: 'unmatched', depositUsd: null }
+  const metrics = extractRowMetrics(matches[0])
   return {
     status: 'match',
     affClient: metrics.affClient,
@@ -243,16 +255,16 @@ export function normalizePostback(input = {}) {
   else if (rawEvent.includes('qual') || rawEvent.includes('reward')) eventType = 'qualification'
 
   const affClient = get('aff_client', 'client_id', 'client_uid') || null
+  if (affClient && !/^[a-zA-Z0-9_-]{1,64}$/.test(affClient)) return { ok: false, error: 'invalid_client' }
   const clickId = get('clickid', 'click_id', 'sub_id') || null
   const currency = (get('currency', 'aff_currency') || 'USD').toUpperCase().slice(0, 8)
   const rawVal = get('aff_value', 'amount', 'value')
   let amountUsd = 0
   if (eventType === 'deposit' || eventType === 'aggregated_deposit') {
-    const parsed = Number(rawVal)
-    if (!Number.isFinite(parsed) || parsed < 0) {
+    if (!/^\d+(?:\.\d+)?$/.test(rawVal) || !Number.isFinite(Number(rawVal))) {
       return { ok: false, error: 'invalid_amount' }
     }
-    amountUsd = toUsdAmount(parsed, currency) ?? 0
+    amountUsd = toUsdAmount(rawVal, currency) ?? 0
   }
 
   const explicitId = get('aff_cid', 'event_id', 'tx_id')

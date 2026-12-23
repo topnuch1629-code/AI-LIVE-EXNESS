@@ -140,7 +140,7 @@ test('ingest + telemetry + EA signals enforce auth, idempotency, login lock, pri
   const repo = createMemoryRepo()
   const { env, publicKey } = makeEnv()
   const { send } = makeMockSend(publicKey, {
-    accounts: () => ({ data: [{ client_account: '257001111', partner_code: 'mockib', client_uid: 'cid_1', total_deposits: 150, currency: 'USD' }] }),
+    accounts: () => ({ data: [{ client_account: '257001111', partner_code: 'mockib', account_type: 'Standard Cent', client_uid: 'cid_1', total_deposits: 150, currency: 'USD' }] }),
   })
 
   // Unauthenticated ingest rejected
@@ -151,7 +151,7 @@ test('ingest + telemetry + EA signals enforce auth, idempotency, login lock, pri
     seq_id: 12,
     signal_id: 'Gemini:3120506304:OPEN:1734912100000',
     event: 'OPEN',
-    ts_utc: '2026-12-23T02:20:00.123Z',
+    ts_utc: new Date(NOW).toISOString(),
     provider: 'Gemini',
     provider_magic: 20261120,
     rank_snapshot: ['Gemini', 'Claude'],
@@ -196,13 +196,16 @@ test('ingest + telemetry + EA signals enforce auth, idempotency, login lock, pri
       method: 'POST',
       headers: { authorization: `Bearer ${env.INGEST_SECRET}`, 'content-type': 'application/json' },
       body: JSON.stringify({
-        account_label: '257667157',
-        expected_login: 257667157,
+        account_label: '800099',
+        expected_login: 800099,
+        account_type: '800099',
+        currency: '800099',
+        rankings: [{ provider: '800099' }, { provider: 'Gemini' }],
         equity_usd: 119.26,
         balance_usd: 119.26,
         open_positions_count: 1,
         daily_pnl_pct: 1.25,
-        active_top2: ['Gemini', 'Claude'],
+        active_top2: ['800099', 'Gemini', 'Claude'],
         updated_utc: new Date(NOW).toISOString(),
       }),
     }),
@@ -210,8 +213,9 @@ test('ingest + telemetry + EA signals enforce auth, idempotency, login lock, pri
   )
   assert.equal(telPost.status, 200)
   const telGetText = await (await handleTelemetry(new Request(`${BASE}/api/copier/master-telemetry`), { repo, env, now: NOW })).text()
-  assert.ok(!telGetText.includes('257667157'), 'Master Live account number must NEVER leak publicly')
+  assert.ok(!telGetText.includes('800099'), 'Master Live account number must NEVER leak publicly')
   assert.ok(telGetText.includes('Master Live (Real Cent)'))
+  assert.deepEqual(JSON.parse(telGetText).telemetry.active_top2, ['Gemini', 'Claude'])
 
   // Auto-approve member and test signals lock + MQ5 parser compatibility
   const { cookie } = await signInMember(repo, env, send)
@@ -281,6 +285,16 @@ test('ingest + telemetry + EA signals enforce auth, idempotency, login lock, pri
   assert.equal(dl.headers.get('x-ea-sha256'), upJson.sha256)
   assert.equal(dl.headers.get('x-ea-source'), 'netlify_blobs')
   assert.equal((await dl.arrayBuffer()).byteLength, 4096)
+  const saved = [...memBlobs.values()][0]
+  saved.data = Buffer.alloc(4096, 0x43).toString('base64')
+  const corrupt = await handleCopierMember(
+    new Request(`${BASE}/api/copier/download`, { method: 'POST', headers: { origin: BASE, cookie } }),
+    {},
+    { repo, env, send, blobStore: mockBlobStore, now: NOW },
+  )
+  assert.equal(corrupt.status, 503)
+  const { getEaBinaryInfo } = await import('../netlify/lib/ea-store.mjs')
+  assert.equal((await getEaBinaryInfo({ blobStore: mockBlobStore })).present, false)
 })
 
 test('3-layer Auto-Approve: pending deposit -> postback promotes to active; cron recovers offline API', async () => {
@@ -292,10 +306,10 @@ test('3-layer Auto-Approve: pending deposit -> postback promotes to active; cron
       if (apiMode === 'offline') return 'offline'
       const login = u.searchParams.get('client_account')
       if (login === '257002222') {
-        return { data: [{ client_account: '257002222', partner_code: 'mockib', client_uid: 'cid_222', total_deposits: apiMode === 'funded' ? 120 : 40, currency: 'USD' }] }
+        return { data: [{ client_account: '257002222', partner_code: 'mockib', account_type: 'Standard Cent', client_uid: 'cid_222', total_deposits: apiMode === 'funded' ? 120 : 40, currency: 'USD' }] }
       }
       if (login === '257003333') {
-        return { data: [{ client_account: '257003333', partner_code: 'mockib', client_uid: 'cid_333', total_deposits: 100, currency: 'USD' }] }
+        return { data: [{ client_account: '257003333', partner_code: 'mockib', account_type: 'Standard Cent', client_uid: 'cid_333', total_deposits: 100, currency: 'USD' }] }
       }
       return { data: [] }
     },
@@ -385,7 +399,7 @@ test('admin console probe returns field names only, exports exact Thai CSV heade
   const repo = createMemoryRepo()
   const { env, publicKey } = makeEnv()
   const { send } = makeMockSend(publicKey, {
-    accounts: () => ({ data: [{ client_account: '257004444', partner_code: 'mockib', client_uid: 'secret-uid-value', total_deposits: 250 }] }),
+    accounts: () => ({ data: [{ client_account: '257004444', partner_code: 'mockib', account_type: 'Standard Cent', client_uid: 'secret-uid-value', total_deposits: 250 }] }),
     clients: () => ({ data: [{ client_id: 'secret-uid-value', first_deposit_amount: 250 }] }),
   })
   const { cookie } = await signInMember(repo, env, send, 'csv@example.com')
@@ -452,5 +466,311 @@ test('language preference helper and no binary leaked in public/', () => {
   assert.equal(preferred('en', ['th-TH'], true), 'en')
   const indexHtml = readFileSync('public/index.html', 'utf8')
   assert.ok(!indexHtml.includes('Gemini-MT5-Starter'), 'Legacy Gemini starter download must be removed')
-  assert.ok(!indexHtml.includes('257667157'), 'Master Live account login must stay hidden on public homepage')
+  assert.ok(!indexHtml.includes('800099'), 'Master Live account login must stay hidden on public homepage')
+})
+
+const fixtureLogin = '800001'
+async function portalCase({ amount = 100, currency = 'USD', type = 'cent', partner = 'mockib', url = '', uid = 'fixture', repo = createMemoryRepo() } = {}) {
+  const { env, publicKey } = makeEnv({ EXNESS_COPY_STRATEGY_URL: url })
+  const report = { client_account: fixtureLogin, account_type: type, partner_code: partner, currency, client_uid: uid, total_deposits: amount }
+  const { send, tgMessages, emails } = makeMockSend(publicKey, { accounts: () => ({ data: [report] }) })
+  const ctx = { env, repo, send, now: NOW }
+  const { cookie } = await signInMember(repo, env, send)
+  const request = (path, body, session = cookie) => new Request(BASE + '/api/' + path, {
+    method: 'POST', headers: { origin: BASE, cookie: session, 'content-type': 'application/json' }, body: JSON.stringify(body),
+  })
+  const post = (path, body = {}, session) => handleCopierMember(request(path, body, session), { ip: '192.0.2.111' }, ctx)
+  const verifyAccount = (extra = {}) => post('copier/verify', { exness_login: fixtureLogin, consent: true, ...extra })
+  const me = async (session = cookie) => (await handleAuth(new Request(BASE + '/api/me', { headers: { cookie: session } }), {}, ctx)).json()
+  const review = payload => {
+    const req = request('review', payload)
+    req.headers.set('authorization', 'Bearer ' + env.ARENA_REVIEW_KEY)
+    return handleReview(req, ctx)
+  }
+  const read = (key, since = 0, login = fixtureLogin) => handleSignals(
+    new Request(BASE + '/api/copier/signals?since=' + since + '&login=' + login, { headers: { 'x-license-key': key } }), ctx)
+  return { ctx, report, verifyAccount, post, me, review, read, tgMessages, emails }
+}
+
+test('Cent threshold, IB and report evidence are enforced on the server', async () => {
+  for (const [params, status] of [
+    [{ amount: 99.99 }, 'pending_deposit'], [{ amount: 99.999 }, 'pending_deposit'],
+    [{ amount: 100 }, 'active'], [{ amount: 100.01 }, 'active'],
+    [{ amount: 9999, currency: 'USC' }, 'pending_deposit'], [{ amount: 10000, currency: 'USC', type: null }, 'active'],
+    [{ amount: 10000, currency: 'USC', type: 'Standard' }, 'pending_verification'],
+    [{ partner: 'other' }, 'pending_ib'], [{ amount: null }, 'pending_deposit'],
+    [{ type: null }, 'pending_verification'], [{ type: 'standard' }, 'pending_verification'],
+    [{ currency: 'EUR' }, 'pending_deposit'],
+  ]) {
+    const { verifyAccount, post, me } = await portalCase(params)
+    const d = await (await verifyAccount({ account_type: 'cent' })).json()
+    assert.equal(d.account.status, status)
+    assert.equal(Boolean(d.license_key), status === 'active')
+    assert.equal(Object.hasOwn((await me()).accounts[0], 'api_deposit_usd'), false)
+    if (status !== 'active') {
+      assert.equal((await post('copier/download')).status, 403)
+      assert.equal((await post('copier/license/rotate', { account_id: d.account.id })).status, 403)
+    }
+  }
+  const { verifyAccount } = await portalCase()
+  assert.equal((await verifyAccount({ account_type: 'standard' })).status, 422)
+  assert.equal((await verifyAccount({ service_path: 'unknown' })).status, 422)
+})
+
+test('Exness strategy is approval-only and never grants an EA key, download or VPS support', async () => {
+  for (const url of ['', 'https://exness.com.example.invalid/strategy', 'http://exness.com/strategy']) {
+    const { verifyAccount, post } = await portalCase({ url })
+    assert.equal((await verifyAccount({ service_path: 'exness_copy' })).status, 422)
+    assert.equal((await post('register', { eligible: true, service_path: 'exness_copy' })).status, 409)
+  }
+  const url = 'https://social-trading.exness.com/strategy/mock'
+  const { verifyAccount, me, post, ctx } = await portalCase({ url })
+  assert.equal((await me()).config.copyEnrollmentOpen, false)
+  assert.equal((await verifyAccount({ service_path: 'exness_copy' })).status, 422)
+  assert.equal((await post('register', { eligible: true, service_path: 'exness_copy' })).status, 409)
+  ctx.env.EXNESS_COPY_ENROLLMENT_OPEN = 'true' // Simulate a provider accepting new enrollments.
+  assert.ok(!(await me('')).config.copyStrategyUrl)
+  assert.ok(!(await me()).config.copyStrategyUrl)
+  const { account, license_key } = await (await verifyAccount({ service_path: 'exness_copy' })).json()
+  assert.equal(account.approved, true)
+  assert.equal(account.ea_allowed, false)
+  assert.equal(license_key, null)
+  assert.equal((await me()).config.copyStrategyUrl, url)
+  for (const path of ['download', 'license/rotate', 'vps-setup']) {
+    assert.equal((await post('copier/' + path, { account_id: account.id, action: 'request', consent: true })).status, 403)
+  }
+  assert.equal((await verifyAccount()).status, 409)
+  ctx.env.EXNESS_COPY_ENROLLMENT_OPEN = 'false'
+  assert.equal((await me()).config.copyStrategyUrl, url)
+  assert.equal((await me()).config.copyEnrollmentOpen, false)
+  ctx.env.EXNESS_COPY_STRATEGY_URL = ''
+  assert.equal((await me()).config.copyStrategyUrl, null)
+})
+
+test('VPS help requires consent, is idempotent, and does not set connection status', async () => {
+  const { ctx, verifyAccount, post, review, me, tgMessages, read } = await portalCase()
+  const { account, license_key } = await (await verifyAccount()).json()
+  const payload = { account_id: account.id, action: 'request', consent: true }
+  const other = await signInMember(ctx.repo, ctx.env, ctx.send, 'other@example.com')
+  assert.equal((await post('copier/vps-setup', payload, other.cookie)).status, 404)
+  assert.equal((await post('copier/vps-setup', { ...payload, consent: false })).status, 400)
+  const count = tgMessages.length
+  for (let i = 0; i < 2; i++) assert.equal((await post('copier/vps-setup', payload)).status, 200)
+  assert.equal(tgMessages.length, count + 1)
+  assert.equal(tgMessages.at(-1).text.includes(fixtureLogin), false)
+  assert.equal((await me()).accounts[0].vps_setup, 'requested')
+  const act = action => review({ account_id: account.id, checked: true, action })
+  assert.equal((await act('vps-complete')).status, 409)
+  assert.equal((await act('vps-assist')).status, 200)
+  assert.equal((await act('vps-complete')).status, 200)
+  assert.equal((await me()).accounts[0].ea_connected, false)
+  assert.equal((await read(license_key)).status, 204)
+  assert.equal((await me()).accounts[0].ea_connected, true)
+  ctx.now += 121000
+  assert.equal((await me()).accounts[0].ea_connected, false)
+  assert.equal((await act('suspend')).status, 200)
+  assert.equal((await read(license_key)).status, 403)
+  assert.equal((await post('copier/download')).status, 403)
+  assert.equal((await post('copier/vps-setup', payload)).status, 403)
+})
+
+test('Trade stream skips expired and pre-license opens, preserves management events and honors the cursor', async () => {
+  const { ctx, verifyAccount, read, post } = await portalCase()
+  const { account, license_key } = await (await verifyAccount()).json()
+  async function event(seq, kind, offset) {
+    const signal = { seq_id: seq, signal_id: 'fixture-' + seq, event: kind, ts_utc: new Date(NOW + offset).toISOString(), symbol: 'MOCK' }
+    const result = await handleIngest(new Request(BASE + '/api/copier/ingest', {
+      method: 'POST', headers: { authorization: 'Bearer ' + ctx.env.INGEST_SECRET, 'content-type': 'application/json' },
+      body: JSON.stringify(signal),
+    }), ctx)
+    assert.equal(result.status, 200)
+  }
+  await event(1, 'OPEN', -1000)
+  await event(2, 'OPEN', 0)
+  await event(3, 'MODIFY', 1)
+  await event(4, 'REDUCE', 2)
+  await event(5, 'CLOSE', 3)
+  ctx.now += 1000
+  const events = async since => (await (await read(license_key, since)).json()).signals.map(s => s.event)
+  assert.deepEqual(await events(0), ['OPEN', 'MODIFY', 'REDUCE', 'CLOSE'])
+  ctx.now += 60000
+  assert.deepEqual(await events(0), ['MODIFY', 'REDUCE', 'CLOSE'])
+  assert.deepEqual(await events(4), ['CLOSE'])
+  assert.equal((await read(license_key, 5)).status, 204)
+  const rotated = await post('copier/license/rotate', { account_id: account.id })
+  assert.equal(rotated.status, 200)
+  assert.equal((await read(license_key)).status, 401)
+})
+
+test('Click alone, another client and stale approval jobs cannot promote a pending account', async () => {
+  const { ctx, verifyAccount, post, me, review } = await portalCase({ amount: 20 })
+  const reg = await post('register', { eligible: true })
+  const click = new URL(reg.headers.get('location')).searchParams.get('clickid')
+  const { account } = await (await verifyAccount()).json()
+  const repo = ctx.repo
+  const stale = await repo.getCopierAccountById(account.id)
+  const event = await handlePostback(new Request(BASE + '/api/exness/postback?event=aggregated_deposit&aff_client=other&aff_value=150&clickid=' + click, {
+    headers: { 'x-postback-token': ctx.env.EXNESS_POSTBACK_TOKEN },
+  }), ctx)
+  assert.equal(event.status, 200)
+  assert.equal((await me()).accounts[0].status, 'pending_deposit')
+  assert.equal((await review({ action: 'approve', checked: true, account_id: account.id })).status, 400)
+  assert.equal((await review({ action: 'decline', checked: true, account_id: account.id })).status, 200)
+  assert.equal(await repo.updateCopierAccount(account.id, { status: 'active' }, stale), null)
+  assert.equal((await me()).accounts[0].status, 'declined')
+})
+
+test('OTP and magic link have one atomic redemption between both paths', async () => {
+  const { env, publicKey } = makeEnv()
+  const { send } = makeMockSend(publicKey)
+  const ctx = { repo: createMemoryRepo(), env, send, now: NOW }
+  const email = 'mock@example.com'
+  const make = (path, data) => handleAuth(new Request(BASE + '/api/auth/' + path, {
+    method: 'POST', headers: { origin: BASE, 'content-type': 'application/json' }, body: JSON.stringify(data),
+  }), {}, ctx)
+  const info = await (await make('request', { email, terms_accepted: true })).json()
+  const magic = () => handleAuth(new Request(info.test_magic_url), {}, ctx)
+  const results = await Promise.all([magic(), make('verify', { email, code: info.test_otp }), magic()])
+  assert.equal(results.filter(r => r.headers.has('set-cookie')).length, 1)
+  assert.ok(!(await magic()).headers.has('set-cookie'))
+})
+
+test('Telemetry needs a valid source time and a fresh heartbeat, independent of signal delivery', async () => {
+  const { ctx, verifyAccount } = await portalCase()
+  const url = BASE + '/api/copier/master-telemetry'
+  const push = updated_utc => handleTelemetry(new Request(url, {
+    method: 'POST', headers: { authorization: 'Bearer ' + ctx.env.INGEST_SECRET },
+    body: JSON.stringify({ updated_utc, equity_usd: 100 }),
+  }), ctx)
+  const get = async () => (await handleTelemetry(new Request(url), ctx)).json()
+  for (const stamp of [undefined, 'invalid', new Date(NOW + 61_000).toISOString()]) {
+    assert.equal((await push(stamp)).status, 400)
+  }
+  assert.equal((await get()).online, false)
+  assert.equal((await push(new Date(NOW).toISOString())).status, 200)
+  assert.equal((await get()).online, true)
+  assert.equal((await get()).stats.total_signals, 0)
+  const { account } = await (await verifyAccount()).json()
+  assert.equal((await get()).stats.active_members, 1)
+  await ctx.repo.updateCopierAccount(account.id, { expires_at: new Date(NOW + 60_000).toISOString() })
+  ctx.now += 180_000
+  assert.equal((await get()).online, false)
+  assert.equal((await get()).stats.active_members, 0)
+  assert.equal((await get()).history.length, 1)
+})
+
+test('Only an exact reported client can qualify a postback and retries are idempotent', async () => {
+  const { ctx, verifyAccount, report, me } = await portalCase({ amount: 0 })
+  report.aff_client = 'confirmed-client'
+  await verifyAccount()
+  const post = (id, uid, value) => handlePostback(new Request(BASE + '/api/exness/postback', {
+    method: 'POST',
+    headers: { 'content-type': 'application/json', 'x-postback-token': ctx.env.EXNESS_POSTBACK_TOKEN },
+    body: JSON.stringify({ event: 'aggregated_deposit', aff_client: uid, aff_cid: id, aff_value: value }),
+  }), ctx)
+  assert.equal((await post('invalid', '{aff_client}', 100)).status, 400)
+  assert.equal((await post('badvalue', 'confirmed-client', '1e3')).status, 400)
+  assert.equal((await post('other', report.client_uid, 101)).status, 200)
+  assert.equal((await post('low', 'confirmed-client', 99.999)).status, 200)
+  assert.equal((await me()).accounts[0].status, 'pending_deposit')
+  assert.equal((await (await post('low', 'confirmed-client', 99.999)).json()).duplicate, true)
+  assert.equal((await post('exact', 'confirmed-client', 100)).status, 200)
+  assert.equal((await me()).accounts[0].status, 'active')
+})
+
+test('One client-wide deposit cannot unlock two MT5 numbers, direct account proof can', async () => {
+  const { ctx, verifyAccount, post, report } = await portalCase({ amount: 0 })
+  await ctx.repo.insertPostbackEvent({
+    event_id: 'pool', aff_client: 'fixture', click_id: null, event_type: 'aggregated_deposit',
+    amount_usd: 100, currency: 'USD', raw_json: {},
+  }, new Date(NOW).toISOString())
+  assert.equal((await (await verifyAccount()).json()).account.approved, true)
+  report.client_account = '800002'
+  const second = await (await verifyAccount({ exness_login: report.client_account })).json()
+  assert.equal(second.account.last_verify_error, 'account_deposit_unverified')
+  assert.equal(second.account.approved, false)
+  assert.equal(second.license_key, null)
+  report.total_deposits = 100
+  const outcome = await (await post('copier/recheck', { account_id: second.account.id })).json()
+  assert.equal(outcome.account.approved, true)
+  assert.equal((await ctx.repo.getPublicStats(NOW)).active_members, 1)
+})
+
+test('The recheck queue recovers a submission interrupted after creation', async () => {
+  const { ctx, me } = await portalCase()
+  const { member } = await me()
+  const { row } = await ctx.repo.createOrGetCopierAccount({
+    memberId: member.id, exnessLogin: fixtureLogin, accountType: 'cent', clickId: null,
+    servicePath: 'mt5_vps_ea', nowIso: new Date(NOW).toISOString(),
+  })
+  assert.ok(row.next_check_at)
+  assert.equal((await runRecheckSweep(ctx)).checked, 0)
+  const result = await runRecheckSweep({ ...ctx, now: NOW + 15 * 60_000 })
+  assert.equal(result.approved, 1)
+  const { accounts } = await me()
+  assert.equal(accounts[0].ea_allowed, true)
+  assert.equal(accounts[0].has_license_key, false)
+})
+
+test('VPS interest is member-only, requires consent and never grants a license or reveals other requests', async () => {
+  const { ctx, post, me, review, tgMessages } = await portalCase()
+  const path = 'copier/vps-waitlist'
+  const consent = { action: 'join', consent: true }
+  const other = await signInMember(ctx.repo, ctx.env, ctx.send, 'other@example.invalid')
+  assert.equal((await post(path, consent, '')).status, 401)
+  assert.equal((await post(path, { action: 'join' })).status, 400)
+  const count = tgMessages.length
+  const duplicate = await Promise.all([post(path, consent), post(path, consent)])
+  const [a, b] = await Promise.all(duplicate.map(r => r.json()))
+  assert.equal(a.vpsRequest.state, 'waiting')
+  assert.equal(a.vpsRequest.id, b.vpsRequest.id)
+  assert.equal(tgMessages.length, count + 1)
+  assert.equal(tgMessages.at(-1).text.includes('@'), false)
+  assert.equal((await me(other.cookie)).vpsRequest, null)
+  assert.equal((await me()).accounts.length, 0)
+  assert.equal((await post('copier/download')).status, 403)
+  const withdrawal = { action: 'withdraw', request_id: a.vpsRequest.id }
+  assert.equal((await post(path, withdrawal, other.cookie)).status, 409)
+  assert.equal((await post(path, withdrawal)).status, 200)
+  assert.equal((await me()).vpsRequest, null)
+  const fresh = await (await post(path, consent)).json()
+  assert.notEqual(fresh.vpsRequest.id, a.vpsRequest.id)
+  assert.equal((await post(path, withdrawal)).status, 409)
+  const csv = await (await review({ action: 'export-csv', which: 'consent' })).text()
+  assert.ok(csv.includes('vps_contact_requested') && csv.includes('vps_contact_withdrawn'))
+  assert.equal((await post('copier/erase')).status, 200)
+  const result = await (await review({ action: 'vps-list', state: 'waiting' })).json()
+  assert.equal(result.items.length, 0)
+})
+
+test('VPS batches require owner access and cannot partially change a stale selection', async () => {
+  const { ctx, post, me, review } = await portalCase()
+  const other = await signInMember(ctx.repo, ctx.env, ctx.send, 'next@example.invalid')
+  const join = async session => Number((await (await post('copier/vps-waitlist', { action: 'join', consent: true }, session)).json()).vpsRequest.id)
+  const a = await join()
+  const b = await join(other.cookie)
+  const action = { action: 'vps-batch', request_ids: [a,b], batch_no: 32, to: 'scheduled', checked: true }
+  const unauth = new Request(BASE+'/api/review', { method:'POST', headers:{ origin:BASE }, body:JSON.stringify(action) })
+  assert.equal((await handleReview(unauth, ctx)).status, 401)
+  for (const bad of [{ batch_no: -1 }, { checked: false }, { request_ids: [] }, { request_ids: [a,a] }, { to: 'unknown' }]) {
+    assert.equal((await review({ ...action, ...bad })).status, 400)
+  }
+  assert.equal((await review({ ...action, to: 'completed' })).status, 409)
+  assert.equal((await review(action)).status, 200)
+  assert.equal((await me()).vpsRequest.batch_no, 32)
+  assert.equal((await me(other.cookie)).vpsRequest.state, 'scheduled')
+  const listed = await (await review({ action: 'vps-list', state: 'scheduled', batch_no: 32 })).json()
+  assert.equal(listed.items.length, 2)
+  assert.equal((await review({ ...action, to:'waiting', batch_no: 99 })).status, 409)
+  assert.equal((await review({ ...action, to:'waiting' })).status, 200)
+  assert.equal((await me()).vpsRequest.batch_no, null)
+  await review(action)
+  const cancel = await post('copier/vps-waitlist', { action:'withdraw', request_id: b }, other.cookie)
+  assert.equal(cancel.status, 200)
+  assert.equal((await review({ ...action, to: 'completed' })).status, 409)
+  assert.equal((await me()).vpsRequest.state, 'scheduled')
+  assert.equal((await review({ ...action, to: 'completed', request_ids:[a] })).status, 200)
+  assert.equal((await me()).vpsRequest.state, 'completed')
+  assert.equal((await me()).accounts.length, 0)
+  assert.equal((await me(other.cookie)).vpsRequest, null)
 })

@@ -1,3 +1,4 @@
+import { canUseEa } from '../lib/access.mjs'
 import { getRepo } from '../lib/db.mjs'
 import { ACCOUNT_RE, PRIVATE_HEADERS, errJson, json, sha256Hex } from '../lib/http.mjs'
 import { formatSignalForEa } from '../lib/signal-format.mjs'
@@ -13,7 +14,7 @@ export async function handleSignals(req, { repo = getRepo(), now = Date.now() } 
   const sinceRaw = url.searchParams.get('since') || '0'
   const sinceSeq = Number(sinceRaw)
   if (!ACCOUNT_RE.test(loginParam)) return errJson('Invalid login parameter', 400, 'invalid_login')
-  if (!Number.isInteger(sinceSeq) || sinceSeq < 0) return errJson('Invalid since parameter', 400, 'invalid_since')
+  if (!Number.isSafeInteger(sinceSeq) || sinceSeq < 0) return errJson('Invalid since parameter', 400, 'invalid_since')
 
   const keyHash = sha256Hex(licenseKey)
   const row = await repo.getCopierAccountByKeyHash(keyHash)
@@ -28,10 +29,16 @@ export async function handleSignals(req, { repo = getRepo(), now = Date.now() } 
     return errJson('License key is locked to another account', 403, 'login_mismatch')
   }
 
+  if (!canUseEa(row, now) || !Number.isFinite(Date.parse(row.key_issued_at))) {
+    return errJson('EA access is unavailable', 403, 'ea_unavailable')
+  }
   const eaVersion = (req.headers.get('x-ea-version') || '').trim().slice(0, 24) || null
-  await repo.touchEaLastSeen(row.id, new Date(now).toISOString(), eaVersion, row.last_seen_at)
+  const seen = await repo.touchEaLastSeen(row.id, new Date(now).toISOString(), eaVersion, row.last_seen_at, keyHash)
+  if (seen === null) return errJson('Account changed', 403, 'inactive')
 
-  const rows = await repo.listSignalsSince(sinceSeq, 50)
+  // Suppress old opens even if a VPS reconnects with an empty cursor. Keep exits for existing positions.
+  const openAfter = new Date(Math.max(Date.parse(row.key_issued_at), now - 60_000)).toISOString()
+  const rows = await repo.listSignalsSince(sinceSeq, 50, openAfter, new Date(now).toISOString())
   if (!rows.length) {
     return new Response(null, { status: 204, headers: PRIVATE_HEADERS })
   }

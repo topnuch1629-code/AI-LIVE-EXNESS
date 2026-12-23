@@ -10,12 +10,13 @@ export async function handleTelemetry(req, { repo = getRepo(), env, now = Date.n
     const [latest, history, stats] = await Promise.all([
       repo.getLatestTelemetry(),
       repo.getTelemetryHistory(90),
-      repo.getPublicStats(),
+      repo.getPublicStats(now),
     ])
+    const age = now - Date.parse(latest?.updated_utc)
     return Response.json(
       {
         ok: true,
-        online: Boolean(latest && (now - Date.parse(latest.updated_utc) < 180_000)),
+        online: age >= -30_000 && age < 180_000,
         telemetry: latest,
         history,
         stats,
@@ -43,7 +44,7 @@ export async function handleTelemetry(req, { repo = getRepo(), env, now = Date.n
     return errJson(err?.status === 413 ? 'Payload too large' : 'Invalid JSON', err?.status || 400, 'bad_json')
   }
 
-  const parsed = sanitizeTelemetryPayload(body)
+  const parsed = sanitizeTelemetryPayload(body, now)
   if (!parsed.ok) return errJson(`Invalid telemetry: ${parsed.error}`, 400, parsed.error)
 
   await repo.saveTelemetry(parsed.telemetry, new Date(now).toISOString())

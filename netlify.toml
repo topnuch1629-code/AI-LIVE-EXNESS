@@ -137,3 +137,16 @@
   to = "https://ai-arena.live/th/terms.html"
   status = 301
   force = true
+
+# The Thai homepage uses the same app and API as /. Keep original query and fragment.
+[[redirects]]
+  from = "/th/"
+  to = "/index.html"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/th/index.html"
+  to = "/index.html"
+  status = 200
+  force = true
