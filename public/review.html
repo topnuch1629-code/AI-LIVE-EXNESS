@@ -1,12 +1,70 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Manual review · AI Arena Trades</title><link rel="icon" href="/assets/mark.svg" type="image/svg+xml"><link rel="icon" href="/assets/favicon-48.png" type="image/png" sizes="48x48"><link rel="icon" href="/assets/favicon-96.png" type="image/png" sizes="96x96"><link rel="apple-touch-icon" href="/assets/apple-touch-icon.png" sizes="180x180"><link rel="stylesheet" href="/styles.css?v=2.0.1"><script type="module" src="/js/review.mjs?v=2.0.1"></script></head>
-<body><header><div class="wrap nav"><a class="logo" href="/"><img width="38" height="32" src="/assets/mark.svg" alt="">AI Arena <em>Trades</em></a><div class="tools"><div class="langs" role="group" aria-label="Language"><button type="button" data-lang="th" lang="th">ไทย</button><button type="button" data-lang="en" lang="en">EN</button></div><a href="https://my.exnessaffiliates.com/dashboard" target="_blank" rel="noopener noreferrer" class="footlink">Partner report ↗</a></div></div></header>
-<main class="wrap setup"><h2><span class="slashes">//</span> Referral review</h2>
-<p class="note">Match the registration date and final six trading account digits to a unique new referral in your own Exness partner report. Verify the referral belongs to this link. A matching number alone does not prove account ownership. Leave uncertain cases pending.</p>
-<form id="unlock"><label class="field">Owner review key<input type="password" required autocomplete="off" id="owner" class="ownerinput"></label>
-<button class="btn gold" id="load">Load requests</button> <button type="button" id="logout" class="btn" hidden>Lock</button></form>
-<section id="destination" class="panel" hidden><strong>Configured registration destination</strong><p class="note">For owner verification. After age confirmation, the website opens this address for all visitors. Exness checks account eligibility.</p><code id="configuredURL"></code><a class="footlink" href="/#register-exness">Check registration on this device ↗</a></section><section id="bulk" class="panel" hidden>
-<h3>Verified referral list</h3><p id="mode" role="status"></p>
-<p>Optional backup for the API. Only include trading account numbers you matched to this partner link in your Exness report. Saving replaces the backup list. Each entry is stored as a keyed hash. No passwords or customer names.</p>
-<form id="rosterForm"><label class="field">Up to 40 numbers, one per line<textarea id="numbers" rows="4" autocomplete="off"></textarea></label>
-<label><input type="checkbox" id="match" required> I verified these accounts in the partner report.</label>
-<button class="btn ghost">Replace backup list</button></form></section><section id="metricsPanel" class="panel" hidden></section><p id="info" class="note" role="status"></p><section class="path" id="queue"></section></main></body></html>
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Admin Console · AI Arena Live</title>
+  <link rel="icon" href="/assets/mark.svg">
+  <link rel="stylesheet" href="/styles.css?v=2.0.0">
+  <script type="module" src="/js/review.mjs?v=2.0.0"></script>
+</head>
+<body>
+<header><div class="wrap nav">
+  <a class="logo" href="/"><img width="38" height="32" src="/assets/mark.svg" alt="">AI Arena <em>Live</em></a>
+  <div class="tools">
+    <a href="https://my.exnessaffiliates.com/dashboard" target="_blank" rel="noopener noreferrer" class="footlink">Exness Partner Area ↗</a>
+  </div>
+</div></header>
+
+<main class="wrap setup">
+  <h2><span class="slashes">//</span> Admin Review &amp; Auto-Approve Console</h2>
+  <p class="note">Inspect Fallback Queue accounts, Exness Partnership API fields, Global Postback events, and export CSV snapshots matching the private Google Drive schema. Owner key stays in memory only.</p>
+
+  <form id="unlock" class="adminLogin">
+    <label class="field">Owner review key (ARENA_REVIEW_KEY)
+      <input type="password" required autocomplete="off" id="owner" class="ownerinput">
+    </label>
+    <div class="cta">
+      <button class="btn gold" id="load">Load Console</button>
+      <button type="button" id="logout" class="btn ghost" hidden>Lock</button>
+    </div>
+  </form>
+
+  <p id="info" class="note" role="status"></p>
+
+  <section id="adminBody" hidden>
+    <div class="panel adminCard">
+      <div class="proofHead">
+        <h3>Configuration Health</h3>
+        <div class="barBtns">
+          <button type="button" class="btn ghost sm" id="probeBtn">Probe Exness API Fields</button>
+          <button type="button" class="btn ghost sm" id="exportMembersBtn">Export members.csv</button>
+          <button type="button" class="btn ghost sm" id="exportConsentBtn">Export consent-history.csv</button>
+        </div>
+      </div>
+      <div id="configGrid" class="configGrid"></div>
+      <div class="eaUploadBox">
+        <label class="field">Upload AIArenaCopier.ex5 to Private Netlify Blobs (never committed to GitHub)
+          <input type="file" id="eaFile" accept=".ex5">
+        </label>
+        <button type="button" class="btn gold sm" id="uploadEaBtn">Upload .ex5</button>
+        <span class="tiny" id="eaUploadMsg" role="status"></span>
+      </div>
+      <pre id="probeOut" class="probeOut" hidden></pre>
+    </div>
+
+    <h3 class="subHead">Fallback Queue &amp; Copier Accounts</h3>
+    <div id="queue" class="accountsGrid"></div>
+
+    <h3 class="subHead">Recent Exness Postback Events</h3>
+    <div class="panel tableWrap">
+      <table class="centTable" id="postbackTable">
+        <thead><tr><th>Event ID</th><th>Type</th><th>aff_client</th><th>click_id</th><th>Amount (USD)</th><th>Received</th></tr></thead>
+        <tbody id="postbackBody"></tbody>
+      </table>
+    </div>
+  </section>
+</main>
+</body>
+</html>

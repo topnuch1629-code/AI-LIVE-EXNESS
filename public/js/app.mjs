@@ -1,242 +1,478 @@
-import {t,startLanguage,registerTranslations} from './language.mjs?v=2.0.1'
-import {teams,cash,current,youtube,normalizeSource} from './core.mjs?v=2.0.1'
-import {i18nDict} from './i18n-dict.mjs?v=2.0.1'
+import { cash, current, escapeHtml, teams } from './core.mjs'
+import { currentLang, startLanguage, t } from './language.mjs'
 
-registerTranslations(i18nDict)
+const $ = (s) => document.querySelector(s)
+const $$ = (s) => document.querySelectorAll(s)
+const mark = (name) => `<img alt="" width="32" height="32" src="/assets/team-${encodeURIComponent(name)}.png">`
 
-const callback=new URLSearchParams(location.hash.slice(1))
-if(['confirmation_token','recovery_token','access_token','error','error_description'].some(key=>callback.has(key))){
-  location.replace('/follow'+location.hash)
-}
-const $=s=>document.querySelector(s)
-const sourceKey='arena.source'
-function readSource(){
-  const raw=new URLSearchParams(location.search).get('utm_source')
-  if(raw!==null){
-    const norm=normalizeSource(raw)
-    try{sessionStorage.setItem(sourceKey,norm)}catch{}
-    return norm
-  }
-  try{
-    const stored=sessionStorage.getItem(sourceKey)
-    if(stored)return normalizeSource(stored)
-  }catch{}
-  return 'direct'
-}
-let activeSource=readSource()
-function syncSourceInputs(){
-  activeSource=readSource()
-  for(const input of document.querySelectorAll('input[name="source"]'))input.value=activeSource
-}
-syncSourceInputs()
+$('#hosts').innerHTML = Object.keys(teams)
+  .map((n) => `<span class="identity" style="--c:${teams[n].color}">${mark(n)}<span><strong>${teams[n].host}</strong><small>${n}</small></span></span>`)
+  .join('')
 
-const mark=name=>'<img alt="" width="32" height="32" src="/assets/team-'+name+'.png">'
-$('#hosts').innerHTML=Object.keys(teams).map(n=>`<span class="identity" style="--c:${teams[n].color}">${mark(n)}<span><strong>${teams[n].host}</strong><small>${n}</small></span></span>`).join('')
-let scores,fetching=false
-const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))
-const optStr=v=>v===undefined||(typeof v==='string'&&v.trim().length>0)
-const optInt=v=>v===undefined||(Number.isInteger(v)&&v>=0)
-const valid=r=>r&&typeof r==='object'&&Object.hasOwn(teams,r.id)&&[r.net,r.gross,r.cost].every(Number.isFinite)&&r.net>0&&r.cost>=0&&Math.round((r.gross-r.cost)*100)/100===r.net&&optStr(r.model)&&optStr(r.budgetMode)&&(r.apiToday===undefined||(Number.isFinite(r.apiToday)&&r.apiToday>=0))&&(r.apiCap===undefined||(Number.isFinite(r.apiCap)&&r.apiCap>0))&&optInt(r.wins)&&optInt(r.losses)&&optInt(r.entries)&&optInt(r.cycles)&&(r.profitFactor===undefined||(Number.isFinite(r.profitFactor)&&r.profitFactor>=0))&&(r.bestTrade===undefined||Number.isFinite(r.bestTrade))&&optInt(r.openPositions)
-function render(){
-  const fresh=current(scores?.stamp)
-  $('#health').classList.toggle('on',fresh)
-  $('#health').textContent=fresh?(()=>{const d=new Date(scores.stamp),utc=d.toISOString().slice(11,19)+' UTC';try{return new Intl.DateTimeFormat(t('en-US','th-TH'),{hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false,timeZoneName:'short'}).format(d)+` (${utc}) · `+t('DEMO','ทดลอง')}catch{return utc+t(' · DEMO',' · ทดลอง')}})():t('Feed paused','รอข้อมูลใหม่')
-  const modeLabel=m=>m==='NORMAL_24H_PACE'?t('24h normal pace','รอบปกติ 24 ชม.'):m.replace(/_/g,' ').toLowerCase()
-  const costBar=r=>{
-    const costPct=r.gross>0?Math.min(100,Math.max(0,(r.cost/r.gross)*100)):0
-    const netPct=Math.max(0,100-costPct)
-    const costFill=r.cost>0&&r.gross>0?Math.min(100,Math.max(costPct,1.8)):0
-    const netFill=100-costFill
-    const costTxt=r.cost>0&&costPct<0.1?'<0.1%':costPct.toFixed(1)+'%'
-    return `<div class="costbar">
-      <div class="costbarHead"><span>${t('Trading P&amp;L vs API cost','กำไรเทรดเทียบค่า API')}</span><span>${cash(r.gross,false)} ${t('gross','ขั้นต้น')} · ${netPct.toFixed(1)}% ${t('kept','คงเหลือ')}</span></div>
-      <div class="costbarTrack" role="img" aria-label="${esc(t(`Net kept ${netPct.toFixed(1)}%, API cost ${costTxt}`,`สุทธิคงเหลือ ${netPct.toFixed(1)}%, ค่า API ${costTxt}`))}">
-        <span class="costbarFill costbarNet" style="width:${netFill.toFixed(2)}%"></span>${costFill>0?`<span class="costbarFill costbarCost" style="width:${costFill.toFixed(2)}%"></span>`:''}
-      </div>
-      <div class="costbarLegend"><span class="legendNet"><i aria-hidden="true"></i>${t('Net kept','สุทธิคงเหลือ')} ${cash(r.net,false)} (${netPct.toFixed(1)}%)</span><span class="legendCost"><i aria-hidden="true"></i>${t('API cost','ค่า API')} ${cash(r.cost,false,4)} (${costTxt})</span></div>
-    </div>`
-  }
-  const telemetryStrip=r=>{
-    const chips=[]
-    if(r.wins!==undefined&&r.losses!==undefined)chips.push(`<span class="telemetryChip"><span>${t('W / L','ชนะ / แพ้')}</span><b>${r.wins} / ${r.losses}</b></span>`)
-    else if(r.wins!==undefined)chips.push(`<span class="telemetryChip"><span>${t('Wins','ชนะ')}</span><b>${r.wins}</b></span>`)
-    else if(r.losses!==undefined)chips.push(`<span class="telemetryChip"><span>${t('Losses','แพ้')}</span><b>${r.losses}</b></span>`)
-    if(r.entries!==undefined&&r.cycles!==undefined)chips.push(`<span class="telemetryChip"><span>${t('Entries / cycles','เข้าเทรด / รอบ')}</span><b>${r.entries} / ${r.cycles}</b></span>`)
-    else if(r.entries!==undefined)chips.push(`<span class="telemetryChip"><span>${t('Entries','เข้าเทรด')}</span><b>${r.entries}</b></span>`)
-    else if(r.cycles!==undefined)chips.push(`<span class="telemetryChip"><span>${t('Cycles','รอบ')}</span><b>${r.cycles}</b></span>`)
-    if(r.profitFactor!==undefined)chips.push(`<span class="telemetryChip"><span>${t('PF','PF')}</span><b>${r.profitFactor.toFixed(2)}</b></span>`)
-    if(r.bestTrade!==undefined)chips.push(`<span class="telemetryChip"><span>${t('Best trade','ไม้ดีสุด')}</span><b>${cash(r.bestTrade)}</b></span>`)
-    if(r.openPositions!==undefined)chips.push(`<span class="telemetryChip"><span>${t('Open','เปิดอยู่')}</span><b>${r.openPositions}</b></span>`)
-    if(r.apiToday!==undefined&&r.apiCap!==undefined)chips.push(`<span class="telemetryChip"><span>${t('API today / cap','API วันนี้ / เพดาน')}</span><b>${cash(r.apiToday,false,2)} / ${cash(r.apiCap,false,Number.isInteger(r.apiCap)?0:2)}</b></span>`)
-    else if(r.apiToday!==undefined)chips.push(`<span class="telemetryChip"><span>${t('API today','API วันนี้')}</span><b>${cash(r.apiToday,false,2)}</b></span>`)
-    else if(r.apiCap!==undefined)chips.push(`<span class="telemetryChip"><span>${t('API cap','เพดาน API')}</span><b>${cash(r.apiCap,false,Number.isInteger(r.apiCap)?0:2)}</b></span>`)
-    if(r.budgetMode)chips.push(`<span class="telemetryChip telemetryMode"><span>${t('Pace','จังหวะงบ')}</span><b>${esc(modeLabel(r.budgetMode))}</b></span>`)
-    return chips.length?`<div class="telemetry">${chips.join('')}</div>`:''
-  }
-  $('#teams').innerHTML=!fresh?'<div class="panel muted">'+t('Waiting for fresh competition data. No results displayed.','กำลังรอข้อมูลล่าสุดจากสนามแข่งขัน')+'</div>':!scores.rows.length?`<article class="panel neutralCard"><div class="neutralBody"><div class="neutralBadge" aria-hidden="true">0 / 4</div><div><h3>${t('0 of 4 teams are currently positive after API costs','0 จาก 4 ทีมมีกำไรสุทธิหลังหักค่า API ในขณะนี้')}</h3><p>${t('The spotlight only features teams above break-even after cumulative API costs, so no team cards are displayed right now.','หน้านี้แสดงเฉพาะทีมที่มียอดสุทธิเป็นบวกหลังหักค่า API สะสม จึงยังไม่แสดงการ์ดทีมเด่นในขณะนี้')}</p><p class="neutralNote">${t('Virtual funds · Simulation results do not predict returns.','ใช้เงินจำลอง · ผลจากบัญชีจำลองไม่รับประกันผลตอบแทนในอนาคต')}</p></div></div><button type="button" class="btn gold watch">${t('Watch all four teams on YouTube','ดูครบทั้ง 4 ทีมบน YouTube')}</button></article>`:scores.rows.map(r=>
-    `<article class="panel resultcard" style="--c:${teams[r.id].color}">
-      <div class="team">${mark(r.id)}<div><h3>${r.id}</h3><small>${t('Team','ทีม')} ${teams[r.id].host}</small>${r.model?`<span class="modelTag">${esc(r.model)}</span>`:''}</div></div>
-      <div><small>${t('Trading P&amp;L','กำไรขาดทุน')}</small><strong>${cash(r.gross)}</strong></div>
-      <div><small>${t('API cost','ค่า API')}</small><strong>${cash(r.cost,false,4)}</strong></div>
-      <div class="total"><small>${t('Net after API','สุทธิหลังหักค่า API')}</small><strong>${cash(r.net)}</strong></div>${costBar(r)}${telemetryStrip(r)}</article>`).join('')
-  const teamWatch=$('#teams .watch');if(teamWatch)teamWatch.onclick=()=>$('.topWatch')?.click()
-  $('#basis').textContent=(fresh?t(scores.rows.length+' of 4 teams featured · ','แสดง '+scores.rows.length+' จาก 4 ทีม · '):'')+t('Virtual funds · Includes open trades · Past results do not predict returns.','ใช้เงินจำลอง · รวมออร์เดอร์ที่ยังเปิดอยู่ · ผลในอดีตไม่รับประกันผลตอบแทนในอนาคต')
+let scores = null
+let telData = null
+let meState = null
+let activeFeed = 'demo'
+
+function buildLineChartSvg(series, startVal = 10000) {
+  const valid = series.filter((s) => Array.isArray(s.values) && s.values.length >= 2)
+  if (!valid.length) return `<p class="tiny mutedChart">${t('Waiting for enough history points to plot.', 'กำลังรอข้อมูลย้อนหลังเพิ่มเติมเพื่อสร้างกราฟ')}</p>`
+  const W = 620
+  const H = 240
+  const P = 34
+  const allVals = valid.flatMap((s) => s.values)
+  const minV = Math.min(...allVals, startVal)
+  const maxV = Math.max(...allVals, startVal)
+  const span = Math.max(maxV - minV, 1)
+  const maxLen = Math.max(...valid.map((s) => s.values.length))
+  const sx = (i, len) => P + (i / Math.max(len - 1, maxLen - 1, 1)) * (W - P * 2)
+  const sy = (v) => H - P - ((v - minV) / span) * (H - P * 2)
+  const baseLineY = sy(startVal)
+
+  const paths = valid
+    .map((s) => {
+      const pts = s.values.map((v, i) => `${sx(i, s.values.length).toFixed(1)},${sy(v).toFixed(1)}`).join(' ')
+      return `<polyline fill="none" stroke="${s.color}" stroke-width="2.5" stroke-linejoin="round" points="${pts}"/>`
+    })
+    .join('')
+
+  return `<svg viewBox="0 0 ${W} ${H}" class="eqSvg" role="img" aria-label="Equity curve">
+    <line x1="${P}" y1="${baseLineY.toFixed(1)}" x2="${W - P}" y2="${baseLineY.toFixed(1)}" stroke="#30445e" stroke-dasharray="4 4" stroke-width="1"/>
+    ${paths}
+    <text x="${P}" y="16" fill="#a5b2c7" font-size="11">${cash(maxV, false)}</text>
+    <text x="${P}" y="${H - 8}" fill="#a5b2c7" font-size="11">${cash(minV, false)}</text>
+  </svg>`
 }
-async function refresh(){
-  if(document.hidden||fetching)return
-  fetching=true
-  try{
-    const r=await fetch('/api/scores',{signal:AbortSignal.timeout(8000)})
-    if(!r.ok)throw Error()
-    const d=await r.json()
-    if(d.total!==4||d.rows.length>4||!d.rows.every(valid))throw Error()
-    scores=d
-  }catch{scores=null}finally{render();fetching=false}
-}
-refresh();setInterval(refresh,60000)
-setInterval(()=>{if(scores&&!current(scores.stamp)){scores=null;render()}},3000)
-document.addEventListener('visibilitychange',()=>{if(!document.hidden){render();refresh();check()}})
-document.querySelectorAll('[data-close]').forEach(btn=>btn.onclick=()=>btn.closest('dialog').close())
-document.querySelectorAll('dialog').forEach(d=>d.addEventListener('click',e=>{if(e.target===d&&e.clientX!==0){const b=d.getBoundingClientRect();if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)d.close()}}))
-document.querySelectorAll('.watch').forEach(btn=>btn.onclick=()=>{
-  const frame=document.createElement('iframe')
-  frame.src=youtube.embedUrl
-  frame.title='AI Arena Trades on YouTube';frame.allow='autoplay; encrypted-media; picture-in-picture; fullscreen';frame.allowFullscreen=true
-  $('#externalVideo').href=youtube.watchUrl
-  $('#player').replaceChildren(frame);$('#video').showModal()
-})
-$('#video').addEventListener('close',()=>$('#player').replaceChildren())
-$('#eligibility').onchange=()=>{$('#register').disabled=!$('#eligibility').checked}
-const label=(s,t)=>$(s).firstChild.textContent=t+' '
-let state='loading',configured=false,erasable=false,verification='',busy=false,manual=false,handoffSent=false
-function renderAccess(){
-  const messages={
-    loading:t('Loading…','กำลังโหลด…'),
-    none:t('Already registered through our link? Enter your trading account number.','สมัครผ่านลิงก์ของเราแล้วใช่ไหม กรอกเลขบัญชีเทรดของคุณได้เลย'),
-    started:t('Enter the trading account number linked to your registration.','กรอกเลขบัญชีเทรดที่สมัครผ่านลิงก์ของเรา'),
-    pending:t('Manual review pending. You can also retry the automatic check.','กำลังรอผู้ดูแลตรวจสอบ คุณลองตรวจอัตโนมัติอีกครั้งได้'),
-    approved:t('Verified. Your Gemini starter kit is ready.','ตรวจสอบสำเร็จ ดาวน์โหลดชุดเริ่มต้น Gemini ได้แล้ว'),
-    declined:t('The earlier request was not verified. You can retry the account check.','คำขอก่อนหน้ายังตรวจสอบไม่ได้ ลองตรวจเลขบัญชีอีกครั้งได้'),
-    offline:t('Verification service or Exness partner report is temporarily unavailable. Your account was not rejected — please try again shortly.','ระบบตรวจสอบหรือรายงานพาร์ทเนอร์ Exness ขัดข้องชั่วคราว บัญชีของคุณไม่ได้ถูกปฏิเสธ โปรดลองใหม่อีกครั้งในภายหลัง'),
-    checking:t('Checking the partner report…','กำลังตรวจรายงานพาร์ทเนอร์…'),
-    unmatched:t('Not matched yet. Check that you entered your MT5 login number (not password or server). Newly opened Exness accounts can take time to appear in the partner report — retry shortly, or request manual review if you registered in this browser.','ยังไม่พบข้อมูลตรงกัน โปรดตรวจว่ากรอกเลขล็อกอิน MT5 (ไม่ใช่รหัสผ่านหรือเซิร์ฟเวอร์) บัญชี Exness ที่เพิ่งเปิดอาจใช้เวลาอัปเดตเข้าสู่รายงานพาร์ทเนอร์ โปรดลองใหม่ภายหลัง หรือขอให้ผู้ดูแลตรวจหากสมัครผ่านเบราว์เซอร์นี้'),
-    limited:t('Too many checks (6 attempts per 15 minutes per network address). Shared Wi-Fi or Thai mobile CGNAT networks can share an IP across users — wait 15 minutes or switch between Wi-Fi and mobile data and retry.','ตรวจเกินโควตาแล้ว (จำกัด 6 ครั้งต่อ 15 นาทีต่อที่อยู่เครือข่าย) ในไทยเครือข่ายมือถือ CGNAT หรือ Wi-Fi สาธารณะอาจใช้ IP ร่วมกับผู้อื่น โปรดรอ 15 นาที หรือสลับระหว่าง Wi-Fi กับเน็ตมือถือแล้วลองใหม่'),
-    failed:t('Check the date, last six digits and browser session.','ตรวจวันที่สมัคร เลขท้าย 6 หลัก และเบราว์เซอร์ที่ใช้สมัคร'),
-    deletedError:t('Could not delete. Please retry.','ลบข้อมูลไม่สำเร็จ โปรดลองอีกครั้ง'),
-    cookies:t('Allow first-party cookies in this browser and retry.','โปรดเปิดใช้งานคุกกี้ของเว็บไซต์นี้แล้วลองอีกครั้ง')
+
+function renderStandings() {
+  const fresh = current(scores?.stamp)
+  $('#health').classList.toggle('on', fresh)
+  $('#health').textContent = fresh
+    ? new Date(scores.stamp).toISOString().slice(11, 19) + t(' UTC · DEMO', ' UTC · บัญชีทดลอง')
+    : t('Feed paused', 'รอข้อมูลล่าสุด')
+
+  if (!fresh || !scores?.rows?.length) {
+    $('#teams').innerHTML = `<div class="panel muted">${t('Waiting for fresh 4-AI Arena data. Zero fabricated values.', 'กำลังรอข้อมูลสดจากสนามแข่ง 4 AI (ไม่แสดงตัวเลขจำลอง)')}</div>`
+  } else {
+    $('#teams').innerHTML = scores.rows
+      .map(
+        (r) => `<article class="panel standingRow ${r.activeCopy ? 'activeCopy' : ''}" style="--c:${teams[r.id].color}">
+          <div class="rankCol">#${r.rank}</div>
+          <div class="teamCol">${mark(r.id)}<div><h3>${escapeHtml(r.id)} ${r.activeCopy ? `<span class="badge copyTag">ACTIVE COPY</span>` : ''}</h3><small>${t('Team', 'ทีม')} ${escapeHtml(teams[r.id].host)} · ${escapeHtml(r.action)}</small></div></div>
+          <div><small>${t('Trading P&L', 'กำไรขาดทุน')}</small><strong class="${r.gross >= 0 ? 'up' : 'down'}">${cash(r.gross)}</strong></div>
+          <div><small>${t('API Cost', 'ค่า API')}</small><strong>${cash(r.cost, false, 4)}</strong></div>
+          <div><small>${t('Win / PF', 'ชนะ / PF')}</small><strong>${r.winRate !== null ? r.winRate + '%' : '—'} · ${r.profitFactor ?? '—'}</strong></div>
+          <div class="total"><small>${t('Net after API', 'สุทธิหลังหัก API')}</small><strong class="${r.net >= 0 ? 'up' : 'down'}">${cash(r.net)}</strong></div>
+        </article>`,
+      )
+      .join('')
   }
-  const approved=state==='approved'
-  $('#allowed').hidden=!configured;$('#accessError').hidden=configured
-  $('#reason').textContent=state==='loading'?messages.loading:messages.offline
-  $('#accessTitle').textContent=configured?t('Continue to Exness','ไปยัง Exness'):t('Exness registration','สมัครบัญชี Exness')
-  $('#status').textContent=['pending','approved','declined'].includes(state)?messages[state]:''
-  const guidance=$('#handoffGuidance')
-  if(guidance){
-    guidance.hidden=!handoffSent||state==='approved'
-    $('#handoffNote').textContent=t(
-      'Exness opened in a new tab. After completing registration, return here and tap "Enter account number" to enter your MT5 login ID.',
-      'หน้าสมัคร Exness เปิดในแท็บใหม่แล้ว หลังสมัครเสร็จให้กลับมาหน้านี้และกด "กรอกเลขบัญชี" เพื่อระบุเลขล็อกอิน MT5 ของคุณ'
+}
+
+function renderMaster() {
+  const tel = telData?.telemetry
+  const stats = telData?.stats || { active_members: 0, total_signals: 0, last_hub_utc: null }
+  $('#statMembers').textContent = String(stats.active_members || 0)
+  $('#statSignals').textContent = String(stats.total_signals || 0)
+  $('#statsUpdated').textContent = stats.last_hub_utc
+    ? new Date(stats.last_hub_utc).toISOString().slice(11, 19) + ' UTC'
+    : t('Awaiting relay', 'รอ Relay ส่งข้อมูล')
+
+  if (!tel) {
+    $('#masterStatus').textContent = t('Awaiting relay push', 'รอ VPS ส่ง Telemetry')
+    $('#masterTop2').textContent = t('Active Copy: Strict Top-2', 'Active Copy: อันดับ 1–2')
+    return
+  }
+  $('#masterStatus').textContent = (telData.online ? 'ONLINE · ' : 'STALE · ') + new Date(tel.updated_utc).toISOString().slice(11, 19) + ' UTC'
+  $('#masterTop2').textContent = t('Active Copy: ', 'กำลังคัดลอก: ') + (tel.active_top2?.length ? tel.active_top2.join(' + ') : '—')
+  const pnlCls = tel.daily_pnl_pct >= 0 ? 'up' : 'down'
+  $('#masterMetrics').innerHTML = `
+    <div><small>Equity (USD)</small><strong>${cash(tel.equity_usd, false)}</strong></div>
+    <div><small>${t('Today P&L', 'วันนี้ P&L')}</small><strong class="${pnlCls}">${tel.daily_pnl_pct >= 0 ? '+' : ''}${tel.daily_pnl_pct.toFixed(2)}%</strong></div>
+    <div><small>${t('Open Trades', 'ไม้ที่เปิด')}</small><strong>${tel.open_positions_count}</strong></div>
+    <div><small>${t('Daily Guard', 'กันขาดทุน')}</small><strong>-${tel.max_daily_loss_pct}%/${t('day', 'วัน')}</strong></div>
+  `
+}
+
+function renderFeed() {
+  $$('.tabBtn').forEach((b) => {
+    const on = b.dataset.feed === activeFeed
+    b.classList.toggle('active', on)
+    b.setAttribute('aria-selected', String(on))
+  })
+  if (activeFeed === 'master') {
+    $('#chartCaption').textContent = t('Master Live Equity (Real Cent · USD)', 'กราฟ Equity ของ Master Live (บัญชีจริง Cent · USD)')
+    $('#feedCaption').textContent = t('Master Live Relay Summary', 'สรุป Telemetry ล่าสุดจาก Master Live')
+    const hist = telData?.history || []
+    const pts = hist.map((h) => Number(h.equity_usd))
+    const base = pts[0] ?? 100
+    $('#equityChart').innerHTML = buildLineChartSvg([{ color: '#46e8b6', values: pts }], base)
+    const tel = telData?.telemetry
+    $('#killFeedBody').innerHTML = tel
+      ? `<div class="feedItem"><strong>${escapeHtml(tel.account_label)}</strong><span>${t('Mode', 'โหมด')}: ${escapeHtml(tel.copier_mode)} · ${t('Multiplier', 'ตัวคูณ')}: ${tel.equity_multiplier}× · ${t('Open', 'เปิด')}: ${tel.open_positions_count}</span><small>${t('Updated', 'อัปเดต')}: ${escapeHtml(tel.updated_utc)}</small></div>
+         <p class="tiny mutedChart">${t('Individual client logins and secrets are never transmitted or shown publicly.', 'ไม่มีการส่งหรือเปิดเผยเลขบัญชี/รหัสผ่านบนหน้าสาธารณะ')}</p>`
+      : `<p class="tiny mutedChart">${t('Master Live history begins recording once relay_pusher.py connects from the VPS.', 'กราฟ Master Live จะเริ่มบันทึกจากข้อมูลจริงทันทีที่เชื่อมต่อ relay_pusher.py')}</p>`
+    return
+  }
+
+  $('#chartCaption').textContent = t('Demo Arena Equity (USD · $10,000 start)', 'กราฟ Equity ทีม Demo (เริ่ม $10,000)')
+  $('#feedCaption').textContent = t('Latest AI Decisions & Trades', 'การตัดสินใจ AI และไม้ล่าสุด')
+  if (!scores?.rows?.length) {
+    $('#equityChart').innerHTML = `<p class="tiny mutedChart">${t('Waiting for feed…', 'กำลังรอข้อมูลสด…')}</p>`
+    $('#killFeedBody').innerHTML = ''
+    return
+  }
+  const series = scores.rows.map((r) => ({ color: teams[r.id].color, values: r.history }))
+  $('#equityChart').innerHTML = buildLineChartSvg(series, 10000)
+
+  const rationaleHtml = scores.rows
+    .slice(0, 2)
+    .map(
+      (r) => `<div class="feedItem" style="border-left:3px solid ${teams[r.id].color}">
+        <div class="feedTop"><strong>#${r.rank} ${escapeHtml(r.id)} (${escapeHtml(r.action)})</strong><span class="${r.net >= 0 ? 'up' : 'down'}">${cash(r.net)}</span></div>
+        <small>${escapeHtml(r.positionText)}</small>
+        <p>${escapeHtml(r.rationale || t('Scanning market structure…', 'กำลังวิเคราะห์โครงสร้างตลาด…'))}</p>
+      </div>`,
     )
-    const fallbackBtn=guidance.querySelector('button[type="submit"]')
-    if(fallbackBtn)fallbackBtn.textContent=t("Didn't open? Open Exness in this tab",'หน้าต่างไม่เปิด? เปิด Exness ในแท็บนี้')
+    .join('')
+
+  const tradesHtml = (scores.recentTrades || [])
+    .slice(0, 5)
+    .map(
+      (tr) => `<div class="tradeChip">
+        <span>${escapeHtml(tr.provider || 'AI')} · <strong>${escapeHtml(tr.symbol)}</strong> ${escapeHtml(tr.side)} ${tr.volume}L</span>
+        <span class="${tr.pnl >= 0 ? 'up' : 'down'}">${cash(tr.pnl)} <small>${escapeHtml(tr.outcome)}</small></span>
+      </div>`,
+    )
+    .join('')
+
+  $('#killFeedBody').innerHTML = rationaleHtml + (tradesHtml ? `<div class="tradeList">${tradesHtml}</div>` : '')
+}
+
+function statusLabel(st) {
+  const map = {
+    active: t('Active · Approved', 'อนุมัติแล้ว · ใช้งานได้'),
+    pending_deposit: t('Waiting deposit >= $100 (auto-recheck active)', 'รอยืนยันยอดฝาก >= $100 (ระบบเช็กซ้ำอัตโนมัติ)'),
+    pending_ib: t('IB match pending (auto-recheck active)', 'รอรายงาน IB อัปเดต (ระบบเช็กซ้ำอัตโนมัติ)'),
+    pending_verification: t('Queued for verification (Fallback Queue)', 'อยู่ในคิวตรวจสอบ (Fallback Queue)'),
+    suspended: t('Suspended', 'ระงับชั่วคราว'),
+    declined: t('Declined', 'ไม่ผ่านการตรวจสอบ'),
   }
-  const acctInput=$('input[name="account"]')
-  if(acctInput)acctInput.placeholder=t('e.g. 123456789','เช่น 123456789')
-  label('#apply',approved?t('My access','สิทธิ์ของฉัน'):t('Enter account number','กรอกเลขบัญชี'))
-  $('#getKit').disabled=!approved
-  $('#getKit').textContent=approved?t('Download Gemini kit ↓','ดาวน์โหลดชุด Gemini ↓'):t('Verify to download','ตรวจสอบก่อนดาวน์โหลด')
-  $('#getKit').classList.toggle('gold',approved)
-  $('#feedback').textContent=messages[state]||messages.offline
-  $('#accountForm').hidden=approved||manual||state==='loading'
-  $('#verify').disabled=busy
-  $('#verification').textContent=messages[verification]||''
-  $('#verification').dataset.state=verification
-  $('#directKit').hidden=!approved
-  $('#manual').hidden=state!=='started'||busy
-  $('#manual').textContent=manual?t('Back to account verification','กลับไปตรวจเลขบัญชี'):t('Request manual review','ให้ผู้ดูแลตรวจสอบ')
-  $('#requestForm').hidden=!manual||state!=='started'
-  const showRecovery=!approved&&state!=='loading'&&state!=='started'
-  $('#recoveryNote').hidden=!showRecovery
-  $('#recoveryText').textContent=showRecovery?t('Automatic MT5 account verification above works in any browser — even if you registered in the YouTube in-app browser, switched browsers, or cleared cookies. Manual review (date + last 6 digits) requires the original browser session from Step 01 because it uses the registration cookie.','การตรวจเลขบัญชี MT5 อัตโนมัติด้านบนใช้ได้ในทุกเบราว์เซอร์ แม้สมัครผ่านเบราว์เซอร์ในแอป YouTube สลับเบราว์เซอร์ หรือล้างคุกกี้แล้ว ส่วนการขอให้ผู้ดูแลตรวจ (วันที่สมัคร + เลขท้าย 6 หลัก) ใช้ได้เฉพาะเบราว์เซอร์เดิมจากขั้นตอน 01 เพราะต้องใช้คุกกี้จากรอบสมัคร'):''
-  $('#recoveryAction').hidden=!['none','declined'].includes(state)
-  $('#erase').hidden=!erasable||busy
+  return map[st] || st
 }
-let lookup=0
-async function check(){
-  const task=++lookup
-  try{
-    const r=await fetch('/api/access',{cache:'no-store',signal:AbortSignal.timeout(8000)})
-    if(!r.ok)throw Error()
-    const d=await r.json()
-    if(task!==lookup)return
-    configured=d.configured===true;state=d.state;erasable=d.erasable
-  }catch{if(task!==lookup)return;state='offline';configured=false;erasable=false}
-  if(state!=='started')manual=false
-  if(state==='approved')verification=''
-  renderAccess()
+
+function renderPortal() {
+  const cfg = meState?.config || {}
+  const partnerReady = cfg.partnerConfigured === true
+  $('#allowed').hidden = !partnerReady
+  $('#accessError').hidden = partnerReady
+
+  if (cfg.copyStrategyConfigured && cfg.copyStrategyUrl) {
+    const a = $('#copyStrategyBtn')
+    a.href = cfg.copyStrategyUrl
+    a.target = '_blank'
+    a.rel = 'noopener noreferrer'
+    a.textContent = t('Open Exness Copy Trade ↗', 'เปิด Exness Copy Trade ↗')
+    $('#copyStrategyNote').textContent = t('Direct Exness Copy Trade link is live.', 'ลิงก์ Exness Copy Trade พร้อมใช้งานแล้ว')
+  }
+
+  const signedIn = meState?.authenticated === true
+  $('#portalAuth').hidden = signedIn
+  $('#portalMember').hidden = !signedIn
+  if (!signedIn) return
+
+  $('#memberEmail').textContent = meState.member?.email || ''
+  const accounts = meState.accounts || []
+  const hasActive = accounts.some((a) => a.status === 'active')
+  $('#downloadEaBtn').disabled = !hasActive
+  $('#downloadEaBtn').classList.toggle('gold', hasActive)
+  $('#downloadEaBtn').textContent = hasActive
+    ? t('Download AIArenaCopier.ex5 ↓', 'ดาวน์โหลด AIArenaCopier.ex5 ↓')
+    : t('Approve to download .ex5', 'รอการอนุมัติก่อนดาวน์โหลด .ex5')
+
+  if (!accounts.length) {
+    $('#accountsList').innerHTML = `<div class="panel muted">${t('No Exness account linked yet. Enter your MT5 login number in Step 02 above.', 'ยังไม่ได้ผูกบัญชี Exness กรุณากรอกเลขบัญชี MT5 ในขั้นที่ 02 ด้านบน')}</div>`
+    return
+  }
+
+  $('#accountsList').innerHTML = accounts
+    .map((a) => {
+      const active = a.status === 'active'
+      const eaBadge = a.ea_connected
+        ? `<span class="badge mintBadge">EA Connected</span>`
+        : `<span class="badge warnBadge">${t('EA Offline', 'EA ยังไม่เชื่อมต่อ')}</span>`
+      const keyTxt = a.has_license_key
+        ? `${t('Key ends with', 'คีย์ลงท้าย')}: ••••${escapeHtml(a.key_hint || '')}`
+        : t('No key issued yet — click Generate Key', 'ยังไม่ได้สร้างคีย์ — กดปุ่มสร้างคีย์')
+      return `<article class="panel accCard">
+        <div class="proofHead">
+          <strong>MT5 #${escapeHtml(a.exness_login)} · ${escapeHtml(a.account_type.toUpperCase())}</strong>
+          <span class="badge ${active ? 'mintBadge' : 'warnBadge'}">${escapeHtml(statusLabel(a.status))}</span>
+        </div>
+        <div class="accMeta">
+          <span>${t('Option', 'ระบบ')}: <strong>${a.service_path === 'exness_copy' ? 'Exness Copy Trade' : 'MT5 + VPS EA'}</strong></span>
+          <span>IB: <strong>${a.ib_verified ? 'Verified' : 'Pending'}</strong></span>
+          <span>API Dep: <strong>${cash(a.api_deposit_usd, false)}</strong></span>
+          <span>Postback Dep: <strong>${cash(a.postback_deposit_usd, false)}</strong></span>
+          <span>${t('Checks', 'จำนวนครั้งตรวจ')}: <strong>${a.verify_attempts}</strong></span>
+          ${active ? eaBadge : ''}
+        </div>
+        <div class="accActions">
+          ${
+            active
+              ? `<span class="tiny">${keyTxt}</span>
+                 <button type="button" class="btn gold sm" data-rotate="${a.id}">${a.has_license_key ? t('Rotate Key', 'สร้างคีย์ใหม่') : t('Generate License Key', 'สร้าง License Key')}</button>`
+              : `<button type="button" class="btn ghost sm" data-recheck="${a.id}">${t('Recheck Now', 'ตรวจสอบอีกครั้ง')}</button>
+                 <span class="tiny">${a.next_check_at ? t('Auto-recheck scheduled', 'มีคิวตรวจซ้ำอัตโนมัติ') : t('Waiting manual review', 'รอแอดมินตรวจสอบ')}</span>`
+          }
+        </div>
+      </article>`
+    })
+    .join('')
+
+  $$('[data-recheck]').forEach((btn) => {
+    btn.onclick = async () => {
+      btn.disabled = true
+      $('#verifyMsg').textContent = t('Rechecking with Exness API + Postbacks…', 'กำลังตรวจสอบซ้ำผ่าน Exness API และ Postbacks…')
+      try {
+        const r = await fetch('/api/copier/recheck', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ account_id: Number(btn.dataset.recheck) }),
+        })
+        const d = await r.json()
+        if (d.license_key) showIssuedKey(d.license_key)
+        $('#verifyMsg').textContent = d.ok ? statusLabel(d.account?.status) : d.message || t('Try again later', 'โปรดลองอีกครั้ง')
+        await loadMe()
+      } catch {
+        $('#verifyMsg').textContent = t('Connection error', 'เชื่อมต่อไม่สำเร็จ')
+      } finally {
+        btn.disabled = false
+      }
+    }
+  })
+
+  $$('[data-rotate]').forEach((btn) => {
+    btn.onclick = async () => {
+      if (!confirm(t('Issue a new License Key? Any previous key stops working immediately.', 'สร้าง License Key ใหม่หรือไม่? คีย์เดิมจะใช้งานไม่ได้ทันที'))) return
+      btn.disabled = true
+      try {
+        const r = await fetch('/api/copier/license/rotate', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ account_id: Number(btn.dataset.rotate) }),
+        })
+        const d = await r.json()
+        if (d.ok && d.license_key) showIssuedKey(d.license_key)
+        await loadMe()
+      } finally {
+        btn.disabled = false
+      }
+    }
+  })
 }
-$('#startDemo').onclick=e=>{e.preventDefault();$('#partnerOpen').click()}
-if($('#mobileRegister'))$('#mobileRegister').onclick=()=>$('#partnerOpen').click()
-$('#retry').onclick=async()=>{$('#retry').disabled=true;await check();$('#retry').disabled=false}
-$('#partnerOpen').onclick=()=>{syncSourceInputs();$('#eligibility').checked=false;$('#register').disabled=true;$('#access').showModal()}
-$('#handoff').onsubmit=()=>{syncSourceInputs();handoffSent=true;$('#access').close();$('#demo').scrollIntoView();renderAccess();setTimeout(check,1400)}
-if($('#handoffFallback'))$('#handoffFallback').onsubmit=()=>{syncSourceInputs();handoffSent=true}
-$('#returningShortcut').onclick=()=>$('#apply').click()
-$('#recoveryAction').onclick=()=>{$('#request').close();$('#register-exness').scrollIntoView({behavior:'smooth',block:'center'});$('#partnerOpen').focus({preventScroll:true})}
-$('#apply').onclick=()=>{syncSourceInputs();manual=false;verification='';renderAccess();$('#request').showModal();check()}
-$('#request').addEventListener('close',()=>{$('#accountForm').reset();$('#requestForm').reset();syncSourceInputs()})
-$('#manual').onclick=()=>{manual=!manual;verification='';renderAccess()}
-$('#accountForm').onsubmit=async e=>{
-  e.preventDefault()
-  if(busy)return
-  syncSourceInputs()
-  busy=true;verification='checking';renderAccess()
-  try{
-    const form=e.target
-    const fields=new URLSearchParams(new FormData(form))
-    fields.set('source',activeSource)
-    const r=await fetch('/api/verify-account',{method:'POST',body:fields,signal:AbortSignal.timeout(12500),redirect:'error'})
-    const d=await r.json().catch(()=>({}))
-    if(r.ok&&d.state==='approved'){
-      await check()
-      if(state==='approved'){
-        form.reset()
-        verification=''
-      }else verification='cookies'
-    }else verification=['limited','unmatched'].includes(d.state)?d.state:'offline'
-  }catch{verification='offline'}
-  finally{busy=false;renderAccess()}
+
+function showIssuedKey(key) {
+  $('#newKeyValue').textContent = key
+  $('#newKeyBanner').hidden = false
+  $('#newKeyBanner').scrollIntoView({ behavior: 'smooth', block: 'center' })
 }
-$('#requestForm').onsubmit=async e=>{
-  e.preventDefault()
-  syncSourceInputs()
-  const form=e.target
-  $('#send').disabled=true
-  try{
-    const fields=new URLSearchParams(new FormData(form))
-    fields.set('source',activeSource)
-    const r=await fetch('/api/request',{method:'POST',body:fields})
-    if(!r.ok)throw Error()
-    form.reset();verification='';await check()
-  }catch{verification='failed';renderAccess()}
-  finally{$('#send').disabled=false}
+
+async function loadScores() {
+  try {
+    const r = await fetch('/api/scores', { signal: AbortSignal.timeout(8000) })
+    if (!r.ok) throw Error()
+    scores = await r.json()
+  } catch {
+    scores = null
+  }
+  renderStandings()
+  renderFeed()
 }
-if($('#download'))$('#download').onsubmit=()=>syncSourceInputs()
-if($('#directKit'))$('#directKit').onsubmit=()=>syncSourceInputs()
-$('#erase').onclick=async()=>{
-  if(!confirm(t('Delete this request and revoke any download access in this browser?','ลบคำขอและยกเลิกสิทธิ์ดาวน์โหลดในเบราว์เซอร์นี้หรือไม่')))return
-  try{
-    const r=await fetch('/api/erase',{method:'POST'})
-    if(!r.ok)throw Error()
-    verification='';await check()
-  }catch{verification='deletedError';renderAccess()}
+
+async function loadTelemetry() {
+  try {
+    const r = await fetch('/api/copier/master-telemetry', { signal: AbortSignal.timeout(8000) })
+    if (!r.ok) throw Error()
+    telData = await r.json()
+  } catch {
+    telData = null
+  }
+  renderMaster()
+  if (activeFeed === 'master') renderFeed()
 }
-startLanguage(()=>{
-  const lang=document.documentElement.lang
-  $('#memberLogin').href='/follow?mode=login&lang='+lang
-  $('#openTrial').href='/follow?lang='+lang
-  syncSourceInputs()
-  if(scores)render()
-  renderAccess()
+
+async function loadMe() {
+  try {
+    const r = await fetch('/api/me', { cache: 'no-store', signal: AbortSignal.timeout(8000) })
+    if (!r.ok) throw Error()
+    meState = await r.json()
+  } catch {
+    meState = { authenticated: false, config: {} }
+  }
+  renderPortal()
+}
+
+// UI Events
+$$('.tabBtn').forEach((btn) => {
+  btn.onclick = () => {
+    activeFeed = btn.dataset.feed
+    renderFeed()
+  }
 })
-check().then(()=>{if(location.hash==='#register-exness'&&!$('#access').open)$('#partnerOpen').click()})
+
+$$('[data-close]').forEach((b) => (b.onclick = () => b.closest('dialog').close()))
+$$('.watch').forEach((btn) => {
+  btn.onclick = () => {
+    const frame = document.createElement('iframe')
+    frame.src = 'https://www.youtube-nocookie.com/embed/4cNRzbFPfe4?autoplay=1&playsinline=1&rel=0'
+    frame.title = 'AI Arena Live on YouTube'
+    frame.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen'
+    frame.allowFullscreen = true
+    $('#player').replaceChildren(frame)
+    $('#video').showModal()
+  }
+})
+$('#video').addEventListener('close', () => $('#player').replaceChildren())
+
+$('#eligibility').onchange = () => { $('#registerBtn').disabled = !$('#eligibility').checked }
+$('#partnerOpen').onclick = () => {
+  $('#eligibility').checked = false
+  $('#registerBtn').disabled = true
+  $('#handoffPath').value = 'mt5_vps_ea'
+  $('#access').showModal()
+}
+$('#handoff').onsubmit = () => { $('#access').close() }
+
+$('#copyKeyBtn').onclick = async () => {
+  const txt = $('#newKeyValue').textContent
+  if (!txt) return
+  try {
+    await navigator.clipboard.writeText(txt)
+    $('#copyKeyBtn').textContent = t('Copied!', 'คัดลอกแล้ว!')
+  } catch { /* fallback: selectable code block */ }
+}
+
+$('#otpRequestForm').onsubmit = async (e) => {
+  e.preventDefault()
+  const f = new FormData(e.target)
+  const email = String(f.get('email') || '').trim()
+  $('#otpSendBtn').disabled = true
+  $('#otpRequestMsg').textContent = t('Sending code…', 'กำลังส่งรหัส…')
+  try {
+    const r = await fetch('/api/auth/request', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        email,
+        terms_accepted: f.get('terms') === 'on',
+        newsletter_opt_in: f.get('newsletter') === 'on',
+        marketing_opt_in: f.get('marketing') === 'on',
+        lang: currentLang(),
+      }),
+    })
+    const d = await r.json()
+    if (r.ok && d.ok) {
+      $('#otpVerifyForm').elements.email.value = email
+      $('#otpRequestMsg').textContent = d.sent
+        ? t('Sent! Check your inbox for the 6-digit OTP or Magic Link.', 'ส่งสำเร็จ! กรุณาตรวจอีเมลเพื่อดูรหัส OTP 6 หลักหรือ Magic Link')
+        : t('Code generated (email delivery provider not configured yet — ask admin).', 'สร้างรหัสแล้ว (ยังไม่ได้ตั้งค่าผู้ส่งอีเมล — กรุณาตั้งค่า RESEND_API_KEY)')
+    } else {
+      $('#otpRequestMsg').textContent = d.message || t('Could not send code.', 'ส่งรหัสไม่สำเร็จ')
+    }
+  } catch {
+    $('#otpRequestMsg').textContent = t('Connection error.', 'เชื่อมต่อไม่สำเร็จ')
+  } finally {
+    $('#otpSendBtn').disabled = false
+  }
+}
+
+$('#otpVerifyForm').onsubmit = async (e) => {
+  e.preventDefault()
+  const f = new FormData(e.target)
+  $('#otpVerifyBtn').disabled = true
+  $('#otpVerifyMsg').textContent = t('Verifying…', 'กำลังตรวจสอบ…')
+  try {
+    const r = await fetch('/api/auth/verify', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        email: String(f.get('email') || '').trim(),
+        code: String(f.get('code') || '').trim(),
+      }),
+    })
+    const d = await r.json()
+    if (r.ok && d.ok) {
+      e.target.reset()
+      $('#otpRequestForm').reset()
+      $('#otpVerifyMsg').textContent = ''
+      await loadMe()
+    } else {
+      $('#otpVerifyMsg').textContent = d.message || t('Invalid or expired code.', 'รหัสไม่ถูกต้องหรือหมดอายุ')
+    }
+  } catch {
+    $('#otpVerifyMsg').textContent = t('Connection error.', 'เชื่อมต่อไม่สำเร็จ')
+  } finally {
+    $('#otpVerifyBtn').disabled = false
+  }
+}
+
+$('#verifyAccountForm').onsubmit = async (e) => {
+  e.preventDefault()
+  const f = new FormData(e.target)
+  $('#verifySubmitBtn').disabled = true
+  $('#verifyMsg').textContent = t('Running 3-layer Auto-Approve check…', 'กำลังตรวจ Auto-Approve 3 ชั้น (IB + ยอดฝาก)…')
+  try {
+    const r = await fetch('/api/copier/verify', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        exness_login: String(f.get('exness_login') || '').trim(),
+        service_path: String(f.get('service_path') || 'mt5_vps_ea'),
+        account_type: String(f.get('account_type') || 'cent'),
+        consent: f.get('consent') === 'on',
+      }),
+    })
+    const d = await r.json()
+    if (r.ok && d.ok) {
+      if (d.license_key) showIssuedKey(d.license_key)
+      $('#verifyMsg').textContent = statusLabel(d.account?.status)
+      e.target.reset()
+      await loadMe()
+    } else {
+      $('#verifyMsg').textContent = d.message || t('Could not verify account.', 'ไม่สามารถตรวจสอบบัญชีได้')
+    }
+  } catch {
+    $('#verifyMsg').textContent = t('Connection error.', 'เชื่อมต่อไม่สำเร็จ')
+  } finally {
+    $('#verifySubmitBtn').disabled = false
+  }
+}
+
+$('#logoutBtn').onclick = async () => {
+  await fetch('/api/auth/logout', { method: 'POST' })
+  $('#newKeyBanner').hidden = true
+  $('#newKeyValue').textContent = ''
+  await loadMe()
+}
+
+$('#eraseBtn').onclick = async () => {
+  if (!confirm(t('Delete your member profile, linked accounts, and revoke all License Keys?', 'ลบโปรไฟล์สมาชิก บัญชีที่ผูกไว้ และยกเลิก License Key ทั้งหมดหรือไม่?'))) return
+  await fetch('/api/copier/erase', { method: 'POST' })
+  $('#newKeyBanner').hidden = true
+  $('#newKeyValue').textContent = ''
+  await loadMe()
+}
+
+startLanguage(() => {
+  renderStandings()
+  renderMaster()
+  renderFeed()
+  renderPortal()
+})
+
+loadScores()
+loadTelemetry()
+loadMe()
+setInterval(loadScores, 30000)
+setInterval(loadTelemetry, 20000)

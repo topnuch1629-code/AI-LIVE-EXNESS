@@ -1,45 +1,99 @@
-export const teams={
-  Claude:{host:'Cole',color:'#ff9a70'}, OpenAI:{host:'Miller',color:'#4aefc0'},
-  Gemini:{host:'Kin',color:'#78c6ff'}, Grok:{host:'Jane',color:'#ce9aff'}
+export const teams = {
+  Claude: { host: 'Cole', color: '#ff9a70' },
+  OpenAI: { host: 'Miller', color: '#4aefc0' },
+  Gemini: { host: 'Kin', color: '#78c6ff' },
+  Grok: { host: 'Jane', color: '#ce9aff' },
 }
-export const current=(stamp,now=Date.now())=>Number.isFinite(stamp)&&stamp>now-120000&&stamp<=now+20000
-export function leaderboard(data) {
-  const stamp=Date.parse(data.updated_at_utc)
-  if (!Number.isFinite(stamp)||data.bots.length!==4||new Set(data.bots.map(b=>b.id)).size!==4) throw Error('Incomplete feed')
-  const all=data.bots.map(b=>{
-    if(!Object.hasOwn(teams,b.id)||![b.balance,b.floating,b.apiTotal].every(Number.isFinite)||b.apiTotal<0)throw Error('Invalid team')
-    const gross=Math.round((b.balance+b.floating-10000)*100)/100
-    const cost=Math.round(b.apiTotal*10000)/10000
-    const net=Math.round((gross-cost)*100)/100
-    if(![net,gross,cost].every(Number.isFinite))throw Error('Invalid amount')
-    const row={id:b.id,gross,cost,net}
-    if(typeof b.model==='string'&&b.model.trim())row.model=b.model.trim()
-    if(Number.isFinite(b.apiToday)&&b.apiToday>=0)row.apiToday=Math.round(b.apiToday*10000)/10000
-    if(Number.isFinite(b.apiCap)&&b.apiCap>0)row.apiCap=Math.round(b.apiCap*10000)/10000
-    if(Number.isInteger(b.wins)&&b.wins>=0)row.wins=b.wins
-    if(Number.isInteger(b.losses)&&b.losses>=0)row.losses=b.losses
-    if(Number.isInteger(b.entries)&&b.entries>=0)row.entries=b.entries
-    if(Number.isInteger(b.cycles)&&b.cycles>=0)row.cycles=b.cycles
-    if(Number.isFinite(b.profitFactor)&&b.profitFactor>=0)row.profitFactor=Math.round(b.profitFactor*100)/100
-    if(Number.isFinite(b.bestTrade))row.bestTrade=Math.round(b.bestTrade*100)/100
-    if(Array.isArray(b.openPositions))row.openPositions=b.openPositions.length
-    if(typeof b.budgetMode==='string'&&b.budgetMode.trim())row.budgetMode=b.budgetMode.trim()
-    return row
+
+export const current = (stamp, now = Date.now()) =>
+  Number.isFinite(stamp) && stamp > now - 120000 && stamp <= now + 20000
+
+export function arenaSnapshot(data) {
+  const stamp = Date.parse(data?.updated_at_utc)
+  if (!Number.isFinite(stamp) || !Array.isArray(data?.bots) || data.bots.length !== 4 || new Set(data.bots.map((b) => b.id)).size !== 4) {
+    throw Error('Incomplete feed')
+  }
+  const all = data.bots.map((b) => {
+    if (
+      !Object.hasOwn(teams, b.id) ||
+      ![b.balance, b.floating, b.apiTotal].every(Number.isFinite) ||
+      b.apiTotal < 0 ||
+      (b.history?.length && b.history[0] !== 10000)
+    ) {
+      throw Error('Invalid team')
+    }
+    const gross = Math.round((b.balance + b.floating - 10000) * 100) / 100
+    const cost = Math.round(b.apiTotal * 10000) / 10000
+    const net = Math.round((gross - cost) * 100) / 100
+    if (![net, gross, cost].every(Number.isFinite)) throw Error('Invalid amount')
+    const wins = Number.isFinite(b.wins) ? Math.max(0, Math.round(b.wins)) : 0
+    const losses = Number.isFinite(b.losses) ? Math.max(0, Math.round(b.losses)) : 0
+    const entries = wins + losses
+    const winRate = entries > 0 ? Math.round((wins / entries) * 1000) / 10 : null
+    const history = Array.isArray(b.history)
+      ? b.history.filter(Number.isFinite).slice(-60)
+      : [10000, Math.round((b.balance + b.floating) * 100) / 100]
+    return {
+      id: b.id,
+      model: String(b.model || '').slice(0, 48),
+      gross,
+      cost,
+      net,
+      equity: Math.round((b.balance + b.floating) * 100) / 100,
+      wins,
+      losses,
+      winRate,
+      profitFactor: Number.isFinite(b.profitFactor) ? Math.round(b.profitFactor * 100) / 100 : null,
+      positionText: String(b.positionText || '').slice(0, 80),
+      action: String(b.action || 'WAIT').slice(0, 16),
+      rationale: String(b.rationale || '').slice(0, 420),
+      history,
+    }
   })
-  return {stamp,total:all.length,rows:all.filter(b=>b.net>0).sort((a,b)=>b.net-a.net)}
+
+  const ranked = all.sort((a, b) => b.net - a.net).map((row, idx) => ({
+    ...row,
+    rank: idx + 1,
+    activeCopy: idx < 2,
+  }))
+
+  const recentTrades = Array.isArray(data.recent_trades)
+    ? data.recent_trades.slice(0, 12).map((tr) => ({
+        provider: String(tr?.provider || '').slice(0, 32),
+        symbol: String(tr?.symbol || '').slice(0, 20),
+        side: String(tr?.side || '').toUpperCase().slice(0, 8),
+        volume: Number.isFinite(tr?.volume) ? tr.volume : 0,
+        pnl: Number.isFinite(tr?.pnl) ? Math.round(tr.pnl * 100) / 100 : 0,
+        outcome: String(tr?.outcome || '').toUpperCase().slice(0, 12),
+        time_utc: String(tr?.time_utc || '').slice(0, 24),
+      }))
+    : []
+
+  return {
+    stamp,
+    total: ranked.length,
+    engineVersion: String(data.engine_version || '').slice(0, 24),
+    activeTop2: ranked.slice(0, 2).map((r) => r.id),
+    rows: ranked,
+    recentTrades,
+  }
 }
-export const cash=(v,signed=true,digits=2)=>(signed&&v>0?'+':'')+'$'+v.toLocaleString('en-US',{minimumFractionDigits:digits,maximumFractionDigits:digits})
-export const youtube={
-  channelId:'UC7IaMxOwBeU3-cH1epua3oQ',
-  videoId:'4cNRzbFPfe4',
-  liveUrl:'https://www.youtube.com/channel/UC7IaMxOwBeU3-cH1epua3oQ/live',
-  watchUrl:'https://www.youtube.com/watch?v=4cNRzbFPfe4',
-  embedUrl:'https://www.youtube-nocookie.com/embed/4cNRzbFPfe4?autoplay=1&playsinline=1&rel=0'
+
+export function cash(v, signed = true, digits = 2) {
+  const n = Number(v || 0)
+  const abs = Math.abs(n).toLocaleString('en-US', {
+    minimumFractionDigits: digits,
+    maximumFractionDigits: digits,
+  })
+  if (n < 0) return '-$' + abs
+  return (signed && n > 0 ? '+' : '') + '$' + abs
 }
-export const attributionSources=['yt-live','yt-desc','google','guide','replay','direct','other']
-export function normalizeSource(raw){
-  if(typeof raw!=='string')return 'direct'
-  const clean=raw.trim().toLowerCase()
-  if(!clean)return 'direct'
-  return attributionSources.includes(clean)?clean:'other'
+
+export function escapeHtml(str) {
+  return String(str ?? '')
+    .replaceAll('&', '&amp;')
+    .replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;')
+    .replaceAll('"', '&quot;')
+    .replaceAll("'", '&#39;')
 }

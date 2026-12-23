@@ -158,7 +158,7 @@ test('member reads never fetch the feed, scores still use one GET if snapshot st
     let job
     const r=await scores(new Request(origin+'/api/scores'),{waitUntil(p){job=p;throw Error()}})
     assert.equal(r.status,200)
-    assert.deepEqual((await r.json()).rows,[])
+    assert.equal((await r.json()).rows.length,4)
     assert.equal(calls,1)
     assert.ok(job)
     await job

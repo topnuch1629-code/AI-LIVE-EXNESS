@@ -1,0 +1,269 @@
+import { evaluateCopierAccount } from '../lib/auto-approve.mjs'
+import { loadEaBinary } from '../lib/ea-store.mjs'
+import { getRepo } from '../lib/db.mjs'
+import { getConfig } from '../lib/env.mjs'
+import {
+  ACCOUNT_RE,
+  PRIVATE_HEADERS,
+  buildSessionCookie,
+  errJson,
+  generateLicenseKey,
+  ipHash,
+  json,
+  randomToken,
+  readJsonLimited,
+  sameOrigin,
+  sha256Hex,
+} from '../lib/http.mjs'
+import { getAuthenticatedMember } from './auth.mjs'
+
+function safeAccount(row, now = Date.now()) {
+  const lastSeenMs = row.last_seen_at ? Date.parse(row.last_seen_at) : 0
+  return {
+    id: row.id,
+    exness_login: row.exness_login,
+    account_type: row.account_type,
+    service_path: row.service_path,
+    ib_verified: Boolean(row.ib_verified),
+    api_deposit_usd: Number(row.api_deposit_usd || 0),
+    postback_deposit_usd: Number(row.postback_deposit_usd || 0),
+    min_deposit_verified: Boolean(row.min_deposit_verified),
+    status: row.status,
+    has_license_key: Boolean(row.license_key_hash),
+    key_hint: row.key_hint || null,
+    key_issued_at: row.key_issued_at || null,
+    ea_connected: Boolean(lastSeenMs && now - lastSeenMs < 120_000),
+    last_seen_at: row.last_seen_at || null,
+    ea_version: row.ea_version || null,
+    verify_attempts: Number(row.verify_attempts || 0),
+    last_checked_at: row.last_checked_at || null,
+    next_check_at: row.next_check_at || null,
+    last_verify_error: row.last_verify_error || null,
+    updated_at: row.updated_at,
+  }
+}
+
+export async function handleCopierMember(req, ctx = {}, { repo = getRepo(), env, send = fetch, blobStore, now = Date.now() } = {}) {
+  const cfg = getConfig(env)
+  if (!cfg.sessionReady) return errJson('Session key not configured', 503, 'not_configured')
+
+  const url = new URL(req.url)
+  const path = url.pathname
+  const nowIso = new Date(now).toISOString()
+
+  if (req.method !== 'POST' || !sameOrigin(req)) return errJson('Forbidden', 403, 'forbidden')
+
+  // Public IB handoff (records click_id linked to member if signed in)
+  if (path === '/api/register') {
+    if (!cfg.partnerConfigured) return errJson('Partner link not configured', 503, 'not_configured')
+    let eligible = ''
+    let servicePath = 'mt5_vps_ea'
+    const ct = (req.headers.get('content-type') || '').toLowerCase()
+    if (ct.includes('application/json')) {
+      const b = await readJsonLimited(req, 4096)
+      eligible = b.eligible === true || b.eligible === 'yes' ? 'yes' : ''
+      if (b.service_path === 'exness_copy') servicePath = 'exness_copy'
+    } else {
+      const form = await req.formData()
+      eligible = String(form.get('eligible') || '')
+      if (form.get('service_path') === 'exness_copy') servicePath = 'exness_copy'
+    }
+    if (eligible !== 'yes') return errJson('Eligibility confirmation required', 400, 'eligibility_required')
+
+    const auth = await getAuthenticatedMember(req, { repo, cfg, now })
+    const clickId = 'ck_' + randomToken(16)
+    await repo.recordReferralClick({
+      clickId,
+      memberId: auth?.member?.id ?? null,
+      partnerCode: cfg.partnerCode,
+      servicePath,
+      nowIso,
+    })
+
+    const target = new URL(cfg.partnerUrl)
+    target.searchParams.set('clickid', clickId)
+
+    return new Response(null, {
+      status: 303,
+      headers: {
+        ...PRIVATE_HEADERS,
+        Location: target.toString(),
+        'Referrer-Policy': 'no-referrer',
+      },
+    })
+  }
+
+  // All remaining routes require an authenticated member session
+  const auth = await getAuthenticatedMember(req, { repo, cfg, now })
+  if (!auth) return errJson('Sign in required', 401, 'unauthorized')
+  const { member, sidHash } = auth
+
+  if (path === '/api/copier/download') {
+    const accounts = await repo.listCopierAccountsByMember(member.id)
+    const active = accounts.some((a) => a.status === 'active')
+    if (!active) return errJson('Active approved account required', 403, 'not_approved')
+    const ea = await loadEaBinary({ blobStore })
+    if (!ea) return errJson('EA binary not uploaded yet — upload via /review.html', 503, 'ea_unavailable')
+    return new Response(ea.buffer, {
+      status: 200,
+      headers: {
+        ...PRIVATE_HEADERS,
+        'Content-Type': 'application/octet-stream',
+        'Content-Disposition': `attachment; filename="${ea.filename}"`,
+        'X-EA-SHA256': ea.sha256,
+        'X-EA-Source': ea.source,
+      },
+    })
+  }
+
+  if (path === '/api/copier/erase') {
+    await repo.deleteSession(sidHash)
+    await repo.deleteMember(member.id)
+    return json({ ok: true, removed: true }, 200, { 'Set-Cookie': buildSessionCookie(url, '', 0) })
+  }
+
+  let body
+  try {
+    body = await readJsonLimited(req, 4096)
+  } catch (err) {
+    return errJson(err?.status === 413 ? 'Payload too large' : 'Invalid JSON', err?.status || 400, 'bad_json')
+  }
+
+  if (path === '/api/copier/verify') {
+    const login = String(body.exness_login || '').trim()
+    const accountType = body.account_type === 'standard' ? 'standard' : 'cent'
+    const servicePath = body.service_path === 'exness_copy' ? 'exness_copy' : 'mt5_vps_ea'
+    if (!ACCOUNT_RE.test(login)) return errJson('Invalid Exness MT5 account number', 400, 'invalid_login')
+    if (body.consent !== true) return errJson('Verification consent required', 400, 'consent_required')
+
+    const bucket = ipHash(cfg.sessionKey, ctx)
+    const allowed = await repo.checkRateLimit(bucket.hash, 10, bucket.expiresAt)
+    if (!allowed) return json({ ok: false, error: 'rate_limited' }, 429, { 'Retry-After': '900' })
+
+    const latestClick = await repo.getLatestClickForMember(member.id)
+    const { row, created } = await repo.createOrGetCopierAccount({
+      memberId: member.id,
+      exnessLogin: login,
+      clickId: latestClick?.click_id || null,
+      accountType,
+      servicePath,
+      nowIso,
+    })
+
+    // Prevent another member from hijacking an already-claimed Exness account login
+    if (row.member_id !== member.id) {
+      return errJson('This trading account number is already linked to another member.', 409, 'conflict')
+    }
+
+    if (created) {
+      await repo.recordConsentEvent({
+        memberId: member.id,
+        email: member.email,
+        signupMethod: member.signup_method,
+        termsAccepted: true,
+        newsletterOptIn: member.newsletter_opt_in,
+        marketingOptIn: member.marketing_opt_in,
+        termsVersion: member.terms_version,
+        event: 'account_submitted',
+        nowIso,
+      })
+    }
+
+    const ev = await evaluateCopierAccount({
+      repo,
+      cfg,
+      accountRow: row,
+      member,
+      actor: 'auto_api',
+      issueKeyNow: true,
+      send,
+      now,
+    })
+
+    return json({
+      ok: true,
+      outcome: ev.outcome,
+      account: safeAccount(ev.account, now),
+      license_key: ev.plaintextLicenseKey, // returned ONCE if newly auto-approved
+      min_deposit_usd: cfg.minDepositUsd,
+    })
+  }
+
+  if (path === '/api/copier/recheck') {
+    const accountId = Number(body.account_id)
+    if (!Number.isInteger(accountId) || accountId <= 0) return errJson('Invalid account_id', 400, 'invalid_account')
+    const row = await repo.getCopierAccountById(accountId)
+    if (!row || row.member_id !== member.id) return errJson('Account not found', 404, 'not_found')
+
+    const bucket = ipHash(cfg.sessionKey, ctx)
+    const allowed = await repo.checkRateLimit(bucket.hash, 10, bucket.expiresAt)
+    if (!allowed) return json({ ok: false, error: 'rate_limited' }, 429, { 'Retry-After': '900' })
+
+    const ev = await evaluateCopierAccount({
+      repo,
+      cfg,
+      accountRow: row,
+      member,
+      actor: 'member',
+      issueKeyNow: true,
+      send,
+      now,
+    })
+    return json({
+      ok: true,
+      outcome: ev.outcome,
+      account: safeAccount(ev.account, now),
+      license_key: ev.plaintextLicenseKey,
+      min_deposit_usd: cfg.minDepositUsd,
+    })
+  }
+
+  if (path === '/api/copier/license/rotate') {
+    const accountId = Number(body.account_id)
+    if (!Number.isInteger(accountId) || accountId <= 0) return errJson('Invalid account_id', 400, 'invalid_account')
+    const row = await repo.getCopierAccountById(accountId)
+    if (!row || row.member_id !== member.id) return errJson('Account not found', 404, 'not_found')
+    if (row.status !== 'active') return errJson('Account must be active first', 403, 'not_active')
+
+    const plaintext = generateLicenseKey()
+    const updated = await repo.updateCopierAccount(row.id, {
+      license_key_hash: sha256Hex(plaintext),
+      key_hint: plaintext.slice(-4),
+      key_issued_at: nowIso,
+      updated_at: nowIso,
+    })
+    await repo.logAudit({
+      copierAccountId: row.id,
+      actor: 'member',
+      action: 'license_rotated',
+      evidenceJson: { key_hint: updated.key_hint },
+      nowIso,
+    })
+    return json({
+      ok: true,
+      license_key: plaintext,
+      account: safeAccount(updated, now),
+    })
+  }
+
+  return errJson('Not found', 404, 'not_found')
+}
+
+export default async function copierMember(req, ctx) {
+  try {
+    return await handleCopierMember(req, ctx)
+  } catch {
+    return errJson('Internal error', 503, 'unavailable')
+  }
+}
+
+export const config = {
+  path: [
+    '/api/register',
+    '/api/copier/verify',
+    '/api/copier/recheck',
+    '/api/copier/license/rotate',
+    '/api/copier/download',
+    '/api/copier/erase',
+  ],
+}

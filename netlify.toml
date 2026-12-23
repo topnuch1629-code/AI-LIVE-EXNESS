@@ -1,7 +1,7 @@
 "$schema" = "https://open-api.netlify.com/netlify.schema.json"
 
 [build]
-  command = "npm test"
+  command = "python3 scripts/package.py --optional && npm test"
   publish = "public"
   functions = "netlify/functions"
 
@@ -11,9 +11,7 @@
 [functions]
   node_bundler = "esbuild"
 
-# Redirect public HTML pages on the default Netlify subdomain to ai-arena.live
-# while keeping /api/*, /.netlify/identity/*, /follow*, /review*, static assets,
-# and Google verification files served directly on ai-arena-trades.netlify.app.
+# Preserve existing ai-arena-trades.netlify.app -> ai-arena.live 301 redirects (PR #9)
 [[redirects]]
   from = "https://ai-arena-trades.netlify.app/"
   to = "https://ai-arena.live/"
