@@ -360,16 +360,46 @@ export function createPostgresRepo(db = getDatabase()) {
       return { inserted: false, conflict: !same.length }
     },
 
-    async listSignalsSince(sinceSeqId, limit = 50, openAfter = null, nowIso = null) {
+    async signalBySeq(seq) {
+      const [row] = await sql`SELECT payload_json FROM copier_signals WHERE seq_id = ${seq}`
+      return typeof row?.payload_json === 'string' ? JSON.parse(row.payload_json) : row?.payload_json
+    },
+    async recordMasterFill(seq, ref, filled, confirmed) {
       const rows = await sql`
-        SELECT payload_json FROM copier_signals
-        WHERE seq_id > ${sinceSeqId}
-          AND (event <> 'OPEN' OR ${openAfter}::timestamptz IS NULL
-               OR ts_utc BETWEEN ${openAfter}::timestamptz AND ${nowIso}::timestamptz)
-        ORDER BY seq_id ASC
+        INSERT INTO copier_master_fills (seq_id, fill_ref, filled_at, confirmed_at)
+        VALUES (${seq}, ${ref}, ${filled}, ${confirmed})
+        ON CONFLICT DO NOTHING RETURNING seq_id
+      `
+      if (rows.length) return { inserted: true }
+      const same = await sql`SELECT 1 FROM copier_master_fills
+          WHERE seq_id = ${seq} AND fill_ref = ${ref} AND filled_at = ${filled}`
+      return { inserted: false, conflict: !same.length }
+    },
+    async listSignalsSince(sinceSeqId, limit = 50, openAfter = null, nowIso = null, accountId = null) {
+      const rows = await sql`
+        SELECT s.payload_json, f.seq_id IS NOT NULL AS master_filled FROM copier_signals s
+        LEFT JOIN copier_master_fills f ON f.seq_id = s.seq_id
+        LEFT JOIN LATERAL (
+          SELECT o.seq_id FROM copier_signals o
+          WHERE s.event IN ('MODIFY','REDUCE','CLOSE') AND o.event = 'OPEN'
+            AND o.seq_id < s.seq_id AND o.provider = s.provider
+            AND o.payload_json->>'demo_position_id' = s.payload_json->>'demo_position_id'
+          ORDER BY o.seq_id LIMIT 1
+        ) origin ON true
+        WHERE s.seq_id > ${sinceSeqId}
+          AND (s.event <> 'OPEN' OR (f.seq_id IS NOT NULL AND
+               s.ts_utc BETWEEN ${openAfter}::timestamptz AND ${nowIso}::timestamptz))
+          -- Ignore management of a skipped opening. Preserve pre-feed positions
+          -- and dispatches claimed before the receipt requirement was installed.
+          AND (origin.seq_id IS NULL
+            OR EXISTS (SELECT 1 FROM copier_master_fills mf WHERE mf.seq_id = origin.seq_id)
+            OR EXISTS (SELECT 1 FROM copier_delivery_claims c WHERE c.copier_account_id = ${accountId}
+              AND c.delivery_key = 'open-' || (s.payload_json->>'demo_position_id')))
+        ORDER BY s.seq_id ASC
         LIMIT ${limit}
       `
-      return rows.map((r) => (typeof r.payload_json === 'string' ? JSON.parse(r.payload_json) : r.payload_json))
+      return rows.map(r => ({ ...(typeof r.payload_json === 'string' ? JSON.parse(r.payload_json) : r.payload_json),
+        master_filled: r.master_filled === true }))
     },
 
     async saveTelemetry(tel, nowIso) {
@@ -467,6 +497,8 @@ export function createMemoryRepo() {
   const accounts = []
   const audits = []
   const signals = new Map()
+  const fills = new Map()
+  const claimed = new Set()
   const telemetry = []
   const rates = new Map()
 
@@ -734,7 +766,16 @@ export function createMemoryRepo() {
     async logAudit({ copierAccountId, actor, action, evidenceJson, nowIso }) {
       audits.push({ id: seqAudit++, copier_account_id: copierAccountId ?? null, actor, action, evidence_json: evidenceJson || {}, created_at: nowIso })
     },
-    reserveDeliveries: memoryDelivery(accounts, signals),
+    reserveDeliveries: memoryDelivery(accounts, signals, fills, claimed),
+    async signalBySeq(seq) { return signals.get(seq) },
+    async recordMasterFill(seq, ref, filled) {
+      for (const [id, existing] of fills) {
+        if (id !== seq && existing.ref !== ref) continue
+        return { inserted: false, conflict: id !== seq || existing.ref !== ref || existing.filled !== filled }
+      }
+      fills.set(seq, { ref, filled })
+      return { inserted: true }
+    },
     async insertSignal(sig, nowIso) {
       for (const existing of signals.values()) {
         if (existing.seq_id !== sig.seq_id && existing.signal_id !== sig.signal_id) continue
@@ -744,12 +785,18 @@ export function createMemoryRepo() {
       signals.set(sig.seq_id, { ...sig, _created_at: nowIso })
       return { inserted: true }
     },
-    async listSignalsSince(sinceSeqId, limit = 50, openAfter = null, nowIso = null) {
-      return [...signals.values()]
-        .filter((s) => s.seq_id > sinceSeqId && (s.event !== 'OPEN' || !openAfter ||
-          (s.ts_utc >= openAfter && s.ts_utc <= nowIso)))
-        .sort((a, b) => a.seq_id - b.seq_id)
+    async listSignalsSince(sinceSeqId, limit = 50, openAfter = null, nowIso = null, accountId = null) {
+      const ordered = [...signals.values()].sort((a, b) => a.seq_id - b.seq_id)
+      return ordered.filter(s => {
+        if (s.seq_id <= sinceSeqId) return false
+        if (s.event === 'OPEN') return fills.has(s.seq_id) && s.ts_utc >= openAfter && s.ts_utc <= nowIso
+        if (!['MODIFY','REDUCE','CLOSE'].includes(s.event)) return true
+        const origin = ordered.find(o => o.event === 'OPEN' && o.seq_id < s.seq_id &&
+          o.provider === s.provider && o.demo_position_id === s.demo_position_id)
+        return !origin || fills.has(origin.seq_id) || claimed.has(accountId + '/open-' + s.demo_position_id)
+      })
         .slice(0, limit)
+        .map(s => ({ ...s, master_filled: fills.has(s.seq_id) }))
     },
     async saveTelemetry(tel, nowIso) {
       telemetry.push({ id: seqTel++, payload_json: tel, equity_usd: tel.equity_usd, daily_pnl_pct: tel.daily_pnl_pct, updated_at: tel.updated_utc, created_at: nowIso })

@@ -1,4 +1,4 @@
-import { sourceReady, eligibleOpen } from '../lib/member-signals.mjs'
+import { sourceReady, eligibleOpen, OPEN_TTL_MS } from '../lib/member-signals.mjs'
 import { canUseEa } from '../lib/access.mjs'
 import { getRepo } from '../lib/db.mjs'
 import { ACCOUNT_RE, PRIVATE_HEADERS, errJson, json, sha256Hex } from '../lib/http.mjs'
@@ -43,13 +43,13 @@ export async function handleSignals(req, { repo = getRepo(), now = Date.now() } 
   const master = Number.isFinite(started) ? await repo.getLatestTelemetry().catch(() => null) : null
   const live = sourceReady(master, now)
   const openAfter = live
-    ? new Date(Math.max(started + 1, Date.parse(row.key_issued_at), now - 15_000))
+    ? new Date(Math.max(started + 1, Date.parse(row.key_issued_at), now - OPEN_TTL_MS))
     : new Date(now + 1)
   let rows = []
   let cursor = sinceSeq
   // A page of stale, rejected or previously claimed entries must not hide exits.
   while (!rows.length) {
-    const events = await repo.listSignalsSince(cursor, 50, openAfter.toISOString(), new Date(now).toISOString())
+    const events = await repo.listSignalsSince(cursor, 50, openAfter.toISOString(), new Date(now).toISOString(), row.id)
     const permitted = events.filter(ev => ev.event !== 'OPEN' || (live && eligibleOpen(ev, master)))
     if (permitted.length) {
       rows = await repo.reserveDeliveries(row, permitted, new Date(now).toISOString())

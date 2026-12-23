@@ -29,6 +29,7 @@ export function postgresDelivery(sql) {
         JOIN copier_signals s ON s.seq_id = b.seq
         WHERE s.event = 'REDUCE' OR (
           s.event = 'OPEN' AND a.signal_revision = ${account.signal_revision}
+          AND EXISTS (SELECT 1 FROM copier_master_fills f WHERE f.seq_id = s.seq_id)
           AND s.ts_utc > a.signal_started_at AND s.ts_utc >= a.key_issued_at
           AND NOT EXISTS (
             SELECT 1 FROM copier_signals prior
@@ -49,8 +50,7 @@ export function postgresDelivery(sql) {
   }
 }
 
-export function memoryDelivery(accounts, signals) {
-  const claimed = new Set()
+export function memoryDelivery(accounts, signals, fills, claimed) {
   return async (account, events, nowIso) => {
     const row = accounts.find(a => a.id === account.id)
     if (!canUseEa(row, Date.parse(nowIso)) || row.license_key_hash !== account.license_key_hash) return null
@@ -60,6 +60,7 @@ export function memoryDelivery(accounts, signals) {
       const key = row.id + '/' + tag
       if (claimed.has(key)) return false
       if (e.event === 'OPEN') {
+        if (!fills.has(e.seq_id)) return false
         if (row.signal_revision !== account.signal_revision || !row.signal_started_at ||
             !(Date.parse(e.ts_utc) > Date.parse(row.signal_started_at)) ||
             !(Date.parse(e.ts_utc) >= Date.parse(row.key_issued_at))) return false

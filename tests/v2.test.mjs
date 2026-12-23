@@ -7,6 +7,8 @@ import { preferred } from '../public/js/language.mjs'
 import { createMemoryRepo } from '../netlify/lib/db.mjs'
 import { handleAuth } from '../netlify/functions/auth.mjs'
 import { handleIngest } from '../netlify/functions/copier-ingest.mjs'
+import { handleMasterFill } from '../netlify/functions/copier-master-fill.mjs'
+import { hmacHex, sha256Hex } from '../netlify/lib/http.mjs'
 import { handleTelemetry } from '../netlify/functions/copier-telemetry.mjs'
 import { handleSignals } from '../netlify/functions/copier-signals.mjs'
 import { handlePostback } from '../netlify/functions/exness-postback.mjs'
@@ -189,6 +191,7 @@ test('ingest + telemetry + EA signals enforce auth, idempotency, login lock, pri
     { repo, env, now: NOW },
   )
   assert.equal((await okDup.json()).duplicate, true)
+  assert.equal((await confirmFill({ repo, env, now: NOW + 1000 }, sigPayload)).status, 200)
 
   // Telemetry strips accidental account number / secret fields!
   const telPost = await handleTelemetry(
@@ -257,6 +260,7 @@ test('ingest + telemetry + EA signals enforce auth, idempotency, login lock, pri
   )
   assert.equal(sigRes.status, 200)
   const rawBody = await sigRes.text()
+  assert.doesNotMatch(rawBody, /master_filled|fill_ref|filled_ms|master_ticket/)
   for (const k of ['seq_id', 'event', 'provider', 'rank_snapshot', 'demo_position_id', 'symbol', 'side', 'demo_volume', 'stop_loss', 'take_profit']) {
     mql5FindValue(rawBody, k)
   }
@@ -600,6 +604,7 @@ test('Trade stream skips expired and pre-license opens, preserves management eve
   await event(1, 'OPEN', -1000)
   await event(2, 'OPEN', 1)
   ctx.now += 1000
+  assert.equal((await confirmFill(ctx, await ctx.repo.signalBySeq(2))).status, 200)
   const events = async since => (await (await read(license_key, since)).json()).signals.map(s => s.event)
   assert.deepEqual(await events(0), ['OPEN'])
   await event(3, 'MODIFY', 1)
@@ -792,6 +797,19 @@ const mockEntry = {
   provider: 'Gemini', symbol: 'MOCK', demo_position_id: 123, side: 'BUY', demo_contract_size: 100,
   demo_volume: 0.01, demo_equity_usd: 10000, entry_price: 100, stop_loss: 99, take_profit: 102,
 }
+function confirmFill(ctx, event, changes = {}, key = ctx.env.INGEST_SECRET) {
+  const body = JSON.stringify({
+    seq_id: event.seq_id, signal_id: event.signal_id, provider: event.provider, side: event.side,
+    symbol: event.symbol, demo_position_id: event.demo_position_id, ts_ms: Date.parse(event.ts_utc),
+    entry_price: event.entry_price, stop_loss: event.stop_loss, take_profit: event.take_profit,
+    demo_volume: event.demo_volume, demo_contract_size: event.demo_contract_size, demo_equity_usd: event.demo_equity_usd,
+    filled_ms: Date.parse(event.ts_utc), fill_ref: sha256Hex('fixture-' + event.seq_id),
+    status: 'FILLED', mode: 'LIVE', ...changes,
+  })
+  return handleMasterFill(new Request(BASE + '/api/copier/master-fill', {
+    method: 'POST', body, headers: { 'x-master-fill-signature': hmacHex(key, 'arena-master-fill-v1\n' + body) },
+  }), ctx)
+}
 const consent = (account, enable = true) => ({
   account_id: Number(account.id), enable, consent: enable, version: 'signals-v1', revision: account.signal_revision,
 })
@@ -829,6 +847,7 @@ test('Signal choice belongs to a connected member, starts off and cannot be repl
   await put(4, { side: 'SELL' })
   await put(5, {})
   await put(6, { event: 'CLOSE' })
+  for (let i = 1; i <= 5; i++) assert.equal((await confirmFill(ctx, await ctx.repo.signalBySeq(i))).status, 200)
   const received = async () => (await (await read(license_key)).json()).signals.map(ev => ev.seq_id)
   assert.deepEqual(await received(), [5,6])
   ctx.now += 500
@@ -852,6 +871,8 @@ test('Stale, future, simulated or loss-limited master blocks opens without losin
   await event(1,'OPEN')
   await event(2,'REDUCE')
   await event(3,'CLOSE')
+  ctx.now = NOW + 55000
+  assert.equal((await confirmFill(ctx, await ctx.repo.signalBySeq(1))).status, 200)
   for (const [offset, patch] of [[0,{}],[2,{copier_mode:'DRY_RUN'}],[3,{daily_pnl_pct:-5}],[4,{active_top2:[]}],[5,{}]]) {
     ctx.now = NOW + 61000
     const when = offset ? ctx.now + offset - 4 : NOW
@@ -901,6 +922,8 @@ test('50 invalid entries cannot hide a later exit, and suspending clears permiss
     ...mockEntry, seq_id:i, event: i === 51 ? 'CLOSE' : 'OPEN', signal_id:'cursor-'+i,
     stop_loss:null, ts_utc:new Date(ctx.now).toISOString(),
   }, new Date(ctx.now).toISOString())
+  // Keep 50 receipt-backed but unprotected entries visible to the page filter.
+  for (let i = 1; i <= 50; i++) assert.equal((await confirmFill(ctx, await ctx.repo.signalBySeq(i))).status, 200)
   const packet = await (await read(license_key)).json()
   assert.deepEqual(packet.signals.map(x => x.seq_id), [51])
   assert.equal((await review({ action:'suspend', account_id:account.id })).status, 400)
@@ -914,18 +937,27 @@ async function relayFixture() {
   const {account, license_key} = await (await verifyAccount()).json()
   const enabled = await readyForSignals(ctx, read, post, account, license_key)
   ctx.now += 1000
-  const send = (seq, patch = {}) => handleIngest(new Request(BASE + '/api/copier/ingest', {
+  const ingest = (seq, patch = {}) => handleIngest(new Request(BASE + '/api/copier/ingest', {
     method: 'POST', headers: { authorization: 'Bearer ' + ctx.env.INGEST_SECRET, 'content-type': 'application/json' },
     body: JSON.stringify({ ...mockEntry, seq_id: seq, signal_id: 'dispatch-' + seq,
       event: 'OPEN', ts_utc: new Date(NOW + seq).toISOString(), ...patch }),
   }),ctx)
+  const send = async (seq, patch = {}) => {
+    const response = await ingest(seq, patch)
+    const e = await ctx.repo.signalBySeq(seq)
+    if (response.ok && e.event === 'OPEN') {
+      const result = await confirmFill(ctx, e)
+      assert.equal(result.status, ctx.now - Date.parse(e.ts_utc) > 15000 ? 410 : 200)
+    }
+    return response
+  }
   const poll = async (cursor = 0) => {
     const response = await read(license_key, cursor)
     if (response.status === 204) return []
     assert.equal(response.status,200)
     return (await response.json()).signals.map(s => s.seq_id)
   }
-  return {ctx, enabled, post, send, poll}
+  return {ctx, enabled, post, send, poll, ingest}
 }
 
 test('Exact producer retries succeed but conflicting IDs do not acknowledge unsaved events', async () => {
@@ -988,4 +1020,52 @@ test('A simultaneous pause takes effect before the OPEN claim and does not preve
   }
   assert.deepEqual(await poll(),[9])
   assert.deepEqual(await poll(),[9])
+})
+
+test('Only a matched, signed LIVE fill can release an OPEN. Hub flags, skipped orders and their closes cannot', async () => {
+  const {ctx, ingest, poll} = await relayFixture()
+  const pending = {...mockEntry, event:'OPEN', signal_id:'dispatch-9', seq_id:9, ts_utc:new Date(NOW + 9).toISOString()}
+  assert.equal((await confirmFill(ctx, pending)).status, 425)
+  await ingest(9, {status:'FILLED', master_filled:true, fill_ref:'f'.repeat(64)})
+  const signal = await ctx.repo.signalBySeq(9)
+  assert.equal((await confirmFill(ctx, signal, {}, 'wrong')).status, 401)
+  for (const status of ['SKIPPED', 'PARTIAL', 'PLACED', 'FAILED', 'PENDING', 'IGNORED', 'filled', '']) {
+    assert.equal((await confirmFill(ctx, signal, {status})).status, 400)
+  }
+  for (const patch of [{mode:'DRY_RUN'}, {filled_ms:NOW}, {filled_ms:ctx.now+1}, {fill_ref:''}, {extra:'reject'}]) {
+    assert.equal((await confirmFill(ctx, signal, patch)).status, 400)
+  }
+  for (const patch of [{signal_id:'wrong'}, {demo_position_id:543}, {side:'SELL'}, {symbol:'OTHER'},
+    {provider:'Claude'}, {entry_price:111}, {ts_ms:NOW+1}, {demo_volume:1}, {stop_loss:97}]) {
+    assert.equal((await confirmFill(ctx, signal, patch)).status, 409)
+  }
+  await ingest(10, {event:'MODIFY'})
+  await ingest(11, {event:'CLOSE'})
+  assert.equal((await confirmFill(ctx, await ctx.repo.signalBySeq(10))).status, 409)
+  assert.deepEqual(await poll(), [])
+  await ingest(13, {demo_position_id:991})
+  const entry = await ctx.repo.signalBySeq(13)
+  assert.deepEqual(await poll(), [])
+  const attempts = await Promise.all(Array.from({length:10}, () => confirmFill(ctx, entry)))
+  const receipts = await Promise.all(attempts.map(r => r.json()))
+  assert.equal(receipts.filter(r => r.ok && !r.duplicate).length, 1)
+  assert.equal(receipts.filter(r => r.duplicate).length, 9)
+  assert.equal((await confirmFill(ctx, entry, {fill_ref:'e'.repeat(64)})).status, 409)
+  await ingest(14, {demo_position_id:992})
+  assert.equal((await confirmFill(ctx, await ctx.repo.signalBySeq(14), {fill_ref:sha256Hex('fixture-13')})).status, 409)
+  assert.deepEqual((await Promise.all(Array.from({length:20}, () => poll()))).flat(), [13])
+  assert.deepEqual(await poll(), [])
+})
+
+test('Late confirmation cannot revive stale or closed opens. Existing exits are still available', async () => {
+  const {ctx, ingest, poll} = await relayFixture()
+  await ingest(1)
+  await ingest(2, {event:'CLOSE'})
+  assert.equal((await confirmFill(ctx, await ctx.repo.signalBySeq(1))).status, 200)
+  assert.deepEqual(await poll(), [2])
+  await ingest(3, {demo_position_id:990})
+  ctx.now += 16000
+  assert.equal((await confirmFill(ctx, await ctx.repo.signalBySeq(3))).status, 410)
+  await ingest(4, {event:'CLOSE',demo_position_id:432})
+  assert.deepEqual(await poll(), [2,4])
 })
