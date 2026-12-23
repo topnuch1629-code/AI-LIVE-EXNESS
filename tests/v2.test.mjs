@@ -253,13 +253,13 @@ test('ingest + telemetry + EA signals enforce auth, idempotency, login lock, pri
   )
   assert.equal(emptyRes.status, 204)
 
-  // Upload EA to mocked private Netlify Blobs via /api/review, then download requires active account
+  // Upload mock EA binary to mocked private Netlify Blobs via /api/review (never depends on private/ in public CI)
   const memBlobs = new Map()
   const mockBlobStore = () => ({
     async set(k, v, opts) { memBlobs.set(k, { data: v, metadata: opts?.metadata || {} }) },
     async getWithMetadata(k) { return memBlobs.get(k) || null },
   })
-  const eaBytes = readFileSync('private/AIArenaCopier.ex5')
+  const eaBytes = Buffer.alloc(4096, 0x42)
   const up = await handleReview(
     new Request(`${BASE}/api/review`, {
       method: 'POST',
@@ -270,7 +270,7 @@ test('ingest + telemetry + EA signals enforce auth, idempotency, login lock, pri
   )
   assert.equal(up.status, 200)
   const upJson = await up.json()
-  assert.equal(upJson.size, 74058)
+  assert.equal(upJson.size, 4096)
 
   const dl = await handleCopierMember(
     new Request(`${BASE}/api/copier/download`, { method: 'POST', headers: { origin: BASE, cookie } }),
@@ -280,7 +280,7 @@ test('ingest + telemetry + EA signals enforce auth, idempotency, login lock, pri
   assert.equal(dl.status, 200)
   assert.equal(dl.headers.get('x-ea-sha256'), upJson.sha256)
   assert.equal(dl.headers.get('x-ea-source'), 'netlify_blobs')
-  assert.equal((await dl.arrayBuffer()).byteLength, 74058)
+  assert.equal((await dl.arrayBuffer()).byteLength, 4096)
 })
 
 test('3-layer Auto-Approve: pending deposit -> postback promotes to active; cron recovers offline API', async () => {
