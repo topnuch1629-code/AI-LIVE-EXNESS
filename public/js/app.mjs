@@ -1,6 +1,7 @@
 import { cash, current, escapeHtml, teams } from './core.mjs'
-import { currentLang, startLanguage, t } from './language.mjs?v=2.3.0'
-import { renderJourney, renderConnection, accountCard, friendlyError } from './portal.mjs?v=2.3.0'
+import { currentLang, startLanguage, t } from './language.mjs?v=2.4.0'
+import { renderJourney, renderConnection, accountCard, friendlyError } from './portal.mjs?v=2.4.0'
+import { createTrial } from './trial.mjs?v=2.4.0'
 
 const $ = (s) => document.querySelector(s)
 const $$ = (s) => document.querySelectorAll(s)
@@ -14,6 +15,7 @@ let scores = null
 let telData = null
 let meState = null
 let activeFeed = 'demo'
+const { render: renderTrial, rememberPick } = createTrial(document)
 
 const eventNames = {
   BUY: 'Buy', LONG: 'Buy', SELL: 'Sell', SHORT: 'Sell', WAIT: 'Wait', HOLD: 'Hold',
@@ -291,6 +293,12 @@ function renderPortal() {
   $('#portalMember').hidden = !signedIn
   $('#memberEmail').textContent = meState?.member?.email || ''
   showEnrollment(accounts.length > 0)
+  $('.journey').hidden = !signedIn
+  // Keep linked accounts ahead of the optional practice card for returning members.
+  const trial = $('#myTrial')
+  const target = accounts.length ? $('#vps-list') : $('.journey')
+  if (trial.nextElementSibling !== target) target.before(trial)
+  renderTrial(scores, meState)
   renderJourney(meState)
   renderVpsInterest()
   renderConnection(cfg, accounts)
@@ -419,6 +427,7 @@ async function loadScores() {
   } catch {
     scores = null
   }
+  renderTrial(scores, meState)
   renderStandings()
   renderFeed()
 }
@@ -459,6 +468,7 @@ async function loadMe() {
       $('#vpsFeedback').textContent = ''
     }
     if (meState?.authenticated !== next.authenticated && meState !== null) {
+      showCodeEntry(false, false)
       $('#otpVerifyForm').reset()
       $('#otpRequestForm').reset()
       $('#otpRequestMsg').textContent = ''
@@ -574,11 +584,29 @@ $('#copyKeyBtn').onclick = async () => {
   } catch { /* fallback: selectable code block */ }
 }
 
+function showCodeEntry(verify, focus = true) {
+  const request = $('#otpRequestForm')
+  const check = $('#otpVerifyForm')
+  if (verify && !check.elements.email.value) check.elements.email.value = request.elements.email.value.trim()
+  request.hidden = verify
+  check.hidden = !verify
+  if (!focus) return
+  if (!verify) {
+    check.reset()
+    $('#otpVerifyMsg').textContent = $('#otpRequestMsg').textContent = ''
+    request.elements.email.focus()
+  } else {
+    (check.elements.email.value ? check.elements.code : check.elements.email).focus()
+  }
+}
+$('#haveCode').onclick = () => showCodeEntry(true)
+$('#newCode').onclick = () => showCodeEntry(false)
+
 $('#otpRequestForm').onsubmit = async (e) => {
   e.preventDefault()
   const f = new FormData(e.target)
   const email = String(f.get('email') || '').trim()
-  $('#otpSendBtn').disabled = true
+  $('#haveCode').disabled = $('#otpSendBtn').disabled = true
   $('#otpRequestMsg').textContent = t('Sending code…', 'กำลังส่งรหัส…')
   try {
     const r = await fetch('/api/auth/request', {
@@ -595,7 +623,12 @@ $('#otpRequestForm').onsubmit = async (e) => {
     const d = await r.json()
     if (r.ok && d.ok) {
       waitingForEmail = Boolean(d.sent)
-      $('#otpVerifyForm').elements.email.value = email
+      if (d.sent) {
+        rememberPick()
+        $('#otpVerifyForm').elements.email.value = email
+        $('#otpVerifyMsg').textContent = ''
+        showCodeEntry(true)
+      }
       $('#otpRequestMsg').textContent = d.sent
         ? t('Sent! Check your inbox for the 6-digit OTP or Magic Link.', 'ส่งสำเร็จ! กรุณาตรวจอีเมลเพื่อดูรหัส OTP 6 หลักหรือ Magic Link')
         : t('Email could not be sent. Please try again later.', 'ยังส่งอีเมลไม่ได้ กรุณาลองใหม่ภายหลัง')
@@ -605,14 +638,14 @@ $('#otpRequestForm').onsubmit = async (e) => {
   } catch {
     $('#otpRequestMsg').textContent = t('Connection error.', 'เชื่อมต่อไม่สำเร็จ')
   } finally {
-    $('#otpSendBtn').disabled = false
+    $('#haveCode').disabled = $('#otpSendBtn').disabled = false
   }
 }
 
 $('#otpVerifyForm').onsubmit = async (e) => {
   e.preventDefault()
   const f = new FormData(e.target)
-  $('#otpVerifyBtn').disabled = true
+  $('#newCode').disabled = $('#otpVerifyBtn').disabled = true
   $('#otpVerifyMsg').textContent = t('Verifying…', 'กำลังตรวจสอบ…')
   try {
     const r = await fetch('/api/auth/verify', {
@@ -629,13 +662,14 @@ $('#otpVerifyForm').onsubmit = async (e) => {
       $('#otpRequestForm').reset()
       $('#otpVerifyMsg').textContent = ''
       await loadMe()
+      if (meState?.authenticated) $('#portal').scrollIntoView?.({ block: 'start' })
     } else {
       $('#otpVerifyMsg').textContent = r.status === 429 ? t('Try again later.') : t('Invalid or expired code.', 'รหัสไม่ถูกต้องหรือหมดอายุ')
     }
   } catch {
     $('#otpVerifyMsg').textContent = t('Connection error.', 'เชื่อมต่อไม่สำเร็จ')
   } finally {
-    $('#otpVerifyBtn').disabled = false
+    $('#newCode').disabled = $('#otpVerifyBtn').disabled = false
   }
 }
 
@@ -679,7 +713,7 @@ $('#verifyAccountForm').onsubmit = async (e) => {
 
 const authReason = new URL(location.href).searchParams.get('auth')
 if (['invalid', 'expired'].includes(authReason)) {
-  $('#otpVerifyMsg').textContent = t('Link invalid or expired. Request a new code.')
+  $('#otpRequestMsg').textContent = t('Link invalid or expired. Request a new code.')
 }
 
 $('#logoutBtn').onclick = async () => {
@@ -697,15 +731,28 @@ $('#eraseBtn').onclick = async () => {
   await loadMe()
 }
 
-startLanguage(() => {
+// Initial sizing changes as scores and locale arrive above the portal.
+// Realign a sign-in link once, unless the visitor has started interacting.
+const portalLink = location.hash === '#portal' || location.hash === '#myTrial'
+const anchorGuard = new window.AbortController()
+if (portalLink) {
+  for (const event of ['pointerdown', 'wheel', 'keydown', 'touchstart']) {
+    document.addEventListener(event, () => anchorGuard.abort(), { once:true, passive:true, signal:anchorGuard.signal })
+  }
+}
+const languageReady = startLanguage(() => {
   renderStandings()
   renderMaster()
   renderFeed()
   renderPortal()
 })
 
-loadScores()
-loadTelemetry()
-loadMe()
+Promise.allSettled([languageReady, loadScores(), loadTelemetry(), loadMe()]).then(() => {
+  if (portalLink && !anchorGuard.signal.aborted && ['#portal','#myTrial'].includes(location.hash)) {
+    const target = location.hash === '#myTrial' && meState?.authenticated ? '#myTrial' : '#portal'
+    $(target).scrollIntoView?.({ block: 'start', behavior: 'instant' })
+  }
+  anchorGuard.abort()
+})
 setInterval(loadScores, 30000)
 setInterval(loadTelemetry, 20000)
