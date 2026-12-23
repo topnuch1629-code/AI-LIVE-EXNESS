@@ -29,11 +29,18 @@ test('Language priority is manual, localized device, then optional regional fall
 test('All seven packs cover the same source strings, labels and dynamic portal states', async () => {
   const keys = Object.keys(th).sort()
   assert.ok(keys.length >= 310)
-  for (const file of ['app','portal','language','trial']) {
+  for (const file of ['app','portal','language','trial','challenge']) {
     const src = readFileSync('public/js/' + file + '.mjs', 'utf8')
     for (const [, key] of src.matchAll(/\bt\(\s*'([^']+)'/g)) {
       assert.ok(Object.hasOwn(th, key.trim()), 'untranslated: ' + key.trim())
     }
+  }
+  const page = readFileSync('public/index.html','utf8')
+  const game = page.match(/<section [^>]*id="challenge"[\s\S]*?<\/section>/)[0]
+  for (const [, label] of game.matchAll(/>([^<>]+)</g)) {
+    const text = label.trim()
+    if (!text || text === '//' || text.startsWith('Exness · ')) continue
+    assert.ok(Object.hasOwn(th, text), 'untranslated challenge: ' + text)
   }
   for (const lang of Object.keys(languages).filter(code => code !== 'en')) {
     const dict = (await import('../public/js/locales/' + lang + '.mjs')).default
