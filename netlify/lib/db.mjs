@@ -1,0 +1,680 @@
+import { getDatabase } from '@netlify/database'
+
+const THROTTLE_LAST_SEEN_MS = 30_000
+
+function iso(v) {
+  if (!v) return null
+  if (v instanceof Date) return v.toISOString()
+  const ms = Date.parse(String(v))
+  return Number.isFinite(ms) ? new Date(ms).toISOString() : String(v)
+}
+
+function num(v, d = 0) {
+  const n = Number(v)
+  return Number.isFinite(n) ? n : d
+}
+
+export function createPostgresRepo(db = getDatabase()) {
+  const sql = db.sql
+  return {
+    async checkRateLimit(keyHash, limit, expiresAtIso) {
+      const rows = await sql`
+        INSERT INTO rate_limits (key_hash, count, expires_at)
+        VALUES (${keyHash}, 1, ${expiresAtIso})
+        ON CONFLICT (key_hash) DO UPDATE
+        SET count = rate_limits.count + 1
+        RETURNING count
+      `
+      return num(rows[0]?.count, 999) <= limit
+    },
+
+    async purgeExpired(nowIso) {
+      await sql`DELETE FROM rate_limits WHERE expires_at <= ${nowIso}`
+      await sql`DELETE FROM auth_otps WHERE expires_at <= ${nowIso} OR consumed_at IS NOT NULL`
+      await sql`DELETE FROM member_sessions WHERE expires_at <= ${nowIso}`
+    },
+
+    async createOtp({ email, codeHash, tokenHash, signupMethod, newsletterOptIn, marketingOptIn, termsVersion, expiresAtIso }) {
+      const rows = await sql`
+        INSERT INTO auth_otps (email, code_hash, token_hash, signup_method, newsletter_opt_in, marketing_opt_in, terms_version, expires_at)
+        VALUES (${email}, ${codeHash}, ${tokenHash}, ${signupMethod}, ${Boolean(newsletterOptIn)}, ${Boolean(marketingOptIn)}, ${termsVersion}, ${expiresAtIso})
+        RETURNING id
+      `
+      return rows[0]
+    },
+
+    async findLatestOtpByEmail(email) {
+      const rows = await sql`
+        SELECT * FROM auth_otps
+        WHERE email = ${email} AND consumed_at IS NULL
+        ORDER BY created_at DESC
+        LIMIT 1
+      `
+      return rows[0] || null
+    },
+
+    async findOtpByTokenHash(tokenHash) {
+      const rows = await sql`
+        SELECT * FROM auth_otps
+        WHERE token_hash = ${tokenHash} AND consumed_at IS NULL
+        LIMIT 1
+      `
+      return rows[0] || null
+    },
+
+    async bumpOtpAttempts(id) {
+      const rows = await sql`
+        UPDATE auth_otps SET attempts = attempts + 1 WHERE id = ${id} RETURNING attempts
+      `
+      return num(rows[0]?.attempts, 0)
+    },
+
+    async consumeOtp(id, nowIso) {
+      await sql`UPDATE auth_otps SET consumed_at = ${nowIso} WHERE id = ${id}`
+    },
+
+    async upsertMember({ email, signupMethod, termsAccepted, newsletterOptIn, marketingOptIn, termsVersion, nowIso }) {
+      const rows = await sql`
+        INSERT INTO members (email, signup_method, terms_accepted, newsletter_opt_in, marketing_opt_in, terms_version, accepted_at, created_at, updated_at)
+        VALUES (${email}, ${signupMethod}, ${Boolean(termsAccepted)}, ${Boolean(newsletterOptIn)}, ${Boolean(marketingOptIn)}, ${termsVersion}, ${termsAccepted ? nowIso : null}, ${nowIso}, ${nowIso})
+        ON CONFLICT (email) DO UPDATE SET
+          terms_accepted = members.terms_accepted OR EXCLUDED.terms_accepted,
+          newsletter_opt_in = EXCLUDED.newsletter_opt_in,
+          marketing_opt_in = EXCLUDED.marketing_opt_in,
+          terms_version = EXCLUDED.terms_version,
+          accepted_at = COALESCE(members.accepted_at, EXCLUDED.accepted_at),
+          updated_at = ${nowIso}
+        RETURNING *
+      `
+      return rows[0]
+    },
+
+    async getMemberById(id) {
+      const rows = await sql`SELECT * FROM members WHERE id = ${id} LIMIT 1`
+      return rows[0] || null
+    },
+
+    async deleteMember(id) {
+      await sql`DELETE FROM members WHERE id = ${id}`
+    },
+
+    async recordConsentEvent({ memberId, email, signupMethod, termsAccepted, newsletterOptIn, marketingOptIn, termsVersion, event, nowIso }) {
+      await sql`
+        INSERT INTO consent_events (member_id, email, signup_method, terms_accepted, newsletter_opt_in, marketing_opt_in, terms_version, event, created_at)
+        VALUES (${memberId}, ${email}, ${signupMethod}, ${Boolean(termsAccepted)}, ${Boolean(newsletterOptIn)}, ${Boolean(marketingOptIn)}, ${termsVersion}, ${event}, ${nowIso})
+      `
+    },
+
+    async createSession({ id, memberId, expiresAtIso, nowIso }) {
+      await sql`
+        INSERT INTO member_sessions (id, member_id, expires_at, created_at)
+        VALUES (${id}, ${memberId}, ${expiresAtIso}, ${nowIso})
+      `
+    },
+
+    async getSessionMember(id, nowIso) {
+      const rows = await sql`
+        SELECT m.*, s.expires_at AS session_expires_at
+        FROM member_sessions s
+        JOIN members m ON m.id = s.member_id
+        WHERE s.id = ${id} AND s.expires_at > ${nowIso}
+        LIMIT 1
+      `
+      return rows[0] || null
+    },
+
+    async deleteSession(id) {
+      await sql`DELETE FROM member_sessions WHERE id = ${id}`
+    },
+
+    async recordReferralClick({ clickId, memberId, partnerCode, servicePath, nowIso }) {
+      await sql`
+        INSERT INTO referral_clicks (click_id, member_id, partner_code, service_path, created_at)
+        VALUES (${clickId}, ${memberId ?? null}, ${partnerCode}, ${servicePath}, ${nowIso})
+      `
+    },
+
+    async getLatestClickForMember(memberId) {
+      const rows = await sql`
+        SELECT * FROM referral_clicks WHERE member_id = ${memberId} ORDER BY created_at DESC LIMIT 1
+      `
+      return rows[0] || null
+    },
+
+    async insertPostbackEvent(ev, nowIso) {
+      const rows = await sql`
+        INSERT INTO exness_postback_events (event_id, aff_client, click_id, event_type, amount_usd, currency, raw_json, received_at)
+        VALUES (${ev.event_id}, ${ev.aff_client}, ${ev.click_id}, ${ev.event_type}, ${ev.amount_usd}, ${ev.currency}, ${JSON.stringify(ev.raw_json)}::jsonb, ${nowIso})
+        ON CONFLICT (event_id) DO NOTHING
+        RETURNING *
+      `
+      return { inserted: rows.length > 0, event: rows[0] || null }
+    },
+
+    async sumPostbackDeposits({ affClient, clickId }) {
+      if (!affClient && !clickId) return 0
+      let rows
+      if (affClient && clickId) {
+        rows = await sql`
+          SELECT COALESCE(MAX(amount_usd), 0) AS max_dep, COALESCE(SUM(CASE WHEN event_type = 'deposit' THEN amount_usd ELSE 0 END), 0) AS sum_dep
+          FROM exness_postback_events
+          WHERE event_type IN ('deposit', 'aggregated_deposit')
+            AND (aff_client = ${affClient} OR click_id = ${clickId})
+        `
+      } else if (affClient) {
+        rows = await sql`
+          SELECT COALESCE(MAX(amount_usd), 0) AS max_dep, COALESCE(SUM(CASE WHEN event_type = 'deposit' THEN amount_usd ELSE 0 END), 0) AS sum_dep
+          FROM exness_postback_events
+          WHERE event_type IN ('deposit', 'aggregated_deposit') AND aff_client = ${affClient}
+        `
+      } else {
+        rows = await sql`
+          SELECT COALESCE(MAX(amount_usd), 0) AS max_dep, COALESCE(SUM(CASE WHEN event_type = 'deposit' THEN amount_usd ELSE 0 END), 0) AS sum_dep
+          FROM exness_postback_events
+          WHERE event_type IN ('deposit', 'aggregated_deposit') AND click_id = ${clickId}
+        `
+      }
+      return Math.max(num(rows[0]?.max_dep, 0), num(rows[0]?.sum_dep, 0))
+    },
+
+    async listPendingAccountsByPostback({ affClient, clickId }) {
+      if (!affClient && !clickId) return []
+      if (affClient && clickId) {
+        return sql`
+          SELECT * FROM copier_accounts
+          WHERE status IN ('pending_ib', 'pending_deposit', 'pending_verification')
+            AND (aff_client = ${affClient} OR click_id = ${clickId})
+        `
+      }
+      if (affClient) {
+        return sql`
+          SELECT * FROM copier_accounts
+          WHERE status IN ('pending_ib', 'pending_deposit', 'pending_verification') AND aff_client = ${affClient}
+        `
+      }
+      return sql`
+        SELECT * FROM copier_accounts
+        WHERE status IN ('pending_ib', 'pending_deposit', 'pending_verification') AND click_id = ${clickId}
+      `
+    },
+
+    async getCopierAccountByLogin(exnessLogin) {
+      const rows = await sql`SELECT * FROM copier_accounts WHERE exness_login = ${String(exnessLogin)} LIMIT 1`
+      return rows[0] || null
+    },
+
+    async getCopierAccountById(id) {
+      const rows = await sql`SELECT * FROM copier_accounts WHERE id = ${id} LIMIT 1`
+      return rows[0] || null
+    },
+
+    async getCopierAccountByKeyHash(hash) {
+      const rows = await sql`SELECT * FROM copier_accounts WHERE license_key_hash = ${hash} LIMIT 1`
+      return rows[0] || null
+    },
+
+    async listCopierAccountsByMember(memberId) {
+      return sql`SELECT * FROM copier_accounts WHERE member_id = ${memberId} ORDER BY created_at DESC`
+    },
+
+    async listCopierAccountsForRecheck(nowIso, limit = 25) {
+      return sql`
+        SELECT * FROM copier_accounts
+        WHERE status IN ('pending_ib', 'pending_deposit', 'pending_verification')
+          AND next_check_at IS NOT NULL
+          AND next_check_at <= ${nowIso}
+        ORDER BY next_check_at ASC
+        LIMIT ${limit}
+      `
+    },
+
+    async createOrGetCopierAccount({ memberId, exnessLogin, clickId, accountType, servicePath, nowIso }) {
+      const existing = await sql`SELECT * FROM copier_accounts WHERE exness_login = ${String(exnessLogin)} LIMIT 1`
+      if (existing[0]) return { row: existing[0], created: false }
+      const rows = await sql`
+        INSERT INTO copier_accounts (member_id, exness_login, click_id, account_type, service_path, status, created_at, updated_at)
+        VALUES (${memberId}, ${String(exnessLogin)}, ${clickId ?? null}, ${accountType}, ${servicePath}, 'pending_verification', ${nowIso}, ${nowIso})
+        RETURNING *
+      `
+      return { row: rows[0], created: true }
+    },
+
+    async updateCopierAccount(id, patch) {
+      const cur = await this.getCopierAccountById(id)
+      if (!cur) return null
+      const m = { ...cur, ...patch }
+      const rows = await sql`
+        UPDATE copier_accounts SET
+          aff_client = ${m.aff_client ?? null},
+          click_id = ${m.click_id ?? null},
+          account_type = ${m.account_type},
+          service_path = ${m.service_path},
+          ib_verified = ${Boolean(m.ib_verified)},
+          ib_verified_at = ${m.ib_verified_at ?? null},
+          api_deposit_usd = ${num(m.api_deposit_usd, 0)},
+          postback_deposit_usd = ${num(m.postback_deposit_usd, 0)},
+          min_deposit_verified = ${Boolean(m.min_deposit_verified)},
+          status = ${m.status},
+          license_key_hash = ${m.license_key_hash ?? null},
+          key_hint = ${m.key_hint ?? null},
+          key_issued_at = ${m.key_issued_at ?? null},
+          expires_at = ${m.expires_at ?? null},
+          last_seen_at = ${m.last_seen_at ?? null},
+          ea_version = ${m.ea_version ?? null},
+          verify_attempts = ${num(m.verify_attempts, 0)},
+          last_checked_at = ${m.last_checked_at ?? null},
+          next_check_at = ${m.next_check_at ?? null},
+          last_verify_error = ${m.last_verify_error ?? null},
+          updated_at = ${m.updated_at}
+        WHERE id = ${id}
+        RETURNING *
+      `
+      return rows[0] || null
+    },
+
+    async touchEaLastSeen(id, lastSeenAtIso, eaVersion, currentLastSeen) {
+      const prevMs = currentLastSeen ? Date.parse(iso(currentLastSeen)) : 0
+      const nowMs = Date.parse(lastSeenAtIso)
+      if (prevMs && nowMs - prevMs < THROTTLE_LAST_SEEN_MS) return false
+      await sql`
+        UPDATE copier_accounts SET last_seen_at = ${lastSeenAtIso}, ea_version = COALESCE(${eaVersion || null}, ea_version), updated_at = ${lastSeenAtIso}
+        WHERE id = ${id}
+      `
+      return true
+    },
+
+    async logAudit({ copierAccountId, actor, action, evidenceJson, nowIso }) {
+      await sql`
+        INSERT INTO approval_audit_log (copier_account_id, actor, action, evidence_json, created_at)
+        VALUES (${copierAccountId ?? null}, ${actor}, ${action}, ${JSON.stringify(evidenceJson || {})}::jsonb, ${nowIso})
+      `
+    },
+
+    async insertSignal(sig, nowIso) {
+      const rows = await sql`
+        INSERT INTO copier_signals (seq_id, signal_id, event, provider, payload_json, ts_utc, created_at)
+        VALUES (${sig.seq_id}, ${sig.signal_id}, ${sig.event}, ${sig.provider || null}, ${JSON.stringify(sig)}::jsonb, ${sig.ts_utc}, ${nowIso})
+        ON CONFLICT (seq_id) DO NOTHING
+        RETURNING seq_id
+      `
+      return { inserted: rows.length > 0 }
+    },
+
+    async listSignalsSince(sinceSeqId, limit = 50) {
+      const rows = await sql`
+        SELECT payload_json FROM copier_signals
+        WHERE seq_id > ${sinceSeqId}
+        ORDER BY seq_id ASC
+        LIMIT ${limit}
+      `
+      return rows.map((r) => (typeof r.payload_json === 'string' ? JSON.parse(r.payload_json) : r.payload_json))
+    },
+
+    async saveTelemetry(tel, nowIso) {
+      await sql`
+        INSERT INTO telemetry_snapshots (source, payload_json, equity_usd, balance_usd, daily_pnl_pct, open_positions_count, updated_at, created_at)
+        VALUES ('master_live', ${JSON.stringify(tel)}::jsonb, ${tel.equity_usd}, ${tel.balance_usd}, ${tel.daily_pnl_pct}, ${tel.open_positions_count}, ${tel.updated_utc}, ${nowIso})
+      `
+    },
+
+    async getLatestTelemetry() {
+      const rows = await sql`
+        SELECT payload_json, updated_at FROM telemetry_snapshots
+        WHERE source = 'master_live'
+        ORDER BY updated_at DESC
+        LIMIT 1
+      `
+      if (!rows[0]) return null
+      return typeof rows[0].payload_json === 'string' ? JSON.parse(rows[0].payload_json) : rows[0].payload_json
+    },
+
+    async getTelemetryHistory(limit = 60) {
+      const rows = await sql`
+        SELECT equity_usd, daily_pnl_pct, updated_at FROM telemetry_snapshots
+        WHERE source = 'master_live'
+        ORDER BY updated_at DESC
+        LIMIT ${limit}
+      `
+      return rows.reverse().map((r) => ({
+        equity_usd: num(r.equity_usd, 0),
+        daily_pnl_pct: num(r.daily_pnl_pct, 0),
+        updated_utc: iso(r.updated_at),
+      }))
+    },
+
+    async getPublicStats() {
+      const [mRow, sRow, tRow] = await Promise.all([
+        sql`SELECT COUNT(*)::int AS active_members FROM copier_accounts WHERE status = 'active'`,
+        sql`SELECT COUNT(*)::int AS total_signals FROM copier_signals`,
+        sql`SELECT MAX(updated_at) AS last_hub_utc FROM telemetry_snapshots WHERE source = 'master_live'`,
+      ])
+      return {
+        active_members: num(mRow[0]?.active_members, 0),
+        total_signals: num(sRow[0]?.total_signals, 0),
+        last_hub_utc: iso(tRow[0]?.last_hub_utc),
+      }
+    },
+
+    async listAdminOverview() {
+      const [accounts, postbacks] = await Promise.all([
+        sql`
+          SELECT a.*, m.email AS member_email
+          FROM copier_accounts a
+          JOIN members m ON m.id = a.member_id
+          ORDER BY
+            CASE WHEN a.status IN ('pending_verification', 'pending_deposit', 'pending_ib') THEN 0 ELSE 1 END,
+            a.updated_at DESC
+          LIMIT 200
+        `,
+        sql`SELECT event_id, aff_client, click_id, event_type, amount_usd, currency, received_at FROM exness_postback_events ORDER BY received_at DESC LIMIT 30`,
+      ])
+      return { accounts, postbacks }
+    },
+
+    async exportMembersCsvRows() {
+      return sql`SELECT * FROM members ORDER BY created_at ASC`
+    },
+
+    async exportConsentCsvRows() {
+      return sql`SELECT * FROM consent_events ORDER BY created_at ASC`
+    },
+  }
+}
+
+export function createMemoryRepo() {
+  let seqMember = 1
+  let seqOtp = 1
+  let seqAcc = 1
+  let seqConsent = 1
+  let seqAudit = 1
+  let seqTel = 1
+  const members = []
+  const consentEvents = []
+  const otps = []
+  const sessions = new Map()
+  const clicks = []
+  const postbacks = []
+  const accounts = []
+  const audits = []
+  const signals = new Map()
+  const telemetry = []
+  const rates = new Map()
+
+  return {
+    async checkRateLimit(keyHash, limit, expiresAtIso) {
+      const cur = rates.get(keyHash)
+      if (!cur || Date.parse(cur.expires_at) <= Date.now()) {
+        rates.set(keyHash, { count: 1, expires_at: expiresAtIso })
+        return true
+      }
+      cur.count += 1
+      return cur.count <= limit
+    },
+    async purgeExpired(nowIso) {
+      const now = Date.parse(nowIso)
+      for (const [k, v] of rates) if (Date.parse(v.expires_at) <= now) rates.delete(k)
+      for (let i = otps.length - 1; i >= 0; i--) if (Date.parse(otps[i].expires_at) <= now || otps[i].consumed_at) otps.splice(i, 1)
+      for (const [k, v] of sessions) if (Date.parse(v.expires_at) <= now) sessions.delete(k)
+    },
+    async createOtp(data) {
+      const row = {
+        id: seqOtp++,
+        email: data.email,
+        code_hash: data.codeHash,
+        token_hash: data.tokenHash,
+        signup_method: data.signupMethod,
+        newsletter_opt_in: Boolean(data.newsletterOptIn),
+        marketing_opt_in: Boolean(data.marketingOptIn),
+        terms_version: data.termsVersion,
+        attempts: 0,
+        expires_at: data.expiresAtIso,
+        consumed_at: null,
+        created_at: new Date().toISOString(),
+      }
+      otps.push(row)
+      return row
+    },
+    async findLatestOtpByEmail(email) {
+      for (let i = otps.length - 1; i >= 0; i--) {
+        if (otps[i].email === email && !otps[i].consumed_at) return otps[i]
+      }
+      return null
+    },
+    async findOtpByTokenHash(tokenHash) {
+      return otps.find((o) => o.token_hash === tokenHash && !o.consumed_at) || null
+    },
+    async bumpOtpAttempts(id) {
+      const row = otps.find((o) => o.id === id)
+      if (!row) return 0
+      row.attempts += 1
+      return row.attempts
+    },
+    async consumeOtp(id, nowIso) {
+      const row = otps.find((o) => o.id === id)
+      if (row) row.consumed_at = nowIso
+    },
+    async upsertMember(d) {
+      let row = members.find((m) => m.email === d.email)
+      if (row) {
+        row.terms_accepted = row.terms_accepted || Boolean(d.termsAccepted)
+        row.newsletter_opt_in = Boolean(d.newsletterOptIn)
+        row.marketing_opt_in = Boolean(d.marketingOptIn)
+        row.terms_version = d.termsVersion
+        row.accepted_at = row.accepted_at || (d.termsAccepted ? d.nowIso : null)
+        row.updated_at = d.nowIso
+      } else {
+        row = {
+          id: seqMember++,
+          email: d.email,
+          signup_method: d.signupMethod,
+          terms_accepted: Boolean(d.termsAccepted),
+          newsletter_opt_in: Boolean(d.newsletterOptIn),
+          marketing_opt_in: Boolean(d.marketingOptIn),
+          terms_version: d.termsVersion,
+          accepted_at: d.termsAccepted ? d.nowIso : null,
+          created_at: d.nowIso,
+          updated_at: d.nowIso,
+        }
+        members.push(row)
+      }
+      return { ...row }
+    },
+    async getMemberById(id) {
+      const r = members.find((m) => m.id === id)
+      return r ? { ...r } : null
+    },
+    async deleteMember(id) {
+      const idx = members.findIndex((m) => m.id === id)
+      if (idx >= 0) members.splice(idx, 1)
+      for (const [k, v] of sessions) if (v.member_id === id) sessions.delete(k)
+      for (let i = accounts.length - 1; i >= 0; i--) if (accounts[i].member_id === id) accounts.splice(i, 1)
+      for (let i = consentEvents.length - 1; i >= 0; i--) if (consentEvents[i].member_id === id) consentEvents.splice(i, 1)
+    },
+    async recordConsentEvent(d) {
+      consentEvents.push({
+        id: seqConsent++,
+        member_id: d.memberId,
+        email: d.email,
+        signup_method: d.signupMethod,
+        terms_accepted: Boolean(d.termsAccepted),
+        newsletter_opt_in: Boolean(d.newsletterOptIn),
+        marketing_opt_in: Boolean(d.marketingOptIn),
+        terms_version: d.termsVersion,
+        event: d.event,
+        created_at: d.nowIso,
+      })
+    },
+    async createSession({ id, memberId, expiresAtIso, nowIso }) {
+      sessions.set(id, { id, member_id: memberId, expires_at: expiresAtIso, created_at: nowIso })
+    },
+    async getSessionMember(id, nowIso) {
+      const s = sessions.get(id)
+      if (!s || Date.parse(s.expires_at) <= Date.parse(nowIso)) return null
+      const m = members.find((x) => x.id === s.member_id)
+      return m ? { ...m, session_expires_at: s.expires_at } : null
+    },
+    async deleteSession(id) {
+      sessions.delete(id)
+    },
+    async recordReferralClick({ clickId, memberId, partnerCode, servicePath, nowIso }) {
+      clicks.push({ click_id: clickId, member_id: memberId ?? null, partner_code: partnerCode, service_path: servicePath, created_at: nowIso })
+    },
+    async getLatestClickForMember(memberId) {
+      for (let i = clicks.length - 1; i >= 0; i--) if (clicks[i].member_id === memberId) return clicks[i]
+      return null
+    },
+    async insertPostbackEvent(ev, nowIso) {
+      if (postbacks.some((p) => p.event_id === ev.event_id)) return { inserted: false, event: null }
+      const row = { ...ev, received_at: nowIso }
+      postbacks.push(row)
+      return { inserted: true, event: row }
+    },
+    async sumPostbackDeposits({ affClient, clickId }) {
+      if (!affClient && !clickId) return 0
+      const matched = postbacks.filter((p) =>
+        ['deposit', 'aggregated_deposit'].includes(p.event_type) &&
+        ((affClient && p.aff_client === affClient) || (clickId && p.click_id === clickId)),
+      )
+      const maxDep = matched.reduce((m, p) => Math.max(m, num(p.amount_usd, 0)), 0)
+      const sumDep = matched.filter((p) => p.event_type === 'deposit').reduce((s, p) => s + num(p.amount_usd, 0), 0)
+      return Math.max(maxDep, sumDep)
+    },
+    async listPendingAccountsByPostback({ affClient, clickId }) {
+      if (!affClient && !clickId) return []
+      return accounts
+        .filter((a) =>
+          ['pending_ib', 'pending_deposit', 'pending_verification'].includes(a.status) &&
+          ((affClient && a.aff_client === affClient) || (clickId && a.click_id === clickId)),
+        )
+        .map((a) => ({ ...a }))
+    },
+    async getCopierAccountByLogin(login) {
+      const r = accounts.find((a) => a.exness_login === String(login))
+      return r ? { ...r } : null
+    },
+    async getCopierAccountById(id) {
+      const r = accounts.find((a) => a.id === id)
+      return r ? { ...r } : null
+    },
+    async getCopierAccountByKeyHash(hash) {
+      const r = accounts.find((a) => a.license_key_hash === hash)
+      return r ? { ...r } : null
+    },
+    async listCopierAccountsByMember(memberId) {
+      return accounts.filter((a) => a.member_id === memberId).sort((a, b) => b.id - a.id).map((a) => ({ ...a }))
+    },
+    async listCopierAccountsForRecheck(nowIso, limit = 25) {
+      const now = Date.parse(nowIso)
+      return accounts
+        .filter((a) => ['pending_ib', 'pending_deposit', 'pending_verification'].includes(a.status) && a.next_check_at && Date.parse(a.next_check_at) <= now)
+        .slice(0, limit)
+        .map((a) => ({ ...a }))
+    },
+    async createOrGetCopierAccount({ memberId, exnessLogin, clickId, accountType, servicePath, nowIso }) {
+      const existing = accounts.find((a) => a.exness_login === String(exnessLogin))
+      if (existing) return { row: { ...existing }, created: false }
+      const row = {
+        id: seqAcc++,
+        member_id: memberId,
+        exness_login: String(exnessLogin),
+        aff_client: null,
+        click_id: clickId ?? null,
+        account_type: accountType,
+        service_path: servicePath,
+        ib_verified: false,
+        ib_verified_at: null,
+        api_deposit_usd: 0,
+        postback_deposit_usd: 0,
+        min_deposit_verified: false,
+        status: 'pending_verification',
+        license_key_hash: null,
+        key_hint: null,
+        key_issued_at: null,
+        expires_at: null,
+        last_seen_at: null,
+        ea_version: null,
+        verify_attempts: 0,
+        last_checked_at: null,
+        next_check_at: null,
+        last_verify_error: null,
+        created_at: nowIso,
+        updated_at: nowIso,
+      }
+      accounts.push(row)
+      return { row: { ...row }, created: true }
+    },
+    async updateCopierAccount(id, patch) {
+      const row = accounts.find((a) => a.id === id)
+      if (!row) return null
+      Object.assign(row, patch)
+      return { ...row }
+    },
+    async touchEaLastSeen(id, lastSeenAtIso, eaVersion, currentLastSeen) {
+      const prevMs = currentLastSeen ? Date.parse(currentLastSeen) : 0
+      const nowMs = Date.parse(lastSeenAtIso)
+      if (prevMs && nowMs - prevMs < THROTTLE_LAST_SEEN_MS) return false
+      const row = accounts.find((a) => a.id === id)
+      if (row) {
+        row.last_seen_at = lastSeenAtIso
+        if (eaVersion) row.ea_version = eaVersion
+        row.updated_at = lastSeenAtIso
+      }
+      return true
+    },
+    async logAudit({ copierAccountId, actor, action, evidenceJson, nowIso }) {
+      audits.push({ id: seqAudit++, copier_account_id: copierAccountId ?? null, actor, action, evidence_json: evidenceJson || {}, created_at: nowIso })
+    },
+    async insertSignal(sig, nowIso) {
+      if (signals.has(sig.seq_id)) return { inserted: false }
+      for (const existing of signals.values()) if (existing.signal_id === sig.signal_id) return { inserted: false }
+      signals.set(sig.seq_id, { ...sig, _created_at: nowIso })
+      return { inserted: true }
+    },
+    async listSignalsSince(sinceSeqId, limit = 50) {
+      return [...signals.values()]
+        .filter((s) => s.seq_id > sinceSeqId)
+        .sort((a, b) => a.seq_id - b.seq_id)
+        .slice(0, limit)
+    },
+    async saveTelemetry(tel, nowIso) {
+      telemetry.push({ id: seqTel++, payload_json: tel, equity_usd: tel.equity_usd, daily_pnl_pct: tel.daily_pnl_pct, updated_at: tel.updated_utc, created_at: nowIso })
+    },
+    async getLatestTelemetry() {
+      if (!telemetry.length) return null
+      return [...telemetry].sort((a, b) => Date.parse(b.updated_at) - Date.parse(a.updated_at))[0].payload_json
+    },
+    async getTelemetryHistory(limit = 60) {
+      return [...telemetry]
+        .sort((a, b) => Date.parse(a.updated_at) - Date.parse(b.updated_at))
+        .slice(-limit)
+        .map((t) => ({ equity_usd: t.equity_usd, daily_pnl_pct: t.daily_pnl_pct, updated_utc: t.updated_at }))
+    },
+    async getPublicStats() {
+      const last = telemetry.length ? [...telemetry].sort((a, b) => Date.parse(b.updated_at) - Date.parse(a.updated_at))[0].updated_at : null
+      return {
+        active_members: accounts.filter((a) => a.status === 'active').length,
+        total_signals: signals.size,
+        last_hub_utc: last,
+      }
+    },
+    async listAdminOverview() {
+      return {
+        accounts: accounts.map((a) => ({ ...a, member_email: members.find((m) => m.id === a.member_id)?.email || '' })),
+        postbacks: [...postbacks].reverse().slice(0, 30),
+      }
+    },
+    async exportMembersCsvRows() {
+      return members.map((m) => ({ ...m }))
+    },
+    async exportConsentCsvRows() {
+      return consentEvents.map((e) => ({ ...e }))
+    },
+    _debug: { members, consentEvents, otps, accounts, audits, postbacks, signals, telemetry },
+  }
+}
+
+let cachedPgRepo
+export function getRepo() {
+  if (!cachedPgRepo) cachedPgRepo = createPostgresRepo()
+  return cachedPgRepo
+}
