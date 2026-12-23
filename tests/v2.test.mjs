@@ -151,7 +151,7 @@ test('ingest + telemetry + EA signals enforce auth, idempotency, login lock, pri
     seq_id: 12,
     signal_id: 'Gemini:3120506304:OPEN:1734912100000',
     event: 'OPEN',
-    ts_utc: new Date(NOW).toISOString(),
+    ts_utc: new Date(NOW + 1000).toISOString(),
     provider: 'Gemini',
     provider_magic: 20261120,
     rank_snapshot: ['Gemini', 'Claude'],
@@ -201,10 +201,12 @@ test('ingest + telemetry + EA signals enforce auth, idempotency, login lock, pri
         account_type: '800099',
         currency: '800099',
         rankings: [{ provider: '800099' }, { provider: 'Gemini' }],
+        copier_mode: 'LIVE',
         equity_usd: 119.26,
         balance_usd: 119.26,
         open_positions_count: 1,
         daily_pnl_pct: 1.25,
+        max_daily_loss_pct: 5,
         active_top2: ['800099', 'Gemini', 'Claude'],
         updated_utc: new Date(NOW).toISOString(),
       }),
@@ -239,10 +241,19 @@ test('ingest + telemetry + EA signals enforce auth, idempotency, login lock, pri
   )
   assert.equal(wrongLogin.status, 403)
 
+  const poll = () => handleSignals(new Request(BASE + '/api/copier/signals?since=0&login=257001111',
+    { headers: { 'x-license-key': vd.license_key } }), { repo, now: NOW })
+  assert.equal((await poll()).status, 204)
+  const enable = await handleCopierMember(new Request(BASE + '/api/copier/signal-choice', {
+    method: 'POST', headers: { origin: BASE, cookie, 'content-type': 'application/json' },
+    body: JSON.stringify({ account_id: Number(vd.account.id), enable: true, consent: true, version: 'signals-v1', revision: vd.account.signal_revision }),
+  }), {}, { repo, env, send, now: NOW })
+  assert.equal(enable.status, 200)
+
   // Correct login gets 200 with clean MQ5-compatible JSON
   const sigRes = await handleSignals(
     new Request(`${BASE}/api/copier/signals?since=0&login=257001111`, { headers: { 'x-license-key': vd.license_key, 'x-ea-version': '1.00' } }),
-    { repo, now: NOW },
+    { repo, now: NOW + 1000 },
   )
   assert.equal(sigRes.status, 200)
   const rawBody = await sigRes.text()
@@ -577,8 +588,9 @@ test('VPS help requires consent, is idempotent, and does not set connection stat
 test('Trade stream skips expired and pre-license opens, preserves management events and honors the cursor', async () => {
   const { ctx, verifyAccount, read, post } = await portalCase()
   const { account, license_key } = await (await verifyAccount()).json()
+  await readyForSignals(ctx, read, post, account, license_key)
   async function event(seq, kind, offset) {
-    const signal = { seq_id: seq, signal_id: 'fixture-' + seq, event: kind, ts_utc: new Date(NOW + offset).toISOString(), symbol: 'MOCK' }
+    const signal = { ...mockEntry, seq_id: seq, signal_id: 'fixture-' + seq, event: kind, ts_utc: new Date(NOW + offset).toISOString(), symbol: 'MOCK' }
     const result = await handleIngest(new Request(BASE + '/api/copier/ingest', {
       method: 'POST', headers: { authorization: 'Bearer ' + ctx.env.INGEST_SECRET, 'content-type': 'application/json' },
       body: JSON.stringify(signal),
@@ -586,7 +598,7 @@ test('Trade stream skips expired and pre-license opens, preserves management eve
     assert.equal(result.status, 200)
   }
   await event(1, 'OPEN', -1000)
-  await event(2, 'OPEN', 0)
+  await event(2, 'OPEN', 1)
   await event(3, 'MODIFY', 1)
   await event(4, 'REDUCE', 2)
   await event(5, 'CLOSE', 3)
@@ -773,4 +785,125 @@ test('VPS batches require owner access and cannot partially change a stale selec
   assert.equal((await me()).vpsRequest.state, 'completed')
   assert.equal((await me()).accounts.length, 0)
   assert.equal((await me(other.cookie)).vpsRequest, null)
+})
+
+const mockEntry = {
+  provider: 'Gemini', symbol: 'MOCK', demo_position_id: 123, side: 'BUY', demo_contract_size: 100,
+  demo_volume: 0.01, demo_equity_usd: 10000, entry_price: 100, stop_loss: 99, take_profit: 102,
+}
+const consent = (account, enable = true) => ({
+  account_id: Number(account.id), enable, consent: enable, version: 'signals-v1', revision: account.signal_revision,
+})
+const snapshot = (time, overrides = {}) => ({
+  updated_utc: new Date(time).toISOString(), copier_mode: 'LIVE', active_top2: ['Gemini','Claude'],
+  daily_pnl_pct: 0, max_daily_loss_pct: 5, entry_guard_ready: true, ...overrides,
+})
+async function readyForSignals(ctx, read, post, account, key) {
+  assert.equal((await read(key)).status, 204)
+  await ctx.repo.saveTelemetry(snapshot(ctx.now), new Date(ctx.now).toISOString())
+  const res = await post('copier/signal-choice', consent(account))
+  assert.equal(res.status, 200)
+  return (await res.json()).account
+}
+
+test('Signal choice belongs to a connected member, starts off and cannot be replayed after pause or key change', async () => {
+  const { ctx, verifyAccount, read, post, me } = await portalCase()
+  const { account, license_key } = await (await verifyAccount()).json()
+  const path = 'copier/signal-choice'
+  const request = consent(account)
+  assert.equal(account.signal_enabled, false)
+  assert.equal((await post(path, request, '')).status, 401)
+  assert.equal((await post(path, { ...request, account_id: 9999 })).status, 404)
+  assert.equal((await post(path, { ...request, consent: false })).status, 400)
+  assert.equal((await post(path, request)).status, 409)
+  const current = await readyForSignals(ctx, read, post, account, license_key)
+  assert.equal(current.signal_enabled, true)
+  assert.equal((await me()).accounts[0].signal_enabled, true)
+  const put = (seq, patch) => ctx.repo.insertSignal({ ...mockEntry, seq_id: seq, signal_id: 'signal-' + seq,
+    event: 'OPEN', ts_utc: new Date(NOW + seq).toISOString(), ...patch }, new Date(ctx.now).toISOString())
+  ctx.now += 500
+  await put(1, { ts_utc: new Date(NOW).toISOString() })
+  await put(2, { provider: 'Grok' })
+  await put(3, { stop_loss: 0 })
+  await put(4, { side: 'SELL' })
+  await put(5, {})
+  await put(6, { event: 'CLOSE' })
+  const received = async () => (await (await read(license_key)).json()).signals.map(ev => ev.seq_id)
+  assert.deepEqual(await received(), [5,6])
+  ctx.now += 500
+  const paused = await (await post(path, consent(current, false))).json()
+  assert.equal(paused.account.signal_enabled, false)
+  assert.deepEqual(await received(), [6])
+  assert.equal((await post(path, request)).status, 409)
+  assert.equal((await post(path, consent(paused.account))).status, 200)
+  assert.deepEqual(await received(), [6])
+  const rotated = await post('copier/license/rotate', { account_id: account.id })
+  assert.equal((await rotated.json()).account.signal_enabled, false)
+  assert.equal((await read(license_key)).status, 401)
+})
+
+test('Stale, future, simulated or loss-limited master blocks opens without losing management events', async () => {
+  const { ctx, verifyAccount, read, post } = await portalCase()
+  const { account, license_key } = await (await verifyAccount()).json()
+  await readyForSignals(ctx, read, post, account, license_key)
+  const event = (seq, kind) => ctx.repo.insertSignal({ ...mockEntry, seq_id: seq, signal_id: 'check-' + seq,
+    event: kind, ts_utc: new Date(NOW + 41000).toISOString() }, new Date(ctx.now).toISOString())
+  await event(1,'OPEN')
+  await event(2,'REDUCE')
+  await event(3,'CLOSE')
+  for (const [offset, patch] of [[0,{}],[2,{copier_mode:'DRY_RUN'}],[3,{daily_pnl_pct:-5}],[4,{active_top2:[]}],[5,{}]]) {
+    ctx.now = NOW + 61000
+    const when = offset ? ctx.now + offset - 4 : NOW
+    await ctx.repo.saveTelemetry(snapshot(when, patch), new Date(when).toISOString())
+    const d = await (await read(license_key)).json()
+    assert.deepEqual(d.signals.map(s => s.event), ['REDUCE','CLOSE'])
+  }
+})
+
+
+test('Magic link honors the requested UI language on another device without changing consents', async () => {
+  const { env, publicKey } = makeEnv()
+  const { send } = makeMockSend(publicKey)
+  const ctx = { env, send, now: NOW, repo: createMemoryRepo() }
+  const request = new Request(BASE + '/api/auth/request', {
+    method: 'POST', headers: { origin: BASE, 'content-type': 'application/json' },
+    body: JSON.stringify({ email: 'locale@example.invalid', terms_accepted: true, lang: 'ko-KR' }),
+  })
+  const info = await (await handleAuth(request, { ip: '192.0.2.180' }, ctx)).json()
+  assert.equal(new URL(info.test_magic_url).searchParams.get('lang'), 'ko')
+  const response = await handleAuth(new Request(info.test_magic_url), {}, ctx)
+  assert.equal(response.headers.get('location'), '/?lang=ko#portal')
+  assert.ok(/HttpOnly/i.test(response.headers.get('set-cookie')))
+  const replay = await handleAuth(new Request(info.test_magic_url), {}, ctx)
+  assert.equal(replay.headers.get('location'), '/?auth=expired&lang=ko#portal')
+  assert.ok(!replay.headers.has('set-cookie'))
+})
+
+test('Incomplete telemetry does not grant live entry from display defaults', async () => {
+  const { ctx, verifyAccount, read, post } = await portalCase()
+  const { account, license_key } = await (await verifyAccount()).json()
+  assert.equal((await read(license_key)).status, 204)
+  const res = await handleTelemetry(new Request(BASE + '/api/copier/master-telemetry', {
+    method: 'POST', headers: { authorization: 'Bearer ' + ctx.env.INGEST_SECRET, 'content-type': 'application/json' },
+    body: JSON.stringify({ updated_utc: new Date(NOW).toISOString(), active_top2: ['Gemini','Claude'], copier_mode:'LIVE', entry_guard_ready:true }),
+  }), ctx)
+  assert.equal(res.status, 200)
+  assert.equal((await post('copier/signal-choice', consent(account))).status, 409)
+})
+
+test('50 invalid entries cannot hide a later exit, and suspending clears permission', async () => {
+  const { ctx, verifyAccount, read, post, review, me } = await portalCase()
+  const { account, license_key } = await (await verifyAccount()).json()
+  await readyForSignals(ctx, read, post, account, license_key)
+  ctx.now += 1000
+  for (let i = 1; i <= 51; i++) await ctx.repo.insertSignal({
+    ...mockEntry, seq_id:i, event: i === 51 ? 'CLOSE' : 'OPEN', signal_id:'cursor-'+i,
+    stop_loss:null, ts_utc:new Date(ctx.now).toISOString(),
+  }, new Date(ctx.now).toISOString())
+  const packet = await (await read(license_key)).json()
+  assert.deepEqual(packet.signals.map(x => x.seq_id), [51])
+  assert.equal((await review({ action:'suspend', account_id:account.id })).status, 400)
+  assert.equal((await review({ action:'suspend', account_id:account.id, checked:true })).status, 200)
+  assert.equal((await me()).accounts[0].signal_enabled, false)
+  assert.equal((await read(license_key)).status, 403)
 })

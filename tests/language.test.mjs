@@ -1,0 +1,65 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
+import { languages, preferred, supported } from '../public/js/locale-config.mjs'
+import locale from '../netlify/functions/locale.mjs'
+import { sendAuthEmail } from '../netlify/lib/mailer.mjs'
+import th from '../public/js/locales/th.mjs'
+
+test('Language priority is manual, localized device, then optional regional fallback', async () => {
+  for (const [code, lang] of Object.entries({ TH:'th', LA:'lo', VN:'vi', KR:'ko', CN:'zh', RU:'ru', IN:'hi', US:'en' })) {
+    const res = await locale(null, { geo: { country: { code } } })
+    assert.match(res.headers.get('cache-control'), /no-store/)
+    const d = await res.json()
+    assert.deepEqual(d, { language: lang, th: lang === 'th' })
+    assert.equal(preferred(null, ['en-US'], d.language), lang)
+    assert.equal(preferred('en', ['th-TH'], d.language), 'en')
+    assert.equal(preferred('th', ['ko-KR'], d.language), 'th')
+    assert.equal(preferred(null, ['vi-VN','en'], d.language), 'vi')
+    assert.equal(preferred(null, [lang + '-' + code]), lang)
+  }
+  assert.equal(preferred(null,['fr-FR','lo-LA']), 'lo')
+  assert.equal(preferred(null,['zh-Hans-CN']), 'zh')
+  assert.equal(preferred(null,[]), 'en')
+  assert.equal(supported('hi/..'), '')
+  assert.equal(supported('constructor'), '')
+  assert.equal(supported(['zh']), '')
+})
+
+test('All seven packs cover the same source strings, labels and dynamic portal states', async () => {
+  const keys = Object.keys(th).sort()
+  assert.ok(keys.length >= 310)
+  for (const file of ['app','portal','language']) {
+    const src = readFileSync('public/js/' + file + '.mjs', 'utf8')
+    for (const [, key] of src.matchAll(/\bt\(\s*'([^']+)'/g)) {
+      assert.ok(Object.hasOwn(th, key.trim()), 'untranslated: ' + key.trim())
+    }
+  }
+  for (const lang of Object.keys(languages).filter(code => code !== 'en')) {
+    const dict = (await import('../public/js/locales/' + lang + '.mjs')).default
+    assert.deepEqual(Object.keys(dict).sort(), keys)
+    for (const [key, value] of Object.entries(dict)) {
+      assert.ok(value.trim() && !/[<>]/.test(value), lang + ' text: ' + key)
+      if (lang !== 'th') assert.doesNotMatch(value, /[\u0e00-\u0e7f]/)
+    }
+  }
+})
+
+test('Sign-in mail uses each selected language and keeps the one-time code out of subject lines', async () => {
+  const subjects = new Set()
+  for (const lang of Object.keys(languages)) {
+    let body
+    const result = await sendAuthEmail({ cfg: { emailWebhookUrl: 'https://mock.invalid' }, to: 'fixture@example.invalid',
+      otpCode: '123456', magicUrl: 'https://mock.invalid/entry?fixture=yes&lang=' + lang, lang,
+      send: async (_url, init) => { body = JSON.parse(init.body); return Response.json({}) },
+    })
+    assert.equal(result.sent, true)
+    assert.ok(body.html.includes('lang="' + lang + '"'))
+    assert.ok(body.html.includes('&amp;lang=' + lang))
+    assert.ok(body.text.includes('&lang=' + lang))
+    assert.ok(body.text.includes('123456'))
+    assert.ok(!body.subject.includes('123456'))
+    subjects.add(body.subject)
+  }
+  assert.equal(subjects.size, 8)
+})

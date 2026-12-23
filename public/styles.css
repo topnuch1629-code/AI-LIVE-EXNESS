@@ -285,3 +285,35 @@ textarea{color:white;background:#080e18;border:1px solid #58718b;width:100%;disp
 .vpsInterestActions{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 #vpsInterestLink{color:var(--sky);text-decoration:underline;text-underline-offset:3px}
 .vpsInterestActions:has(button[hidden]+button[hidden] + span:empty){display:none}
+
+/* Compact native picker and flexible member cards for translated copy. */
+.langs:has(#languageSelect){padding:0;border-color:#526579;background:#101d2c}
+#languageSelect{background:transparent;color:#ffda7c;min-height:39px;max-width:124px;width:auto;border:0;padding:0 8px;font:700 14px/1.4 Manrope,ArenaThai,system-ui,sans-serif;cursor:pointer;color-scheme:dark}
+#languageSelect option{background:#101d2c;color:#f0f6fc}
+#languageSelect:focus-visible{outline:2px solid var(--sky);outline-offset:3px;border-radius:7px}
+.termsLink,.analysis summary{color:var(--sky);font-weight:700;text-decoration:underline;text-underline-offset:3px;cursor:pointer;font-size:14px}
+.termsLink{display:inline-flex;align-items:center;min-height:36px}
+.analysis{margin-top:9px}
+html:not([lang=en]) :is(.proofHead,.proofFoot,.journeyTop,.accActions,.dialogTop,.tabRow){flex-wrap:wrap;gap:10px}
+html:not([lang=en]) :is(.btn,.badge,.sectionTitle h2,.health,.tabs button,.tiny,.fine,.kicker,.standingRow small){white-space:normal;overflow-wrap:anywhere;max-width:100%;letter-spacing:normal;text-transform:none}
+html:not([lang=en]) :is(.btn,.badge){text-align:center;padding-block:6px}
+html:not([lang=en],[lang=th]) :is(h1,h2,h3,.fine,.kicker,.tiny,.health){font-family:Manrope,system-ui,sans-serif;line-height:1.35;letter-spacing:normal;text-transform:none;font-style:normal}
+html:not([lang=en],[lang=th]) h1{font-size:clamp(42px,4.3vw,76px);max-width:45%;font-weight:850;line-height:1.2}
+html:not([lang=en],[lang=th]) h2{font-size:clamp(23px,2.3vw,36px)}
+html:not([lang=en],[lang=th]) .pitch :is(.cta,.kicker,.fine){max-width:44%}
+html:not([lang=en],[lang=th]) .cta .btn{padding-inline:14px}
+html:not([lang=en],[lang=th]) .tiny{line-height:1.55}
+@media(max-width:1250px){html:not([lang=en],[lang=th]) .nav nav{display:none}}
+@media(max-width:740px){
+  #languageSelect{width:102px;min-height:36px;font-size:13px;padding-inline:5px}
+  html:not([lang=en],[lang=th]) .pitch :is(h1,.cta,.kicker,.fine){max-width:100%}
+  html:not([lang=en],[lang=th]) .pitch h1{font-size:clamp(33px,9.5vw,52px);margin:13px 0}
+  html:not([lang=en]) .sectionTitle{flex-wrap:wrap}
+  html:not([lang=en]) :is(.standingRow,.proofGrid,.portalGrid,.masterMetrics,.optionGrid)>*{min-width:0;overflow-wrap:anywhere}
+  html:not([lang=en]) .topWatch{padding-block:0}
+}
+@media(max-width:380px){#languageSelect{width:90px;font-size:12px}.nav .tools{gap:5px}}
+
+.signalChoice{border-top:1px solid #31445b;padding-top:12px;color:#cce6f7;font-size:14px;line-height:1.6}
+.trustCard,.trustCard>div{min-width:0;overflow-wrap:anywhere}
+@media(max-width:360px){.trustRow{grid-template-columns:minmax(0,1fr)}.trustCard{padding:12px 14px}}

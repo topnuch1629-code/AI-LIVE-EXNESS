@@ -1,3 +1,9 @@
+export const youtube = { liveUrl: 'https://www.youtube.com/watch?v=4cNRzbFPfe4' }
+export function normalizeSource(raw) {
+  const name = String(raw || '').trim().toLowerCase()
+  return ['yt-live','yt-desc','google','guide','replay','direct'].includes(name) ? name : name ? 'other' : 'direct'
+}
+
 export const teams = {
   Claude: { host: 'Cole', color: '#ff9a70' },
   OpenAI: { host: 'Miller', color: '#4aefc0' },

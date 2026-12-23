@@ -1,3 +1,4 @@
+import { sourceReady } from '../lib/member-signals.mjs'
 import { canUseEa, serializeAccount, serviceBlock } from '../lib/access.mjs'
 import { notifyAdminTelegram } from '../lib/telegram.mjs'
 import { evaluateCopierAccount } from '../lib/auto-approve.mjs'
@@ -227,6 +228,28 @@ export async function handleCopierMember(req, ctx = {}, { repo = getRepo(), env,
     })
   }
 
+  if (path === '/api/copier/signal-choice') {
+    const { account_id: id, enable, revision } = body || {}
+    if (!Number.isSafeInteger(id) || id < 1 || typeof enable !== 'boolean' || !Number.isSafeInteger(revision)) {
+      return errJson('Invalid choice', 400, 'invalid_choice')
+    }
+    const row = await repo.getCopierAccountById(id)
+    if (!row || row.member_id !== member.id) return errJson('Account not found', 404, 'not_found')
+    if (!canUseEa(row, now) || !row.license_key_hash) return errJson('EA approval required', 403, 'not_approved')
+    const account = serializeAccount(row, now)
+    if (revision !== account.signal_revision) return errJson('Refresh required', 409, 'refresh')
+    if (enable) {
+      if (body.consent !== true || body.version !== 'signals-v1') return errJson('Consent required', 400, 'consent_required')
+      if (!account.ea_connected || !sourceReady(await repo.getLatestTelemetry(), now)) {
+        return errJson('Connection unavailable', 409, 'signal_unavailable')
+      }
+    }
+    if (account.signal_enabled === enable) return json({ ok: true, account })
+    const changed = await repo.setSignalChoice(row, enable, nowIso, cfg.termsVersion)
+    if (!changed) return errJson('Refresh required', 409, 'refresh')
+    return json({ ok: true, account: serializeAccount(changed, now) })
+  }
+
   if (path === '/api/copier/vps-setup') {
     const id = Number(body.account_id)
     if (!Number.isSafeInteger(id) || id < 1) return errJson('Invalid account', 400, 'invalid_account')
@@ -289,6 +312,7 @@ export const config = {
   path: [
     '/api/register',
     '/api/copier/verify',
+    '/api/copier/signal-choice',
     '/api/copier/recheck',
     '/api/copier/license/rotate',
     '/api/copier/vps-setup',

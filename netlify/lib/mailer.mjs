@@ -1,42 +1,30 @@
+import { supported } from '../../public/js/locale-config.mjs'
+import th from '../../public/js/locales/th.mjs'
+import zh from '../../public/js/locales/zh.mjs'
+import vi from '../../public/js/locales/vi.mjs'
+import ko from '../../public/js/locales/ko.mjs'
+import ru from '../../public/js/locales/ru.mjs'
+import hi from '../../public/js/locales/hi.mjs'
+import lo from '../../public/js/locales/lo.mjs'
+
+const messages = { th, zh, vi, ko, ru, hi, lo }
+
 export async function sendAuthEmail({ cfg, to, otpCode, magicUrl, lang = 'th', send = fetch }) {
-  const isTh = lang === 'th'
-  const subject = isTh
-    ? `รหัสเข้าสู่ระบบ AI Arena Live: ${otpCode}`
-    : `Your AI Arena Live sign-in code: ${otpCode}`
-
-  const text = isTh
-    ? [
-        `รหัสยืนยัน 6 หลักของคุณคือ: ${otpCode}`,
-        `หรือคลิกลิงก์เพื่อเข้าสู่ระบบโดยไม่ต้องใช้รหัสผ่าน:`,
-        magicUrl,
-        ``,
-        `รหัสและลิงก์หมดอายุภายใน 10 นาที หากคุณไม่ได้เป็นผู้ร้องขอ กรุณาเพิกเฉยอีเมลนี้`,
-      ].join('\n')
-    : [
-        `Your 6-digit verification code is: ${otpCode}`,
-        `Or open this link to sign in without a password:`,
-        magicUrl,
-        ``,
-        `This code and link expire in 10 minutes. Ignore if you did not request it.`,
-      ].join('\n')
-
-  const html = isTh
-    ? `<div style="font-family:Arial,sans-serif;background:#080e18;color:#f5f8ff;padding:24px;border-radius:12px">
-        <h2 style="color:#ffc64a;margin:0 0 12px">AI Arena Live</h2>
-        <p style="margin:0 0 16px">รหัสยืนยันตัวตน 6 หลักของคุณคือ:</p>
-        <div style="font-size:32px;font-weight:700;letter-spacing:6px;background:#101a29;padding:14px 20px;border-radius:8px;display:inline-block;color:#46e8b6">${otpCode}</div>
-        <p style="margin:18px 0">หรือกดปุ่มด้านล่างเพื่อเข้าสู่ระบบทันที (หมดอายุใน 10 นาที):</p>
-        <a href="${magicUrl}" style="display:inline-block;background:#ffc64a;color:#080e18;font-weight:700;text-decoration:none;padding:12px 22px;border-radius:8px">เข้าสู่ระบบ AI Arena Live</a>
-        <p style="margin:20px 0 0;font-size:12px;color:#a5b2c7">ห้ามส่งรหัสนี้ให้ผู้อื่น · เว็บไซต์ไม่เคยขอรหัสผ่านเทรด MT5 ของคุณ</p>
-      </div>`
-    : `<div style="font-family:Arial,sans-serif;background:#080e18;color:#f5f8ff;padding:24px;border-radius:12px">
-        <h2 style="color:#ffc64a;margin:0 0 12px">AI Arena Live</h2>
-        <p style="margin:0 0 16px">Your 6-digit verification code is:</p>
-        <div style="font-size:32px;font-weight:700;letter-spacing:6px;background:#101a29;padding:14px 20px;border-radius:8px;display:inline-block;color:#46e8b6">${otpCode}</div>
-        <p style="margin:18px 0">Or click below to sign in right away (expires in 10 minutes):</p>
-        <a href="${magicUrl}" style="display:inline-block;background:#ffc64a;color:#080e18;font-weight:700;text-decoration:none;padding:12px 22px;border-radius:8px">Sign in to AI Arena Live</a>
-        <p style="margin:20px 0 0;font-size:12px;color:#a5b2c7">Never share this code. AI Arena Live never asks for your MT5 trading password.</p>
-      </div>`
+  const locale = supported(lang) || 'en'
+  const t = key => messages[locale]?.[key] || key
+  const code = t('Sign-in code')
+  const login = t('Sign in')
+  const warning = t('Use the code or link within 10 minutes. Never share either. Ignore this email if you did not request it.')
+  const subject = `AI Arena Live · ${code}`
+  const text = [`${code}: ${otpCode}`, login, magicUrl, '', warning].join('\n')
+  const href = magicUrl.replaceAll('&', '&amp;').replaceAll('"', '&quot;')
+  const html = `<div lang="${locale}" style="font-family:Arial,sans-serif;background:#080e18;color:#f5f8ff;padding:24px;border-radius:12px">
+    <h2 style="color:#ffc64a;margin:0 0 12px">AI Arena Live</h2>
+    <p>${code}</p>
+    <div style="font-size:32px;font-weight:700;letter-spacing:6px;color:#46e8b6">${otpCode}</div>
+    <p><a href="${href}" style="display:inline-block;background:#ffc64a;color:#080e18;font-weight:700;text-decoration:none;padding:12px 22px;border-radius:8px">${login}</a></p>
+    <p style="font-size:14px;color:#c6d0df">${warning}</p>
+  </div>`
 
   if (cfg.resendApiKey) {
     try {

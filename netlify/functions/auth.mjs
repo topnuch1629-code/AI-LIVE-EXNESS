@@ -1,3 +1,4 @@
+import { supported } from '../../public/js/locale-config.mjs'
 import { isApproved, serializeAccount } from '../lib/access.mjs'
 import { getRepo } from '../lib/db.mjs'
 import { getConfig } from '../lib/env.mjs'
@@ -96,17 +97,24 @@ export async function handleAuth(req, ctx = {}, { repo = getRepo(), env, send = 
 
   // Magic Link landing (GET)
   if (req.method === 'GET' && path === '/api/auth/magic') {
+    const lang = supported(url.searchParams.get('lang'))
+    const portal = (reason = '') => {
+      const params = new URLSearchParams()
+      if (reason) params.set('auth', reason)
+      if (lang) params.set('lang', lang)
+      return '/' + (params.size ? '?' + params.toString() : '') + '#portal'
+    }
     const rawTok = (url.searchParams.get('token') || '').trim()
     if (rawTok.length < 24) {
-      return new Response(null, { status: 303, headers: { ...PRIVATE_HEADERS, Location: '/?auth=invalid#portal' } })
+      return new Response(null, { status: 303, headers: { ...PRIVATE_HEADERS, Location: portal('invalid') } })
     }
     const tokenHash = sha256Hex(rawTok)
     const otpRow = await repo.findOtpByTokenHash(tokenHash)
     if (!otpRow || Date.parse(otpRow.expires_at) <= now) {
-      return new Response(null, { status: 303, headers: { ...PRIVATE_HEADERS, Location: '/?auth=expired#portal' } })
+      return new Response(null, { status: 303, headers: { ...PRIVATE_HEADERS, Location: portal('expired') } })
     }
     if (!await repo.consumeOtp(otpRow.id, nowIso)) {
-      return new Response(null, { status: 303, headers: { ...PRIVATE_HEADERS, Location: '/?auth=expired#portal' } })
+      return new Response(null, { status: 303, headers: { ...PRIVATE_HEADERS, Location: portal('expired') } })
     }
     const member = await repo.upsertMember({
       email: otpRow.email,
@@ -131,7 +139,7 @@ export async function handleAuth(req, ctx = {}, { repo = getRepo(), env, send = 
     const cookie = await createMemberSession({ repo, cfg, member, urlObj: url, now })
     return new Response(null, {
       status: 303,
-      headers: { ...PRIVATE_HEADERS, Location: '/#portal', 'Set-Cookie': cookie },
+      headers: { ...PRIVATE_HEADERS, Location: portal(), 'Set-Cookie': cookie },
     })
   }
 
@@ -155,7 +163,7 @@ export async function handleAuth(req, ctx = {}, { repo = getRepo(), env, send = 
     const termsAccepted = body.terms_accepted === true
     const newsletterOptIn = body.newsletter_opt_in === true
     const marketingOptIn = body.marketing_opt_in === true
-    const lang = body.lang === 'en' ? 'en' : 'th'
+    const lang = supported(body.lang) || 'th'
 
     if (!EMAIL_RE.test(email) || email.length > 254) {
       return errJson('Invalid email address', 400, 'invalid_email')
@@ -176,7 +184,7 @@ export async function handleAuth(req, ctx = {}, { repo = getRepo(), env, send = 
     const rawMagic = randomToken(28)
     const codeHash = hmacHex(cfg.sessionKey, `code:${email}:${otpCode}`)
     const tokenHash = sha256Hex(rawMagic)
-    const magicUrl = `${url.origin}/api/auth/magic?token=${encodeURIComponent(rawMagic)}`
+    const magicUrl = `${url.origin}/api/auth/magic?token=${encodeURIComponent(rawMagic)}&lang=${lang}`
 
     await repo.createOtp({
       email,

@@ -1,5 +1,5 @@
 import { postgresWaitlist, memoryWaitlist } from './vps-waitlist.mjs'
-import { isApproved } from './access.mjs'
+import { isApproved, canUseEa } from './access.mjs'
 import { getDatabase } from '@netlify/database'
 
 const THROTTLE_LAST_SEEN_MS = 30_000
@@ -253,6 +253,8 @@ export function createPostgresRepo(db = getDatabase()) {
       const cur = await this.getCopierAccountById(id)
       if (!cur) return null
       const m = { ...cur, ...patch }
+      const reset = m.status !== 'active' || m.license_key_hash !== cur.license_key_hash ||
+        !m.ib_verified || !m.min_deposit_verified || m.service_path !== 'mt5_vps_ea' || m.account_type !== 'cent'
       const rows = await sql`
         UPDATE copier_accounts SET
           aff_client = ${m.aff_client ?? null},
@@ -266,6 +268,8 @@ export function createPostgresRepo(db = getDatabase()) {
           min_deposit_verified = ${Boolean(m.min_deposit_verified)},
           status = ${m.status},
           license_key_hash = ${m.license_key_hash ?? null},
+          signal_started_at = CASE WHEN ${reset} THEN NULL ELSE signal_started_at END,
+          signal_revision = signal_revision + CASE WHEN ${reset} THEN 1 ELSE 0 END,
           key_hint = ${m.key_hint ?? null},
           key_issued_at = ${m.key_issued_at ?? null},
           expires_at = ${m.expires_at ?? null},
@@ -281,6 +285,27 @@ export function createPostgresRepo(db = getDatabase()) {
           AND verify_attempts = ${(expected || cur).verify_attempts}
           AND license_key_hash IS NOT DISTINCT FROM ${(expected || cur).license_key_hash ?? null}
         RETURNING *
+      `
+      return rows[0] || null
+    },
+
+    async setSignalChoice(row, enable, nowIso, version) {
+      const evidence = JSON.stringify({ terms_version: version, choice_version: 'signals-v1', enabled: enable })
+      const rows = await sql`
+        WITH changed AS (
+          UPDATE copier_accounts SET signal_started_at = ${enable ? nowIso : null},
+            signal_revision = signal_revision + 1, updated_at = ${nowIso}
+          WHERE id = ${row.id} AND member_id = ${row.member_id}
+            AND signal_revision = ${row.signal_revision}
+            AND status = 'active' AND service_path = 'mt5_vps_ea' AND account_type = 'cent'
+            AND license_key_hash = ${row.license_key_hash} AND ib_verified AND min_deposit_verified
+            AND (expires_at IS NULL OR expires_at > ${nowIso})
+          RETURNING *
+        ), audit AS (
+          INSERT INTO approval_audit_log (copier_account_id, actor, action, evidence_json, created_at)
+          SELECT id, 'member', ${enable ? 'signal_start' : 'signal_pause'}, ${evidence}::jsonb, ${nowIso} FROM changed
+        )
+        SELECT * FROM changed
       `
       return rows[0] || null
     },
@@ -654,7 +679,23 @@ export function createMemoryRepo() {
       if (!row) return null
       if (expected && (row.status !== expected.status || row.verify_attempts !== expected.verify_attempts ||
         row.license_key_hash !== expected.license_key_hash)) return null
+      const previousKey = row.license_key_hash
       Object.assign(row, patch)
+      if (!canUseEa(row, Date.parse(row.updated_at)) || row.license_key_hash !== previousKey) {
+        row.signal_started_at = null
+        row.signal_revision = (row.signal_revision ?? 0) + 1
+      }
+      return { ...row }
+    },
+    async setSignalChoice(expected, enable, nowIso, version) {
+      const row = accounts.find(a => a.id === expected.id && a.member_id === expected.member_id)
+      if (!canUseEa(row, Date.parse(nowIso)) || !row.license_key_hash ||
+        row.license_key_hash !== expected.license_key_hash || row.signal_revision !== expected.signal_revision) return null
+      row.signal_started_at = enable ? nowIso : null
+      row.signal_revision = (row.signal_revision ?? 0) + 1
+      row.updated_at = nowIso
+      await this.logAudit({ copierAccountId: row.id, actor: 'member', action: enable ? 'signal_start' : 'signal_pause',
+        evidenceJson: { terms_version: version, choice_version: 'signals-v1', enabled: enable }, nowIso })
       return { ...row }
     },
     async transitionVps(id, from, to, nowIso) {

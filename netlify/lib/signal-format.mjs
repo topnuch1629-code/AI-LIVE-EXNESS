@@ -117,6 +117,9 @@ export function sanitizeTelemetryPayload(raw, now = Date.now()) {
       equity_usd: Math.round(num(raw.equity_usd) * 100) / 100,
       open_positions_count: Math.max(0, Math.round(num(raw.open_positions_count))),
       daily_pnl_usd: Math.round(num(raw.daily_pnl_usd) * 100) / 100,
+      // Display fallbacks must not satisfy the trading risk checks.
+      entry_guard_ready: Number.isFinite(raw.daily_pnl_pct) && Number.isFinite(raw.max_daily_loss_pct) &&
+        raw.max_daily_loss_pct > 0 && Number.isFinite(raw.equity_usd) && raw.equity_usd > 0,
       daily_pnl_pct: Math.round(num(raw.daily_pnl_pct) * 100) / 100,
       max_daily_loss_pct: Math.round(num(raw.max_daily_loss_pct, 5) * 100) / 100,
       equity_multiplier: Math.round(num(raw.equity_multiplier, 1) * 100) / 100,
