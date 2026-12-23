@@ -3,17 +3,16 @@
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>AI Arena Live — Follow the Top 2 AI Traders</title>
-<meta name="description" content="Compare four AI teams, view Master Live updates and check MT5 copier eligibility. Member access and trade execution are separate.">
+<meta name="description" content="See today’s Master Live profit or loss, compare the four teams in the demo arena and learn how to link an Exness Cent account to MT5. Trading involves risk.">
 <meta name="theme-color" content="#080e18">
-<meta property="og:title" content="AI Arena Live — 4 Flagship AIs Battle 24/7">
-<meta property="og:description" content="Compare four AI teams, view Master Live updates and check MT5 copier eligibility. Member access and trade execution are separate.">
+<meta property="og:title" content="AI Arena Live — Follow AI on MT5">
+<meta property="og:description" content="See today’s Master Live profit or loss, compare the four teams in the demo arena and learn how to link an Exness Cent account to MT5. Trading involves risk.">
 <meta property="og:type" content="website">
 <meta property="og:image" content="https://ai-arena.live/assets/arena.webp">
 <link rel="icon" href="/assets/mark.svg">
 <link rel="preload" href="/assets/type/display.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/styles.css?v=2.4.0">
-<link rel="stylesheet" href="/challenge.css?v=1">
-<script type="module" src="/js/app.mjs?v=2.5.0"></script>
+<link rel="stylesheet" href="/styles.css?v=2.6.0">
+<script type="module" src="/js/app.mjs?v=2.6.0"></script>
 </head>
 <body>
 <svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" width="0" height="0" class="sprite"><defs>
@@ -28,9 +27,9 @@
 <header><div class="wrap nav">
 <a href="#arena" class="logo"><img alt="" width="40" height="33" src="/assets/mark.svg">AI Arena <em>Live</em></a>
 <nav aria-label="Main navigation">
+  <a href="#live-feed">See Live Results</a>
   <a href="#standings">Standings</a>
   <a href="#systems">Copy methods</a>
-  <a href="#cent-table">Why $100?</a>
   <a href="#portal">Member Portal</a>
   <a href="#faq">FAQ</a>
 </nav>
@@ -50,129 +49,112 @@
   </div>
   <div class="wrap pitch">
     <div class="kicker"><b></b> 4 Flagship AIs · 24/7 Live Arena</div>
-    <h1 id="trialTitle">Pick your AI</h1>
-    <div class="trialPanel" id="trial">
-      <div id="trialPicks" role="group" aria-labelledby="trialTitle"></div>
-      <div class="trialSummary" aria-live="polite" aria-atomic="true">
-        <div class="trialQuote" id="trialQuote" hidden>
-          <div><small>Virtual start</small><strong>$100</strong></div>
-          <svg aria-hidden="true"><use href="#right"/></svg>
-          <div><small id="trialTeam"></small><strong id="trialValue"></strong></div>
-          <div><small>Simulated P&amp;L</small><strong id="trialPnl"></strong></div>
-        </div>
-        <p id="trialWaiting">Waiting for fresh results</p>
+    <h1 id="resultsTitle">Follow AI on MT5</h1>
+    <p class="resultsLead">Master Live follows two of the four AI teams on a real Cent account.</p>
+    <section id="masterProof" aria-labelledby="masterName">
+      <div class="proofHead">
+        <strong id="masterName">Master Live <span id="centLabel" hidden>Real Cent</span></strong>
+        <span id="masterStatus">Checking feed</span>
       </div>
-      <p class="trialBasis">Based on the $10,000 demo result since the start, after API costs. Past performance does not predict future returns.</p>
+      <div id="masterFigures" hidden>
+        <div class="dailyResult">
+          <div><small>Today’s P&amp;L</small><div class="dailyNumbers"><strong id="dailyPnl"></strong><span id="dailyPct"></span></div></div>
+          <a href="#live-feed" id="masterTrend"><span aria-hidden="true" id="spark"></span><small>Equity curve <svg><use href="#right"/></svg></small></a>
+        </div>
+        <div class="accountLine">
+          <div><small>Equity (USD)</small><strong id="realEquity"></strong></div>
+          <div><small>Open Trades</small><strong id="realOpen"></strong></div>
+          <div><small>Teams followed</small><strong id="masterTop2"></strong></div>
+        </div>
+      </div>
+      <p id="masterWait">Waiting for fresh results</p>
+    </section>
+    <div class="cta" id="register-exness">
+      <button type="button" class="btn gold" id="heroRegister" aria-haspopup="dialog" aria-describedby="heroRisk" disabled>Register with Exness <svg><use href="#out"/></svg></button>
+      <a class="btn ghost" id="heroMember" href="#portal"><span>Link MT5</span> <svg><use href="#right"/></svg></a>
     </div>
-    <p id="trialInvite">Save your pick for free. No deposit or MT5 account needed.</p>
-    <div class="cta">
-      <a class="btn gold" href="#portal" id="trialJoin"><span>Join free</span> <svg><use href="#right"/></svg></a>
-      <a class="btn ghost" id="playChallenge" href="#challenge">Play vs AI <svg><use href="#chart"/></svg></a>
-    </div>
-    <div class="fine">We may earn a referral commission. Trading can result in losses.</div>
+    <div class="fine" id="heroRisk">18+ · We may earn a referral commission. You can lose money. Past results do not guarantee profits.</div>
+    <p id="registrationNotice" hidden>Registration link is being configured.</p>
   </div>
 </section>
 
-<!-- Practice never invokes the trading, account or signal APIs. -->
-<section class="wrap challenge" id="challenge" aria-labelledby="gameHeading">
+<section class="wrap startPath" aria-label="How to follow AI">
+  <ol>
+    <li><a href="#register-exness"><b>01</b><div><strong>Open an Exness Cent account</strong>
+      <p>Use our partner link. Already registered? Link MT5.</p></div></a></li>
+    <li><a href="#portal"><b>02</b><div><strong>Link MT5</strong>
+      <p>Sign in by email. We check your MT5 number and a deposit of at least $100 for EA access.</p></div></a></li>
+    <li><a href="#systems"><b>03</b><div><strong>Choose when to copy</strong>
+      <p>After approval, install the EA on a PC or VPS and enable signals yourself.</p></div></a></li>
+  </ol>
+  <p id="copyReadiness" role="status"></p>
+</section>
+
+<!-- Keep the real account separate from the demo ranking. -->
+<section class="wrap setup" id="live-feed">
   <div class="sectionTitle">
-    <h2 id="gameHeading"><span class="slashes">//</span> Human vs AI Challenge</h2>
-    <a class="resultsLink" href="#standings">See Live Results <svg><use href="#chart"/></svg></a>
+    <h2><span class="slashes">//</span> Equity Curve &amp; AI Rationale</h2>
+    <div class="tabBar" role="tablist">
+      <button type="button" role="tab" class="tabBtn active" data-feed="master" aria-selected="true">Master Live</button>
+      <button type="button" role="tab" class="tabBtn" data-feed="demo" aria-selected="false">Demo Arena (4 AIs)</button>
+    </div>
   </div>
-  <div class="gameFrame">
-    <div class="gameIntro" id="gameIntro">
-      <div>
-        <strong class="gameLabel">Exness · XAUUSDm · M5</strong>
-        <h3>Where will gold close in three candles?</h3>
-        <p>Three rounds. Guess the next 15 minutes from a historical chart. No trades are placed.</p>
-      </div>
-      <div class="gameControls">
-        <button type="button" id="gameStart" class="btn gold">Play today’s challenge</button>
-        <button type="button" id="gamePractice" class="gameLink">Practice with a generated chart</button>
+  <div class="panel feedPanel">
+    <div class="chartBox">
+      <div class="tiny" id="chartCaption">Equity (USD)</div>
+      <div id="equityChart" class="svgHost"></div>
+    </div>
+    <div class="killFeed">
+      <div class="tiny" id="feedCaption">Master Live</div>
+      <div id="killFeedBody"></div>
+      <div class="statsStrip">
+        <div class="proofHead">
+          <span class="badge demoBadge">Relay Health</span>
+          <span class="tiny" id="statsUpdated">—</span>
+        </div>
+        <div class="masterMetrics three">
+          <div><small>Active Members</small><strong id="statMembers">—</strong></div>
+          <div><small>Signals received</small><strong id="statSignals">—</strong></div>
+          <div><small>Hysteresis Rule</small><strong>$50 / 2h</strong></div>
+        </div>
+        <p class="tiny mutedLine" id="relayNote" role="status"></p>
       </div>
     </div>
-    <p id="gameLoad" role="status" hidden></p>
-    <div class="gameGrid" id="gameGrid" hidden>
-      <div class="gameStage">
-        <div class="gameBar"><span id="gameMarket" class="gameLabel"></span><span id="gameRound"></span></div>
-        <h3 id="gameTitle" tabindex="-1"></h3>
-        <div class="gameLast"><span>Last close</span> <strong id="gamePrice"></strong></div>
-        <div id="gameChart"></div>
-        <div id="gameMoves" role="group" aria-labelledby="gameTitle"></div>
-        <div class="gameVerdict" id="gameVerdict" hidden>
-          <div role="status"><strong id="gameResult"></strong><p id="gameExplain"></p></div>
-          <button type="button" class="btn gold" id="gameNext">Next round</button>
-        </div>
-        <div id="gameTotals" role="status" hidden>
-          <div><span>Your score</span><strong id="gameTotal"></strong></div>
-          <div><span>Models beaten</span><strong id="gameWins"></strong></div>
-        </div>
-      </div>
-      <div class="gameSide">
-        <h3>Scoreboard</h3>
-        <ol id="gameRanks"></ol>
-        <p>One point per correct call. Wait includes both limits.</p>
-        <p>Four practice models learn from past candles only. They are separate from the live teams.</p>
-        <div class="gameControls" id="gameFinish" hidden>
-          <p id="gameLocal">Scores stay in this browser. New challenge at 00:00 UTC.</p>
-          <a class="btn gold" href="#portal" id="gameJoin">Join free to save your score</a>
-          <button type="button" class="btn gold" id="gameSave">Save score</button>
-          <button type="button" class="gameLink" id="gameAgain"></button>
-        </div>
-        <button type="button" class="gameLink" id="gameBack">Back to challenges</button>
-      </div>
-    </div>
-    <div id="gameHistory" hidden>
-      <div><strong>Last 7 days</strong><p id="gameDays"></p></div>
-      <button type="button" id="gameForget" class="gameLink">Clear scores</button>
-    </div>
-    <p role="status" id="gameNotice"></p>
   </div>
 </section>
 
 <section class="wrap tableZone" id="standings">
   <div class="sectionTitle">
-    <h2><span class="slashes">//</span> Live Standings &amp; Master Proof</h2>
+    <h2><span class="slashes">//</span> AI standings · Demo accounts</h2>
     <div class="health" id="health" role="status">Checking feed</div>
-  </div>
-
-  <div class="proofGrid">
-    <div class="panel proofMaster" id="masterProof">
-      <div class="proofHead">
-        <span class="badge liveBadge">Master Live (Real Cent)</span>
-        <span class="tiny" id="masterStatus">Awaiting relay</span>
-      </div>
-      <div class="masterMetrics" id="masterMetrics">
-        <div><small>Equity (USD)</small><strong>—</strong></div>
-        <div><small>Today P&amp;L</small><strong>—</strong></div>
-        <div><small>Open Trades</small><strong>—</strong></div>
-        <div><small>Daily Guard</small><strong>-5%/day</strong></div>
-      </div>
-      <div class="proofFoot">
-        <span class="tiny" id="masterTop2">Active Copy: Top-2</span>
-        <span class="tiny">Real Cent account · Separate from Demo</span>
-      </div>
-    </div>
-
-    <div class="panel statsStrip">
-      <div class="proofHead">
-        <span class="badge demoBadge">Relay Health</span>
-        <span class="tiny" id="statsUpdated">—</span>
-      </div>
-      <div class="masterMetrics three">
-        <div><small>Active Members</small><strong id="statMembers">0</strong></div>
-        <div><small>Signals received</small><strong id="statSignals">0</strong></div>
-        <div><small>Hysteresis Rule</small><strong>$50 / 2h</strong></div>
-      </div>
-      <p class="tiny mutedLine" id="relayNote" role="status"></p>
-    </div>
   </div>
 
   <div id="teams" class="standingsList"></div>
   <div class="reportfoot">
-    <p class="note" id="basis">Demo Arena (4 Simulated Accounts, $10,000 start) · Strict Top-2 Active Copy · Past results do not predict returns.</p>
+    <p class="note" id="basis">Each team starts with $10,000 in demo funds. Rankings use net results after API costs. Master Live may switch teams later.</p>
     <button class="footlink watch">Watch all 4 on YouTube <svg><use href="#out"/></svg></button>
   </div>
+  <details id="trialDetails" class="panel">
+    <summary id="trialTitle">Compare teams with a virtual $100</summary>
+    <div class="compareTools">
+      <div class="trialPanel" id="trial">
+        <div id="trialPicks" role="group" aria-labelledby="trialTitle"></div>
+        <div class="trialSummary" aria-live="polite" aria-atomic="true">
+          <div class="trialQuote" id="trialQuote" hidden>
+            <div><small>Virtual start</small><strong>$100</strong></div>
+            <svg aria-hidden="true"><use href="#right"/></svg>
+            <div><small id="trialTeam"></small><strong id="trialValue"></strong></div>
+            <div><small>Simulated P&amp;L</small><strong id="trialPnl"></strong></div>
+          </div>
+          <p id="trialWaiting">Waiting for fresh results</p>
+        </div>
+        <p class="trialBasis">Based on the $10,000 demo result since the start, after API costs. Past performance does not predict future returns.</p>
+      </div>
+      <div class="compareActions"><p id="trialInvite">Save your pick for free. No deposit or MT5 account needed.</p>
+        <a class="btn ghost sm" href="#portal" id="trialJoin"><span>Join free</span> <svg><use href="#right"/></svg></a>
+      </div>
+    </div>
+  </details>
 </section>
 
 <!-- 4 Trust Badges -->
@@ -183,27 +165,12 @@
   <article class="trustCard"><svg><use href="#right"/></svg><div><strong>Your MT5 controls</strong><span>Check open positions separately when you pause the EA.</span></div></article>
 </section>
 
-<!-- 2 Easy Options Comparison -->
+<!-- Lead with the website EA. The broker service has separate availability. -->
 <section class="wrap setup" id="systems">
   <div class="sectionTitle"><h2><span class="slashes">//</span> Copy methods and availability</h2></div>
   <div class="twoCol">
-    <article class="panel optionCard">
-      <div class="optionTop"><span class="badge goldBadge">Option 1 · Exness</span><span class="tiny">No VPS Needed</span></div>
-      <h3>Exness Copy Trade</h3>
-      <p>Exness manages its own copy service. Check existing access in your Exness account.</p>
-      <ul class="checkList">
-        <li>Separate from the MT5 tool on this site</li>
-        <li>No EA installation through this option</li>
-        <li>A website account does not activate copying</li>
-      </ul>
-      <div class="optionActions">
-        <a id="copyStrategyBtn" class="btn ghost" aria-disabled="true">Exness Copy Trade</a>
-        <p class="tiny" id="copyStrategyNote">Checking strategy availability…</p>
-      </div>
-    </article>
-
     <article class="panel optionCard featured">
-      <div class="optionTop"><span class="badge mintBadge">Option 2 · Auto-Approve EA</span><span class="tiny">MT5 + VPS</span></div>
+      <div class="optionTop"><span class="badge mintBadge">MT5 · EA</span><span class="tiny">MT5 + VPS</span></div>
       <h3>AIArenaCopier.ex5 (Free)</h3>
       <p>Install the EA on your Windows PC or VPS. Use the portal to see the last connection or request setup support.</p>
       <ul class="checkList">
@@ -216,6 +183,21 @@
         <p class="tiny" id="eaStatusNote" role="status"></p>
         <a class="btn gold" data-choose-ea href="#portal">Check MT5 access <svg><use href="#right"/></svg></a>
         <p class="tiny">Software is free for approved members. VPS costs are separate.</p>
+      </div>
+    </article>
+
+    <article class="panel optionCard">
+      <div class="optionTop"><span class="badge goldBadge">Exness</span><span class="tiny">No VPS Needed</span></div>
+      <h3>Exness Copy Trade</h3>
+      <p>Exness manages its own copy service. Check existing access in your Exness account.</p>
+      <ul class="checkList">
+        <li>Separate from the MT5 tool on this site</li>
+        <li>No EA installation through this option</li>
+        <li>A website account does not activate copying</li>
+      </ul>
+      <div class="optionActions">
+        <a id="copyStrategyBtn" class="btn ghost" aria-disabled="true">Exness Copy Trade</a>
+        <p class="tiny" id="copyStrategyNote">Checking strategy availability…</p>
       </div>
     </article>
   </div>
@@ -255,46 +237,11 @@
   <p class="note">The simulation is free. The $100 deposit check applies only to EA access. A deposit alone does not guarantee approval or start trading.</p>
 </section>
 
-<!-- Equity Curve & Trade Kill-Feed -->
-<section class="wrap setup" id="live-feed">
-  <div class="sectionTitle">
-    <h2><span class="slashes">//</span> Equity Curve &amp; AI Rationale</h2>
-    <div class="tabBar" role="tablist">
-      <button type="button" role="tab" class="tabBtn active" data-feed="demo" aria-selected="true">Demo Arena (4 AIs)</button>
-      <button type="button" role="tab" class="tabBtn" data-feed="master" aria-selected="false">Master Live (Real Cent)</button>
-    </div>
-  </div>
-  <div class="panel feedPanel">
-    <div class="chartBox">
-      <div class="tiny" id="chartCaption">Demo Arena Equity (USD · $10,000 start)</div>
-      <div id="equityChart" class="svgHost"></div>
-    </div>
-    <div class="killFeed">
-      <div class="tiny" id="feedCaption">Latest AI Decisions &amp; Trades</div>
-      <div id="killFeedBody"></div>
-    </div>
-  </div>
-</section>
-
 <!-- Member Portal: Email Magic Link / OTP + Auto-Approve 3 Layers -->
 <section class="wrap setup" id="portal">
   <div class="sectionTitle"><h2><span class="slashes">//</span> Member Portal</h2></div>
 
   <p id="portalNotice" role="status" hidden></p>
-  <div id="gameReturn" hidden><span>Human vs AI Challenge</span><a class="gameLink" href="#challenge" id="gameResume">Return to your score</a></div>
-  <section id="myTrial" class="panel" hidden aria-labelledby="myTrialTitle">
-    <div>
-      <h3 id="myTrialTitle">My $100 simulation</h3>
-      <p id="trialSelection"></p>
-      <p id="trialSaved" role="status"></p>
-      <p>Saved in this browser only. No orders are placed.</p>
-    </div>
-    <div class="trialActions">
-      <button class="btn gold sm" id="trialSave" type="button">Save result</button>
-      <a class="btn ghost sm" href="#trialTitle">Change team</a>
-      <button class="footlink" id="trialClear" type="button" hidden>Remove saved result</button>
-    </div>
-  </section>
   <div class="panel journey" hidden>
     <div class="journeyTop">
       <div>
@@ -308,11 +255,9 @@
   </div>
   <div class="panel portalCard" id="portalAuth">
     <div class="portalHeader">
-      <span class="badge goldBadge" id="authTeam"></span>
-      <span class="badge goldBadge" id="gameAuth" hidden>Human vs AI Challenge</span>
+      <span class="badge goldBadge">Exness Cent · MT5</span>
       <h3>Join or sign in with email</h3>
-      <p id="trialAuthNote">Save a simulated result in this browser and compare it when you return. No deposit or MT5 account needed.</p>
-      <p id="gameAuthNote" hidden>After signing in, return to your score to save it in this browser. No deposit needed.</p>
+      <p>Already registered with Exness? Sign in here to link your MT5 number. Never share your trading password.</p>
       <p id="otpRequestMsg" role="status"></p>
     </div>
     <div class="authSteps">
@@ -353,7 +298,7 @@
 
     <div id="accountsList" class="accountsGrid"></div>
     <p id="actionNotice" role="status"></p>
-    <button class="btn ghost sm" type="button" id="addAccount" hidden aria-expanded="false" aria-controls="register-exness linkStep">Link another account</button>
+    <button class="btn ghost sm" type="button" id="addAccount" hidden aria-expanded="false" aria-controls="memberRegister linkStep">Link another account</button>
     <section class="panel vpsInterest" id="vps-list" aria-labelledby="vpsTitle">
       <div class="proofHead"><h3 id="vpsTitle">VPS waitlist</h3><span id="vpsState" class="badge"></span></div>
       <p id="vpsExplain"></p>
@@ -365,7 +310,7 @@
       </div>
     </section>
     <div class="path" id="setupPath">
-      <article id="register-exness">
+      <article id="memberRegister">
         <small>01</small>
         <h3>Open Exness Cent via IB</h3>
         <p>Already registered through our link? Enter your MT5 number in the next step. Exness determines eligibility.</p>
@@ -382,8 +327,8 @@
           </label>
           <label class="field">Service Option
             <select name="service_path" class="selectInput">
-              <option value="mt5_vps_ea">Option 2: MT5 + VPS (AIArenaCopier.ex5)</option>
-              <option value="exness_copy" disabled>Option 1: Exness Copy Trade</option>
+              <option value="mt5_vps_ea">MT5 + VPS (AIArenaCopier.ex5)</option>
+              <option value="exness_copy" disabled>Exness Copy Trade</option>
             </select>
           </label>
           <input type="hidden" name="account_type" value="cent">
@@ -418,6 +363,19 @@
       <p class="tiny" id="setupSafety"></p>
     </details>
   </div>
+  <section id="myTrial" class="panel" hidden aria-labelledby="myTrialTitle">
+    <div>
+      <h3 id="myTrialTitle">My $100 simulation</h3>
+      <p id="trialSelection"></p>
+      <p id="trialSaved" role="status"></p>
+      <p>Saved in this browser only. No orders are placed.</p>
+    </div>
+    <div class="trialActions">
+      <button class="btn gold sm" id="trialSave" type="button">Save result</button>
+      <a class="btn ghost sm" href="#trialTitle">Change team</a>
+      <button class="footlink" id="trialClear" type="button" hidden>Remove saved result</button>
+    </div>
+  </section>
 </section>
 
 <!-- FAQ -->
@@ -447,9 +405,13 @@
 <div id="player"></div><a class="footlink" href="https://www.youtube.com/watch?v=4cNRzbFPfe4" target="_blank" rel="noopener">Open on YouTube <svg><use href="#out"/></svg></a></dialog>
 
 <dialog id="access" aria-labelledby="accessTitle"><div class="dialogTop"><h3 id="accessTitle">Continue to Exness</h3><button class="x" aria-label="Close" data-close><svg><use href="#close"/></svg></button></div>
-  <div id="allowed">
-    <p>Exness opens in a new tab. Check service availability first. A deposit does not start copying.</p>
-    <p class="tiny" id="handoffStatus"></p>
+  <div id="allowed" hidden>
+    <p>Exness opens in a new tab. Open a Cent account through our referral link, then return here to link MT5.</p>
+    <div class="copyInfo">
+      <strong>Copying AI trades on MT5</strong>
+      <p>Registration and deposits do not start copying automatically.</p>
+      <p id="handoffStatus" role="status"></p>
+    </div>
     <p>We may earn commission on qualifying IB referrals. Real CFD trading carries high risk of losing your entire deposit. <a href="https://www.exness.com/regulation/" target="_blank" rel="noopener noreferrer">Exness eligibility</a></p>
     <label class="checkRow"><input type="checkbox" id="eligibility" name="eligible" value="yes" required form="handoff"> <span>I am 18 or older and want to continue to Exness.</span></label>
     <form id="handoff" method="post" action="/api/register" target="_blank" rel="noopener">
@@ -457,6 +419,7 @@
       <button class="btn gold" id="registerBtn" disabled>Open Exness <svg><use href="#out"/></svg></button>
     </form>
   </div>
+  <a class="footlink" id="registeredLink" href="#portal">Already registered? Link MT5</a>
   <div id="accessError" hidden><p id="reason" role="status">Registration link is being configured.</p></div>
 </dialog>
 

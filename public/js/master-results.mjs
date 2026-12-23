@@ -1,0 +1,53 @@
+import { teams } from './core.mjs'
+
+// A responding endpoint can carry a delayed snapshot or a rehearsal.
+// Never turn either into a real-account performance claim.
+export const freshnessMs = 120_000
+
+export function liveResult(payload, now = Date.now()) {
+  const m = payload?.telemetry
+  const stamp = Date.parse(m?.updated_utc)
+  if (payload?.ok !== true || payload.online !== true || m?.account_type !== 'cent' ||
+      m.copier_mode !== 'LIVE' || m.entry_guard_ready !== true ||
+      !Number.isFinite(stamp) || stamp > now || now - stamp >= freshnessMs ||
+      !Number.isFinite(m.equity_usd) || m.equity_usd <= 0 || !Number.isFinite(m.daily_pnl_pct)) return null
+
+  const usd = m.daily_pnl_usd
+  const pct = m.daily_pnl_pct
+  const pair = Array.isArray(m.active_top2) ? m.active_top2 : []
+  return {
+    stamp, pct, equity: m.equity_usd,
+    // The ingestion layer defaults missing amounts to zero. Do not infer a
+    // dollar amount from a percentage or interpret a fallback as a gain.
+    amount: Number.isFinite(usd) && usd !== 0 && (pct === 0 || Math.sign(usd) === Math.sign(pct)) ? usd : null,
+    positions: Number.isSafeInteger(m.open_positions_count) && m.open_positions_count >= 0 ? m.open_positions_count : null,
+    pair: pair.length === 2 && pair[0] !== pair[1] && pair.every(x => typeof x === 'string' && Object.hasOwn(teams, x)) ? pair : [],
+  }
+}
+
+// Show only one continuous run of readings, respecting actual time intervals.
+export function equityWindow(history, result) {
+  if (!result || !Array.isArray(history)) return []
+  const points = [{ time: result.stamp, value: result.equity }]
+  for (const item of history.slice(-90).reverse()) {
+    const time = Date.parse(item?.updated_utc)
+    if (time >= points.at(-1).time) continue
+    if (item?.is_live !== true || !Number.isFinite(time) || points.at(-1).time - time >= freshnessMs ||
+        !Number.isFinite(item.equity_usd) || item.equity_usd <= 0) break
+    points.push({time, value:item.equity_usd})
+  }
+  return points.reverse()
+}
+
+export function plotEquity(points, width, height) {
+  if (points.length < 2) return ''
+  const min = Math.min(...points.map(p => p.value))
+  const max = Math.max(...points.map(p => p.value))
+  const span = Math.max(0.1, max - min)
+  const duration = points.at(-1).time - points[0].time
+  return points.map(({ time, value }) => {
+    const x = (time - points[0].time) * width / duration
+    const y = height * (0.5 - (value - (min + max) / 2) / span)
+    return x.toFixed(2) + ',' + y.toFixed(2)
+  }).join(' ')
+}

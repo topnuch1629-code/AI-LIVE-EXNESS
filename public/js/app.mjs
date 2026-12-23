@@ -1,8 +1,8 @@
 import { cash, current, escapeHtml, teams } from './core.mjs'
-import { currentLang, startLanguage, t } from './language.mjs?v=2.5.0'
-import { renderJourney, renderConnection, accountCard, friendlyError } from './portal.mjs?v=2.5.0'
-import { createTrial } from './trial.mjs?v=2.5.0'
-import { createChallenge } from './challenge.mjs?v=1'
+import { currentLang, startLanguage, t } from './language.mjs?v=2.6.0'
+import { renderJourney, renderConnection, accountCard, friendlyError } from './portal.mjs?v=2.6.0'
+import { createTrial } from './trial.mjs?v=2.6.0'
+import { liveResult, equityWindow, plotEquity, freshnessMs } from './master-results.mjs?v=2.6.0'
 
 const $ = (s) => document.querySelector(s)
 const $$ = (s) => document.querySelectorAll(s)
@@ -15,9 +15,9 @@ $('#hosts').innerHTML = Object.keys(teams)
 let scores = null
 let telData = null
 let meState = null
-let activeFeed = 'demo'
+let activeFeed = 'master'
+let masterExpiry
 const { render: renderTrial, rememberPick } = createTrial(document)
-const showChallenge = createChallenge(document)
 
 const eventNames = {
   BUY: 'Buy', LONG: 'Buy', SELL: 'Sell', SHORT: 'Sell', WAIT: 'Wait', HOLD: 'Hold',
@@ -93,43 +93,76 @@ function renderStandings() {
   }
 }
 
-function renderMaster() {
-  const tel = telData?.telemetry
-  const stats = telData?.stats || {}
-  $('#relayNote').textContent = !telData ? t('Relay data unavailable', 'ยังอ่านข้อมูลตัวส่งไม่ได้')
-    : stats.last_signal_utc ? t('Last trade event ', 'เหตุการณ์เทรดล่าสุด ') + new Date(stats.last_signal_utc).toLocaleString(currentLang())
-      : t('No trade events received. Master status is separate.', 'ยังไม่มีสัญญาณเทรดผ่านเว็บ สถานะ Master แสดงแยกกัน')
-  $('#statMembers').textContent = String(stats.active_members ?? '—')
-  $('#statSignals').textContent = String(stats.total_signals ?? '—')
-  $('#eaStatusNote').textContent = !telData ? t('Signal availability unknown.', 'ยังตรวจสถานะสัญญาณไม่ได้')
-    : !stats.last_signal_utc
-      ? t('No trade events received. Do not deposit to start copying.', 'เว็บยังไม่ได้รับสัญญาณเทรด อย่าเพิ่งฝากเงินเพื่อเริ่มคัดลอก')
-      : t('Trade events received. Confirm execution in your MT5 terminal.', 'เว็บได้รับเหตุการณ์เทรดแล้ว ตรวจการเปิดปิดจริงใน MT5 ของคุณ')
-  $('#handoffStatus').textContent = $('#eaStatusNote').textContent
-  $('#statsUpdated').textContent = stats.last_hub_utc
-    ? new Date(stats.last_hub_utc).toISOString().slice(11, 19) + ' UTC'
-    : t('Awaiting relay', 'รอ Relay ส่งข้อมูล')
+function equityChart(points, mini = false) {
+  if (points.length < 2) return mini ? '' : `<p class="tiny mutedChart">${t('Waiting for enough history points to plot.')}</p>`
+  const [w, h] = mini ? [162, 44] : [526, 154]
+  const id = mini ? 'sparkFill' : 'equityFill'
+  const line = plotEquity(points, w, h)
+  const last = line.slice(line.lastIndexOf(',') + 1)
+  const utc = stamp => new Date(stamp).toISOString().slice(11, 16)
+  const values = points.map(p => p.value)
+  const high = Math.max(...values)
+  const low = Math.min(...values)
+  const pad = Math.max(0, (0.1 - (high - low)) / 2)
+  const label = `${t('Equity (USD)')} · ${utc(points[0].time)} UTC ${cash(values[0], false)} → ${utc(points.at(-1).time)} UTC ${cash(values.at(-1), false)}`
+  return `<svg viewBox="${mini ? '-4 -5 172 55' : '-78 -17 620 205'}" class="masterSvg" role="img" aria-label="${escapeHtml(label)}">
+    <defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1">
+      <stop stop-color="currentColor" stop-opacity=".32"/><stop offset="1" stop-color="currentColor" stop-opacity="0"/>
+    </linearGradient></defs>
+    ${mini ? '' : `<g fill="#bdcce1" stroke="none" font-size="14">
+      <text x="-10" y="5" text-anchor="end">${cash(high+pad, false)}</text>
+      <text x="-10" y="${h}" text-anchor="end">${cash(low-pad, false)}</text>
+      <text x="0" y="${h+28}">${utc(points[0].time)} UTC</text>
+      <text x="${w}" y="${h+28}" text-anchor="end">${utc(points.at(-1).time)} UTC</text></g>`}
+    <path d="M0 0H${w} M0 ${h/2}H${w} M0 ${h}H${w}" stroke="#324760" stroke-width="1" stroke-dasharray="3 5"/>
+    <polygon points="0,${h} ${line} ${w},${h}" fill="url(#${id})" stroke="none"/>
+    <polyline points="${line}" stroke-width="${mini ? 1.7 : 2.5}" />
+    <circle cx="${w}" cy="${last}" r="3.5" fill="currentColor" stroke="none"/>
+  </svg>`
+}
 
-  if (!tel || !Number.isFinite(Date.parse(tel.updated_utc))) {
-    $('#masterMetrics').replaceChildren()
-    $('#masterStatus').textContent = t('Awaiting relay push', 'รอ VPS ส่ง Telemetry')
-    $('#masterTop2').textContent = t('No current data', 'ยังไม่มีข้อมูลปัจจุบัน')
+function renderMaster() {
+  const result = liveResult(telData)
+  const stats = telData?.stats
+  const hasEvent = Number.isFinite(Date.parse(stats?.last_signal_utc))
+  $('#relayNote').textContent = !stats ? t('Relay data unavailable')
+    : hasEvent ? t('Last trade event ') + new Date(stats.last_signal_utc).toLocaleString(currentLang())
+      : t('No trade events received. Master status is separate.')
+  $('#statMembers').textContent = String(stats?.active_members ?? '—')
+  $('#statSignals').textContent = String(stats?.total_signals ?? '—')
+  const availability = !result || !stats ? t('Signal availability unknown.')
+    : !hasEvent ? t('No signals for members have arrived yet. Wait before depositing to copy trades.')
+      : t('Trade events received. Confirm execution in your MT5 terminal.')
+  for (const node of $$('#eaStatusNote,#handoffStatus,#copyReadiness')) node.textContent = availability
+  $('#copyReadiness').classList.toggle('pending', !hasEvent || !result)
+  $('#statsUpdated').textContent = Number.isFinite(Date.parse(stats?.last_hub_utc))
+    ? new Date(stats.last_hub_utc).toISOString().slice(11, 19) + ' UTC'
+    : t('Awaiting relay')
+
+  clearTimeout(masterExpiry)
+  $('#masterFigures').hidden = $('#centLabel').hidden = !result
+  $('#masterWait').hidden = !!result
+  $('#masterStatus').classList.toggle('current', !!result)
+  if (!result) {
+    $('#masterStatus').textContent = t('Feed paused')
+    for (const el of $$('#dailyPnl,#dailyPct,#realEquity,#realOpen,#masterTop2,#spark')) el.replaceChildren()
     return
   }
-  $('#masterStatus').textContent = (telData.online ? t('Online') + ' · ' : t('Stale') + ' · ') + new Date(tel.updated_utc).toISOString().slice(11, 19) + ' UTC'
-  if (!telData.online) {
-    $('#masterMetrics').replaceChildren()
-    $('#masterTop2').textContent = t('History only · waiting for a fresh update', 'แสดงเฉพาะประวัติ รอข้อมูลล่าสุด')
-    return
-  }
-  $('#masterTop2').textContent = t('Active Copy: ', 'กำลังคัดลอก: ') + (tel.active_top2?.length ? tel.active_top2.join(' + ') : '—')
-  const pnlCls = tel.daily_pnl_pct >= 0 ? 'up' : 'down'
-  $('#masterMetrics').innerHTML = `
-    <div><small>${t('Equity (USD)')}</small><strong>${cash(tel.equity_usd, false)}</strong></div>
-    <div><small>${t('Today P&L', 'วันนี้ P&L')}</small><strong class="${pnlCls}">${tel.daily_pnl_pct >= 0 ? '+' : ''}${tel.daily_pnl_pct.toFixed(2)}%</strong></div>
-    <div><small>${t('Open Trades', 'ไม้ที่เปิด')}</small><strong>${tel.open_positions_count}</strong></div>
-    <div><small>${t('Daily Guard', 'กันขาดทุน')}</small><strong>-${tel.max_daily_loss_pct}%/${t('day', 'วัน')}</strong></div>
-  `
+  const { stamp, pct, amount, equity, positions, pair } = result
+  masterExpiry = setTimeout(() => {
+    renderMaster()
+    if (activeFeed === 'master') renderFeed()
+  }, Math.max(1, stamp + freshnessMs - Date.now() + 1))
+  $('#masterStatus').textContent = new Date(stamp).toISOString().slice(11, 19) + ' UTC'
+  const percent = (pct > 0 ? '+' : '') + pct.toFixed(2) + '%'
+  $('#dailyPnl').textContent = amount === null ? percent : cash(amount)
+  $('#dailyPct').textContent = amount === null ? '' : percent
+  const direction = amount ?? pct
+  $('.dailyNumbers').className = 'dailyNumbers' + (direction > 0 ? ' up' : direction < 0 ? ' down' : '')
+  $('#realEquity').textContent = cash(equity, false)
+  $('#realOpen').textContent = String(positions ?? '—')
+  $('#masterTop2').innerHTML = pair.length ? pair.map(id => `<span>${mark(id)}${id}</span>`).join('') : '—'
+  $('#spark').innerHTML = equityChart(equityWindow(telData.history, result), true)
 }
 
 function renderFeed() {
@@ -138,22 +171,15 @@ function renderFeed() {
     b.classList.toggle('active', on)
     b.setAttribute('aria-selected', String(on))
   })
+  $('.statsStrip').hidden = activeFeed !== 'master'
   if (activeFeed === 'master') {
-    $('#chartCaption').textContent = t('Master Live Equity (Real Cent · USD)', 'กราฟ Equity ของ Master Live (บัญชีจริง Cent · USD)')
-    $('#feedCaption').textContent = t('Master Live Relay Summary', 'สรุป Telemetry ล่าสุดจาก Master Live')
-    const hist = telData?.history || []
-    const pts = hist.map((h) => Number(h.equity_usd))
-    const base = pts[0] ?? 100
-    $('#equityChart').innerHTML = buildLineChartSvg([{ color: '#46e8b6', values: pts }], base)
-    const tel = telData?.telemetry
-    if (tel && !telData.online) {
-      $('#killFeedBody').textContent = t('History only. The latest update is stale.', 'ข้อมูลล่าช้า กราฟแสดงเฉพาะประวัติ')
-      return
-    }
-    $('#killFeedBody').innerHTML = tel
-      ? `<div class="feedItem"><strong>${t('Master Live (Real Cent)')}</strong><span>${t('Mode', 'โหมด')}: ${eventLabel(tel.copier_mode)} · ${t('Multiplier', 'ตัวคูณ')}: ${tel.equity_multiplier}× · ${t('Open', 'เปิด')}: ${tel.open_positions_count}</span><small>${t('Updated', 'อัปเดต')}: ${escapeHtml(tel.updated_utc)}</small></div>
-         <p class="tiny mutedChart">${t('Individual client logins and secrets are never transmitted or shown publicly.', 'ไม่มีการส่งหรือเปิดเผยเลขบัญชี/รหัสผ่านบนหน้าสาธารณะ')}</p>`
-      : `<p class="tiny mutedChart">${t('Master Live history begins recording once relay_pusher.py connects from the VPS.', 'กราฟ Master Live จะเริ่มบันทึกจากข้อมูลจริงทันทีที่เชื่อมต่อ relay_pusher.py')}</p>`
+    const result = liveResult(telData)
+    $('#chartCaption').textContent = result ? t('Master Live Equity (Real Cent · USD)') : t('Equity (USD)')
+    $('#feedCaption').textContent = t('Master Live Relay Summary')
+    $('#equityChart').innerHTML = equityChart(equityWindow(telData?.history, result))
+    $('#killFeedBody').textContent = result
+      ? t('Equity includes open positions. The chart covers only the times shown. Your results can differ.')
+      : t('Waiting for fresh results')
     return
   }
 
@@ -198,7 +224,7 @@ function showEnrollment(hasAccounts) {
   $('#addAccount').textContent = addingAccount ? t('Cancel', 'ยกเลิก') : t('Link another account', 'ผูกบัญชีเพิ่ม')
   $('#addAccount').setAttribute('aria-expanded', String(expand))
   $('#setupPath').classList.toggle('linked', !expand)
-  $('#register-exness').hidden = !expand
+  $('#memberRegister').hidden = !expand
   $('#linkStep').hidden = !expand
   $('#connectStep').hidden = !expand && !meState?.accounts?.some(a => a.approved)
 }
@@ -290,18 +316,18 @@ function renderPortal() {
   const partnerReady = cfg.partnerConfigured === true
   $('#allowed').hidden = !partnerReady
   $('#accessError').hidden = partnerReady
-  $('#partnerOpen').disabled = !partnerReady
+  $('#partnerOpen').disabled = $('#heroRegister').disabled = !partnerReady
+  $('#registrationNotice').hidden = !meState || partnerReady || accounts.length > 0
+  $('#heroRegister').hidden = accounts.length > 0
+  $('#heroMember').classList.toggle('gold', accounts.length > 0)
+  $('#heroMember').classList.toggle('ghost', !accounts.length)
+  $('#heroMember span').textContent = accounts.length ? t('Member Portal') : t('Link MT5')
   $('#portalAuth').hidden = signedIn
   $('#portalMember').hidden = !signedIn
   $('#memberEmail').textContent = meState?.member?.email || ''
   showEnrollment(accounts.length > 0)
   $('.journey').hidden = !signedIn
-  // Keep linked accounts ahead of the optional practice card for returning members.
-  const trial = $('#myTrial')
-  const target = accounts.length ? $('#vps-list') : $('.journey')
-  if (trial.nextElementSibling !== target) target.before(trial)
   renderTrial(scores, meState)
-  showChallenge(signedIn)
   renderJourney(meState)
   renderVpsInterest()
   renderConnection(cfg, accounts)
@@ -539,13 +565,26 @@ $$('.watch').forEach((btn) => {
 $('#video').addEventListener('close', () => $('#player').replaceChildren())
 
 $('#eligibility').onchange = () => { $('#registerBtn').disabled = !$('#eligibility').checked }
-$('#partnerOpen').onclick = () => {
+function openRegistration(path) {
+  if (meState?.config?.partnerConfigured !== true) return
   $('#eligibility').checked = false
   $('#registerBtn').disabled = true
-  $('#handoffPath').value = $('#verifyAccountForm').elements.service_path.value
+  $('#handoffPath').value = path
   $('#access').showModal()
 }
-$('#handoff').onsubmit = () => { $('#access').close() }
+$('#heroRegister').onclick = () => openRegistration('mt5_vps_ea')
+$('#partnerOpen').onclick = () => openRegistration($('#verifyAccountForm').elements.service_path.value)
+$('#registeredLink').onclick = () => $('#access').close()
+$('#masterTrend').onclick = () => {
+  activeFeed = 'master'
+  renderFeed()
+}
+$('a[href="#trialTitle"]').onclick = () => { $('#trialDetails').open = true }
+$('#handoff').onsubmit = () => {
+  $('#access').close()
+  // The partner opens in another tab. Keep this tab ready for the next step.
+  location.hash = 'portal'
+}
 
 $('#downloadEaForm').onsubmit = async e => {
   e.preventDefault()
@@ -738,6 +777,7 @@ $('#eraseBtn').onclick = async () => {
 // Realign a sign-in link once, unless the visitor has started interacting.
 const portalLink = location.hash === '#portal' || location.hash === '#myTrial'
 const anchorGuard = new window.AbortController()
+if (location.hash === '#trialTitle' || location.hash === '#trial') $('#trialDetails').open = true
 if (portalLink) {
   for (const event of ['pointerdown', 'wheel', 'keydown', 'touchstart']) {
     document.addEventListener(event, () => anchorGuard.abort(), { once:true, passive:true, signal:anchorGuard.signal })

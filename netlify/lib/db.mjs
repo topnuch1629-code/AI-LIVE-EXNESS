@@ -382,12 +382,15 @@ export function createPostgresRepo(db = getDatabase()) {
 
     async getTelemetryHistory(limit = 60) {
       const rows = await sql`
-        SELECT equity_usd, daily_pnl_pct, updated_at FROM telemetry_snapshots
+        SELECT equity_usd, daily_pnl_pct, updated_at,
+               (payload_json->>'copier_mode' = 'LIVE' AND payload_json->>'account_type' = 'cent') AS is_live
+        FROM telemetry_snapshots
         WHERE source = 'master_live'
         ORDER BY updated_at DESC
         LIMIT ${limit}
       `
       return rows.reverse().map((r) => ({
+        is_live: r.is_live === true,
         equity_usd: num(r.equity_usd, 0),
         daily_pnl_pct: num(r.daily_pnl_pct, 0),
         updated_utc: iso(r.updated_at),
@@ -745,7 +748,10 @@ export function createMemoryRepo() {
       return [...telemetry]
         .sort((a, b) => Date.parse(a.updated_at) - Date.parse(b.updated_at))
         .slice(-limit)
-        .map((t) => ({ equity_usd: t.equity_usd, daily_pnl_pct: t.daily_pnl_pct, updated_utc: t.updated_at }))
+        .map((t) => ({
+          is_live: t.payload_json.copier_mode === 'LIVE' && t.payload_json.account_type === 'cent',
+          equity_usd: t.equity_usd, daily_pnl_pct: t.daily_pnl_pct, updated_utc: t.updated_at,
+        }))
     },
     async getPublicStats(now = Date.now()) {
       const last = telemetry.length ? [...telemetry].sort((a, b) => Date.parse(b.updated_at) - Date.parse(a.updated_at))[0].updated_at : null
