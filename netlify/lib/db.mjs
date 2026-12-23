@@ -1,3 +1,5 @@
+import { isDeepStrictEqual } from 'node:util'
+import { postgresDelivery, memoryDelivery } from './delivery.mjs'
 import { postgresWaitlist, memoryWaitlist } from './vps-waitlist.mjs'
 import { isApproved, canUseEa } from './access.mjs'
 import { getDatabase } from '@netlify/database'
@@ -20,6 +22,7 @@ export function createPostgresRepo(db = getDatabase()) {
   const sql = db.sql
   return {
     ...postgresWaitlist(sql),
+    reserveDeliveries: postgresDelivery(sql),
     async checkRateLimit(keyHash, limit, expiresAtIso) {
       const rows = await sql`
         INSERT INTO rate_limits (key_hash, count, expires_at)
@@ -347,7 +350,14 @@ export function createPostgresRepo(db = getDatabase()) {
         ON CONFLICT DO NOTHING
         RETURNING seq_id
       `
-      return { inserted: rows.length > 0 }
+      if (rows.length) return { inserted: true }
+      // After a concurrent insert, read from a new snapshot. A key collision
+      // with different data must not advance the sender's persistent cursor.
+      const same = await sql`
+        SELECT 1 FROM copier_signals WHERE seq_id = ${sig.seq_id} AND signal_id = ${sig.signal_id}
+          AND payload_json = ${JSON.stringify(sig)}::jsonb
+      `
+      return { inserted: false, conflict: !same.length }
     },
 
     async listSignalsSince(sinceSeqId, limit = 50, openAfter = null, nowIso = null) {
@@ -724,9 +734,13 @@ export function createMemoryRepo() {
     async logAudit({ copierAccountId, actor, action, evidenceJson, nowIso }) {
       audits.push({ id: seqAudit++, copier_account_id: copierAccountId ?? null, actor, action, evidence_json: evidenceJson || {}, created_at: nowIso })
     },
+    reserveDeliveries: memoryDelivery(accounts, signals),
     async insertSignal(sig, nowIso) {
-      if (signals.has(sig.seq_id)) return { inserted: false }
-      for (const existing of signals.values()) if (existing.signal_id === sig.signal_id) return { inserted: false }
+      for (const existing of signals.values()) {
+        if (existing.seq_id !== sig.seq_id && existing.signal_id !== sig.signal_id) continue
+        const { _created_at, ...original } = existing
+        return { inserted: false, conflict: !isDeepStrictEqual(original, sig) }
+      }
       signals.set(sig.seq_id, { ...sig, _created_at: nowIso })
       return { inserted: true }
     },

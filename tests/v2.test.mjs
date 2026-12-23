@@ -590,7 +590,7 @@ test('Trade stream skips expired and pre-license opens, preserves management eve
   const { account, license_key } = await (await verifyAccount()).json()
   await readyForSignals(ctx, read, post, account, license_key)
   async function event(seq, kind, offset) {
-    const signal = { ...mockEntry, seq_id: seq, signal_id: 'fixture-' + seq, event: kind, ts_utc: new Date(NOW + offset).toISOString(), symbol: 'MOCK' }
+    const signal = { ...mockEntry, seq_id: seq, signal_id: 'fixture-' + seq, demo_position_id: seq === 1 ? 456 : 123, event: kind, ts_utc: new Date(NOW + offset).toISOString(), symbol: 'MOCK' }
     const result = await handleIngest(new Request(BASE + '/api/copier/ingest', {
       method: 'POST', headers: { authorization: 'Bearer ' + ctx.env.INGEST_SECRET, 'content-type': 'application/json' },
       body: JSON.stringify(signal),
@@ -599,14 +599,15 @@ test('Trade stream skips expired and pre-license opens, preserves management eve
   }
   await event(1, 'OPEN', -1000)
   await event(2, 'OPEN', 1)
+  ctx.now += 1000
+  const events = async since => (await (await read(license_key, since)).json()).signals.map(s => s.event)
+  assert.deepEqual(await events(0), ['OPEN'])
   await event(3, 'MODIFY', 1)
   await event(4, 'REDUCE', 2)
   await event(5, 'CLOSE', 3)
-  ctx.now += 1000
-  const events = async since => (await (await read(license_key, since)).json()).signals.map(s => s.event)
-  assert.deepEqual(await events(0), ['OPEN', 'MODIFY', 'REDUCE', 'CLOSE'])
+  assert.deepEqual(await events(2), ['MODIFY', 'REDUCE', 'CLOSE'])
   ctx.now += 60000
-  assert.deepEqual(await events(0), ['MODIFY', 'REDUCE', 'CLOSE'])
+  assert.deepEqual(await events(0), ['MODIFY', 'CLOSE'])
   assert.deepEqual(await events(4), ['CLOSE'])
   assert.equal((await read(license_key, 5)).status, 204)
   const rotated = await post('copier/license/rotate', { account_id: account.id })
@@ -819,7 +820,7 @@ test('Signal choice belongs to a connected member, starts off and cannot be repl
   const current = await readyForSignals(ctx, read, post, account, license_key)
   assert.equal(current.signal_enabled, true)
   assert.equal((await me()).accounts[0].signal_enabled, true)
-  const put = (seq, patch) => ctx.repo.insertSignal({ ...mockEntry, seq_id: seq, signal_id: 'signal-' + seq,
+  const put = (seq, patch) => ctx.repo.insertSignal({ ...mockEntry, seq_id: seq, signal_id: 'signal-' + seq, demo_position_id: 100 + seq,
     event: 'OPEN', ts_utc: new Date(NOW + seq).toISOString(), ...patch }, new Date(ctx.now).toISOString())
   ctx.now += 500
   await put(1, { ts_utc: new Date(NOW).toISOString() })
@@ -846,8 +847,8 @@ test('Stale, future, simulated or loss-limited master blocks opens without losin
   const { ctx, verifyAccount, read, post } = await portalCase()
   const { account, license_key } = await (await verifyAccount()).json()
   await readyForSignals(ctx, read, post, account, license_key)
-  const event = (seq, kind) => ctx.repo.insertSignal({ ...mockEntry, seq_id: seq, signal_id: 'check-' + seq,
-    event: kind, ts_utc: new Date(NOW + 41000).toISOString() }, new Date(ctx.now).toISOString())
+  const event = (seq, kind) => ctx.repo.insertSignal({ ...mockEntry, seq_id: seq, signal_id: 'check-' + seq, demo_position_id: seq === 1 ? 321 : 123,
+    event: kind, ts_utc: new Date(NOW + 55000).toISOString() }, new Date(ctx.now).toISOString())
   await event(1,'OPEN')
   await event(2,'REDUCE')
   await event(3,'CLOSE')
@@ -856,7 +857,7 @@ test('Stale, future, simulated or loss-limited master blocks opens without losin
     const when = offset ? ctx.now + offset - 4 : NOW
     await ctx.repo.saveTelemetry(snapshot(when, patch), new Date(when).toISOString())
     const d = await (await read(license_key)).json()
-    assert.deepEqual(d.signals.map(s => s.event), ['REDUCE','CLOSE'])
+    assert.deepEqual(d.signals.map(s => s.event), offset === 0 ? ['REDUCE','CLOSE'] : ['CLOSE'])
   }
 })
 
@@ -906,4 +907,85 @@ test('50 invalid entries cannot hide a later exit, and suspending clears permiss
   assert.equal((await review({ action:'suspend', account_id:account.id, checked:true })).status, 200)
   assert.equal((await me()).accounts[0].signal_enabled, false)
   assert.equal((await read(license_key)).status, 403)
+})
+
+async function relayFixture() {
+  const {ctx, verifyAccount, read, post} = await portalCase()
+  const {account, license_key} = await (await verifyAccount()).json()
+  const enabled = await readyForSignals(ctx, read, post, account, license_key)
+  ctx.now += 1000
+  const send = (seq, patch = {}) => handleIngest(new Request(BASE + '/api/copier/ingest', {
+    method: 'POST', headers: { authorization: 'Bearer ' + ctx.env.INGEST_SECRET, 'content-type': 'application/json' },
+    body: JSON.stringify({ ...mockEntry, seq_id: seq, signal_id: 'dispatch-' + seq,
+      event: 'OPEN', ts_utc: new Date(NOW + seq).toISOString(), ...patch }),
+  }),ctx)
+  const poll = async (cursor = 0) => {
+    const response = await read(license_key, cursor)
+    if (response.status === 204) return []
+    assert.equal(response.status,200)
+    return (await response.json()).signals.map(s => s.seq_id)
+  }
+  return {ctx, enabled, post, send, poll}
+}
+
+test('Exact producer retries succeed but conflicting IDs do not acknowledge unsaved events', async () => {
+  const {send, poll} = await relayFixture()
+  assert.equal((await (await send(8)).json()).duplicate,false)
+  assert.equal((await (await send(8)).json()).duplicate,true)
+  assert.equal((await send(8, {event:'CLOSE'})).status,409)
+  assert.equal((await send(9, {signal_id:'dispatch-8'})).status,409)
+  assert.deepEqual(await poll(),[8])
+})
+
+test('Overlapping terminals, repeated OPEN for one position and a lost response cannot repeat entry or reduction', async () => {
+  const {send, poll} = await relayFixture()
+  await send(8)
+  await send(9)
+  const many = () => Promise.all(Array.from({length:12}, () => poll()))
+  assert.deepEqual((await many()).flat(),[8])
+  assert.deepEqual(await poll(),[])
+  await send(10, {event:'REDUCE', close_volume_ratio:0.5})
+  assert.deepEqual((await many()).flat(),[10])
+  await send(11, {event:'REDUCE', close_volume_ratio:0.25})
+  assert.deepEqual(await poll(10),[11])
+  await send(12, {event:'CLOSE'})
+  assert.deepEqual(await poll(),[12])
+  assert.deepEqual(await poll(11),[12])
+})
+
+test('A position already closed or reduced, even on the next page, never starts a new copy', async () => {
+  const {send, poll} = await relayFixture()
+  await send(8)
+  await send(9, {demo_position_id:124})
+  for (let i=10; i<58; i++) await send(i, {demo_position_id:200+i,stop_loss:null})
+  await send(58, {event:'CLOSE'})
+  await send(59, {event:'REDUCE',demo_position_id:124,close_volume_ratio:0.5})
+  await send(60, {demo_position_id:125})
+  assert.deepEqual(await poll(),[58,59,60])
+  assert.deepEqual(await poll(),[58])
+})
+
+test('An expired OPEN cannot become fresh by changing the signal ID or restarting since=0', async () => {
+  const {send, poll, ctx} = await relayFixture()
+  ctx.now = NOW + 20000
+  await send(8)
+  await send(9, {ts_utc:new Date(ctx.now).toISOString()})
+  await send(10, {demo_position_id:900,ts_utc:new Date(ctx.now-15001).toISOString()})
+  await send(11, {demo_position_id:901,ts_utc:new Date(ctx.now-14999).toISOString()})
+  assert.deepEqual(await poll(),[11])
+  assert.deepEqual(await poll(),[])
+})
+
+test('A simultaneous pause takes effect before the OPEN claim and does not prevent exit management', async () => {
+  const {send,poll,ctx,post,enabled} = await relayFixture()
+  await send(8)
+  await send(9,{event:'CLOSE',demo_position_id:456})
+  const reserve = ctx.repo.reserveDeliveries
+  ctx.repo.reserveDeliveries = async (...args) => {
+    ctx.repo.reserveDeliveries = reserve
+    assert.equal((await post('copier/signal-choice',consent(enabled,false))).status,200)
+    return reserve(...args)
+  }
+  assert.deepEqual(await poll(),[9])
+  assert.deepEqual(await poll(),[9])
 })
