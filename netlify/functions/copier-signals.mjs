@@ -43,22 +43,20 @@ export async function handleSignals(req, { repo = getRepo(), now = Date.now() } 
   const master = Number.isFinite(started) ? await repo.getLatestTelemetry().catch(() => null) : null
   const live = sourceReady(master, now)
   const openAfter = live
-    ? new Date(Math.max(started + 1, Date.parse(row.key_issued_at), now - 60_000))
+    ? new Date(Math.max(started + 1, Date.parse(row.key_issued_at), now - 15_000))
     : new Date(now + 1)
-  const rows = []
+  let rows = []
   let cursor = sinceSeq
-  // A page of suppressed entries must not hide the next CLOSE.
+  // A page of stale, rejected or previously claimed entries must not hide exits.
   while (!rows.length) {
     const events = await repo.listSignalsSince(cursor, 50, openAfter.toISOString(), new Date(now).toISOString())
-    rows.push(...events.filter(ev => ev.event !== 'OPEN' || (live && eligibleOpen(ev, master))))
+    const permitted = events.filter(ev => ev.event !== 'OPEN' || (live && eligibleOpen(ev, master)))
+    if (permitted.length) {
+      rows = await repo.reserveDeliveries(row, permitted, new Date(now).toISOString())
+      if (rows === null) return errJson('Account changed', 403, 'inactive')
+    }
     if (events.length < 50 || !(events.at(-1).seq_id > cursor)) break
     cursor = events.at(-1).seq_id
-  }
-  if (rows.some(ev => ev.event === 'OPEN')) {
-    const latest = await repo.getCopierAccountByKeyHash(keyHash)
-    if (!canUseEa(latest, now) || latest.signal_revision !== row.signal_revision || !latest.signal_started_at) {
-      return errJson('Account changed', 403, 'inactive')
-    }
   }
   if (!rows.length) {
     return new Response(null, { status: 204, headers: PRIVATE_HEADERS })

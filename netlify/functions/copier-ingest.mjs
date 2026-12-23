@@ -21,6 +21,7 @@ export async function handleIngest(req, { repo = getRepo(), env, now = Date.now(
   if (!parsed.ok) return errJson(`Invalid signal: ${parsed.error}`, 400, parsed.error)
 
   const res = await repo.insertSignal(parsed.signal, new Date(now).toISOString())
+  if (res.conflict) return errJson('Signal identity conflict', 409, 'signal_conflict')
   return json({ ok: true, seq_id: parsed.signal.seq_id, duplicate: !res.inserted }, 200)
 }
 
