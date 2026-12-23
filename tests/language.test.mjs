@@ -29,18 +29,18 @@ test('Language priority is manual, localized device, then optional regional fall
 test('All seven packs cover the same source strings, labels and dynamic portal states', async () => {
   const keys = Object.keys(th).sort()
   assert.ok(keys.length >= 310)
-  for (const file of ['app','portal','language','trial','challenge']) {
+  for (const file of ['app','portal','language','trial']) {
     const src = readFileSync('public/js/' + file + '.mjs', 'utf8')
     for (const [, key] of src.matchAll(/\bt\(\s*'([^']+)'/g)) {
       assert.ok(Object.hasOwn(th, key.trim()), 'untranslated: ' + key.trim())
     }
   }
   const page = readFileSync('public/index.html','utf8')
-  const game = page.match(/<section [^>]*id="challenge"[\s\S]*?<\/section>/)[0]
-  for (const [, label] of game.matchAll(/>([^<>]+)</g)) {
-    const text = label.trim()
-    if (!text || text === '//' || text.startsWith('Exness · ')) continue
-    assert.ok(Object.hasOwn(th, text), 'untranslated challenge: ' + text)
+  const landing = page.slice(page.indexOf('<section class="hero"'), page.indexOf('<!-- 4 Trust Badges -->'))
+  for (const [, label] of landing.matchAll(/>([^<>]+)</g)) {
+    const key = label.trim().replaceAll('&amp;', '&')
+    if (!key || ['01','02','03','//','—','Master Live','$100'].includes(key)) continue
+    assert.ok(Object.hasOwn(th, key), 'untranslated landing page label: ' + key)
   }
   for (const lang of Object.keys(languages).filter(code => code !== 'en')) {
     const dict = (await import('../public/js/locales/' + lang + '.mjs')).default

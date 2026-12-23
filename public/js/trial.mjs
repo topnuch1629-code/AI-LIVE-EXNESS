@@ -1,5 +1,5 @@
 import { cash, current, teams } from './core.mjs'
-import { currentLang, t } from './language.mjs?v=2.5.0'
+import { currentLang, t } from './language.mjs?v=2.6.0'
 
 const storageKey = 'arena.demo.snapshot.v1'
 const pendingKey = 'arena.demo.choice.v1'
@@ -71,7 +71,6 @@ export function createTrial(root) {
     const pnl = $('#trialPnl')
     pnl.textContent = result ? cash(result.pnl) : ''
     pnl.className = result?.pnl < 0 ? 'down' : result?.pnl > 0 ? 'up' : ''
-    $('#authTeam').textContent = selected + ' · ' + t('My $100 simulation')
     $('#trialInvite').hidden = authenticated
     $('#trialJoin span').textContent = authenticated ? t('My $100 simulation') : t('Join free')
     $('#trialJoin').setAttribute('href', authenticated ? '#myTrial' : '#portal')

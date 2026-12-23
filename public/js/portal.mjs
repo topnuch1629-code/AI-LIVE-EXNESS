@@ -1,5 +1,5 @@
 import { escapeHtml } from './core.mjs'
-import { t, currentLang } from './language.mjs?v=2.5.0'
+import { t, currentLang } from './language.mjs?v=2.6.0'
 
 const $ = selector => document.querySelector(selector)
 
@@ -40,7 +40,7 @@ export function renderJourney(state) {
     t('Email', 'อีเมล'), t('Link MT5', 'ผูกบัญชี MT5'),
     t('Verify deposit', 'ตรวจยอดฝาก'), hosted ? t('Strategy', 'กลยุทธ์') : t('PC or VPS', 'เครื่องหรือ VPS'),
   ]
-  const targets = ['#portalAuth', '#register-exness', '#accountsList',
+  const targets = ['#portalAuth', '#memberRegister', '#accountsList',
     hosted || !current?.has_license_key || done ? '#accountsList' : '#vpsGuide']
   const titles = [
     t('Sign in to track your progress', 'เข้าสู่ระบบเพื่อติดตามทุกขั้นตอน'),

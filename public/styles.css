@@ -119,9 +119,6 @@ textarea{color:white;background:#080e18;border:1px solid #58718b;width:100%;disp
 @media(max-width:380px){.nav .logo{font-size:17px}.nav .logo img{width:23px;margin-right:1px}.langs button{min-width:30px}.topWatch{width:33px}html[lang=th] .cta .btn{font-size:13px}.tools>.footlink{max-width:56px;font-size:10px}html[lang=th] .footbar{flex-wrap:wrap;gap:16px}}
 
 /* === AI Arena Live v2.0 Components === */
-.proofGrid{display:grid;grid-template-columns:1.25fr 1fr;gap:14px;margin-bottom:16px}
-.proofMaster,.statsStrip{padding:20px 24px}
-.proofMaster{border-color:#26504b;background:linear-gradient(125deg,#0d2529,#101a29 60%)}
 .proofHead,.proofFoot,.optionTop,.portalBar,.barBtns,.keyRow,.feedTop,.tradeChip{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
 .proofFoot{margin-top:12px;padding-top:10px;border-top:1px solid #24384a}
 .masterMetrics{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:14px}
@@ -205,7 +202,7 @@ textarea{color:white;background:#080e18;border:1px solid #58718b;width:100%;disp
 .probeOut{margin-top:14px;padding:14px;border-radius:10px;background:#060c15;border:1px solid #2a3c54;color:var(--mint);font:500 12px/1.5 Plex,monospace;overflow-x:auto}
 .subHead{margin:24px 0 10px;font-size:20px}
 @media(max-width:1000px){
-  .proofGrid,.twoCol,.feedPanel{grid-template-columns:1fr}
+  .twoCol,.feedPanel{grid-template-columns:1fr}
   .chartBox{border-right:0;border-bottom:1px solid #233348}
   .trustRow,.configGrid{grid-template-columns:1fr 1fr}
   .standingRow{grid-template-columns:44px 1.4fr 1fr 1fr}
@@ -309,7 +306,7 @@ html:not([lang=en],[lang=th]) .tiny{line-height:1.55}
   html:not([lang=en],[lang=th]) .pitch :is(h1,.cta,.kicker,.fine){max-width:100%}
   html:not([lang=en],[lang=th]) .pitch h1{font-size:clamp(33px,9.5vw,52px);margin:13px 0}
   html:not([lang=en]) .sectionTitle{flex-wrap:wrap}
-  html:not([lang=en]) :is(.standingRow,.proofGrid,.portalGrid,.masterMetrics,.optionGrid)>*{min-width:0;overflow-wrap:anywhere}
+  html:not([lang=en]) :is(.standingRow,.portalGrid,.masterMetrics,.optionGrid)>*{min-width:0;overflow-wrap:anywhere}
   html:not([lang=en]) .topWatch{padding-block:0}
 }
 @media(max-width:380px){#languageSelect{width:90px;font-size:12px}.nav .tools{gap:5px}}
@@ -318,12 +315,12 @@ html:not([lang=en],[lang=th]) .tiny{line-height:1.55}
 .trustCard,.trustCard>div{min-width:0;overflow-wrap:anywhere}
 @media(max-width:360px){.trustRow{grid-template-columns:minmax(0,1fr)}.trustCard{padding:12px 14px}}
 
-/* First visit – the demo uses the same four teams and score update as standings. */
-.hero .pitch:has(#trial){padding-block:clamp(26px,3vw,55px) 40px}
-#trialTitle{font-size:clamp(48px,6vw,94px);color:var(--gold);margin:14px 0 20px;line-height:1.07;max-width:44%;text-wrap:balance}
-html[lang=th] #trialTitle{font-size:clamp(38px,4.15vw,68px);line-height:1.2}
-html:not([lang=en],[lang=th]) #trialTitle{font-size:clamp(32px,3.5vw,54px);line-height:1.25}
-.trialPanel{width:min(44%,532px);background:linear-gradient(125deg,#15283e,#0b1626f5);border:1px solid #344c68;border-radius:17px;padding:14px}
+/* Optional demo comparison inside the standings. */
+#trialDetails{margin-top:20px;padding:17px 22px}
+#trialTitle{font-weight:800;font-size:17px;cursor:pointer;color:var(--sky)}
+.compareTools{display:flex;gap:24px;align-items:center;flex-wrap:wrap;margin-top:14px}
+.trialPanel{flex:1.6 1 480px;min-width:0}
+.compareActions{flex:1 1 260px;display:grid;justify-items:start;gap:14px}
 #trialPicks{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
 #trialPicks button{display:flex;gap:6px;justify-content:center;align-items:center;font-size:14px;font-weight:800;border:1px solid #354762;border-radius:9px;background:#0c1727;min-height:46px}
 #trialPicks button:hover{border-color:var(--sky)}
@@ -336,9 +333,6 @@ html:not([lang=en],[lang=th]) #trialTitle{font-size:clamp(32px,3.5vw,54px);line-
 .trialQuote svg{color:var(--sky);align-self:center}
 #trialWaiting{padding:14px 0;text-align:center;color:var(--sky);font-size:14px}
 .trialBasis{border-top:1px solid #32475c;padding-top:10px;color:#bccde1;font-size:13px;line-height:1.5}
-#trialInvite{font-size:16px;line-height:1.5;max-width:43%;margin-top:16px;font-weight:700;color:var(--light)}
-#trialInvite+.cta{margin:15px 0 12px;max-width:44%}
-#trialInvite~.fine{max-width:44%}
 #portalAuth,#myTrial{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);align-items:start;gap:clamp(18px,3vw,44px);background:linear-gradient(120deg,#132940,#0e1929 60%)}
 #portalAuth .portalHeader h3{font-size:clamp(22px,2.2vw,34px);line-height:1.3;text-wrap:balance}
 #portalAuth .checkRow{font-size:14px}
@@ -360,18 +354,10 @@ html:not([lang=en],[lang=th]) #trialTitle{font-size:clamp(32px,3.5vw,54px);line-
   .trialQuote svg{width:15px}
 }
 @media(max-width:740px){
-  .hero .pitch:has(#trial){padding-block:10px 26px}
-  html:root .pitch #trialTitle{font-size:clamp(30px,8.9vw,48px);margin-block:7px 12px;max-width:100%}
-  html[lang=en] .pitch #trialTitle{font-size:clamp(39px,11vw,65px)}
-  .trialPanel{width:min(100%,490px);padding:10px}
+  #trialDetails{padding:14px}
   .trialSummary{min-height:69px}
   .trialQuote strong{font-size:clamp(16px,4.7vw,22px)}
   .trialBasis{font-size:12px;padding-top:7px;text-wrap:pretty}
-  html:root .pitch :is(#trialInvite,#trialInvite+.cta,#trialInvite~.fine){max-width:475px}
-  #trialInvite{font-size:15px;margin-top:11px}
-  #trialInvite+.cta{margin-block:11px;justify-content:center}
-  #trialInvite+.cta .btn{width:auto;min-height:46px;gap:6px}
-  #trialInvite+.cta svg{margin:0}
   #portalAuth,#myTrial{grid-template-columns:minmax(0,1fr);gap:15px}
   .trialActions{justify-content:flex-start}
 }
@@ -381,16 +367,146 @@ html:not([lang=en],[lang=th]) #trialTitle{font-size:clamp(32px,3.5vw,54px);line-
   .trialQuote strong{font-size:14px}
 }
 @media(prefers-reduced-motion:reduce){:root{scroll-behavior:auto}}
-@media(max-width:740px) and (max-height:759px){
-  .hero:has(#trial) .poster{aspect-ratio:auto;height:clamp(136px,26vh,188px)}
-  .hero:has(#trial) .cast{object-position:center 16%}
-  .pitch:has(#trial) .kicker{display:none}
-  .hero .pitch:has(#trial){padding-top:3px}
-  html:root .pitch #trialTitle{margin-block:5px 9px}
-  #trialPicks button{min-height:44px;padding-block:4px}
-  #trialPicks img{width:18px;height:18px}
-  .trialSummary{min-height:60px}
-  .trialBasis{font-size:12px;line-height:1.4}
-  #trialInvite{font-size:14px;margin-top:9px}
-  #trialInvite+.cta{margin-block:8px}
+
+/* Master Live is the first result. Demo data never populates this panel. */
+.hero .pitch{padding-block:clamp(28px,3vw,50px) 32px;min-height:clamp(510px,41vw,642px)}
+#resultsTitle{color:var(--gold);font-size:clamp(46px,5vw,76px);line-height:1.03;margin:12px 0;max-width:44%;text-wrap:balance}
+html[lang=th] #resultsTitle{font-size:clamp(32px,3.65vw,59px);line-height:1.2}
+html:not([lang=en],[lang=th]) #resultsTitle{font-size:clamp(30px,3.2vw,49px);line-height:1.24;overflow-wrap:anywhere}
+html:root .hero .resultsLead{max-width:43%;font-size:clamp(15px,1.2vw,18px);line-height:1.55;text-wrap:pretty}
+#masterProof{width:min(44%,540px);background:linear-gradient(116deg,#12283bfa,#0c192cea);border:1px solid #34536a;box-shadow:0 14px 32px #02091440;border-radius:16px;padding:16px 20px 14px;margin-top:19px;text-align:left}
+#masterName{display:flex;gap:8px;align-items:center;line-height:1.3;flex-wrap:wrap}
+#centLabel{font:700 12px/1.3 Manrope,ArenaThai,sans-serif;background:#153e40;color:#70f6ca;border:1px solid #217064;border-radius:5px;padding:3px 7px}
+#masterStatus{display:flex;gap:7px;align-items:center;font:500 12px/1.3 Plex,ArenaThai,monospace;color:#c2d2e6}
+#masterStatus.current:before{content:'';background:var(--mint);width:7px;height:7px;border-radius:50%;box-shadow:0 0 9px #46e8b699}
+#masterWait{min-height:140px;display:grid;place-items:center;color:var(--sky);font-size:15px}
+#masterProof small{display:block;font-size:13px;color:#bdd0e5;line-height:1.4}
+.dailyResult,.dailyNumbers,.accountLine,#masterTop2,#masterTop2 span{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.dailyResult{justify-content:space-between;padding-block:13px;flex-wrap:nowrap}
+.dailyResult>div{min-width:0}
+.dailyNumbers{gap:3px 12px;margin-top:3px;font:500 clamp(30px,3.1vw,46px)/1.1 Plex,monospace;letter-spacing:-.04em;overflow-wrap:anywhere}
+.dailyNumbers span{font-size:clamp(15px,1.25vw,19px);letter-spacing:0;border-radius:5px;padding:4px 7px;background:#a4b7ce14}
+.dailyNumbers.up span{background:#12e8ad14}
+.dailyNumbers.down span{background:#ef538b1c}
+.dailyNumbers span:empty{display:none}
+#masterTrend{width:37%;flex-shrink:0;display:grid;align-items:center;gap:1px;color:var(--sky)}
+#masterTrend small{display:flex;align-items:center;justify-content:flex-end;gap:5px;color:inherit;font-size:12px;font-weight:700}
+#masterTrend small svg{width:14px;height:14px}
+#masterTrend:hover{color:var(--gold)}
+.masterSvg{display:block;width:100%;height:auto;color:var(--sky)}
+#equityChart .masterSvg{margin-top:20px}
+.accountLine{justify-content:space-between;border-top:1px solid #324a61;padding-top:11px;align-items:start;gap:9px 16px}
+.accountLine strong{display:block;margin-top:4px;font:500 18px/1.35 Plex,monospace}
+#masterTop2{display:flex;font:800 14px/24px Manrope,sans-serif;gap:0 14px}
+#masterTop2 span{gap:5px}
+#masterTop2 img{width:19px;height:19px;object-fit:contain}
+#register-exness{width:min(44%,540px);margin:18px 0 12px;gap:10px;display:grid;grid-template-columns:1.4fr 1fr;align-items:stretch;scroll-margin-block-start:90px}
+#register-exness .btn{padding:9px 12px;font-size:clamp(14px,1.12vw,17px);line-height:1.4;gap:8px;text-align:center;overflow-wrap:anywhere}
+#register-exness .btn svg{width:17px;height:17px}
+#heroRisk,#registrationNotice{max-width:min(44%,540px);font-size:13px;line-height:1.5;color:#b2c3d7;text-wrap:pretty}
+#registrationNotice{color:var(--gold)}
+#registeredLink{margin-top:18px;min-height:40px}
+.startPath{background:linear-gradient(110deg,#132235,#0c1626);border:1px solid #2a4056;border-radius:15px}
+.startPath ol{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));list-style:none;padding:0;margin:0}
+.startPath li+li{border-left:1px solid #293d52}
+.startPath li a{height:100%;padding:23px;display:flex;gap:15px;align-items:flex-start}
+.startPath b{font:italic 800 38px/1 Barlow,sans-serif;color:var(--gold)}
+.startPath strong{font-size:17px;line-height:1.36}
+.startPath li a:hover strong{color:var(--sky)}
+.startPath p,#killFeedBody{font-size:14px;line-height:1.55;color:#bdccdf;margin-top:6px}
+#copyReadiness{margin:0;padding:11px 23px;border-top:1px solid #2a4056;text-align:center}
+#copyReadiness.pending{color:#ffda8b;background:#ffc64a08}
+#live-feed,#standings{margin-top:42px}
+.killFeed .statsStrip{border-top:1px solid #31445b;margin-top:16px;padding:17px 0 0}
+.statsStrip .masterMetrics strong{font-size:18px}
+#myTrial{margin-top:22px}
+@media(max-width:1120px){
+  #masterProof{padding:13px}
+  .accountLine{gap:10px 14px}
+  .accountLine strong{font-size:16px}
+  #masterTop2{font-size:12px;gap:10px}
+  #masterTop2 img{width:16px;height:16px}
+  .startPath li a{padding:16px;gap:11px}
+  #register-exness .btn{padding-inline:7px;gap:5px}
+}
+@media(min-width:741px) and (max-width:980px){
+  .hero .pitch{padding-block:24px}
+  #masterProof,#register-exness,#registrationNotice,#heroRisk{width:47%;max-width:47%}
+  .hero .poster{width:54%}
+  .hero .names{left:2%;bottom:12%}
+  #resultsTitle{font-size:4.8vw}
+  .dailyNumbers{font-size:26px}
+  .dailyNumbers span{font-size:14px}
+  .accountLine>div:last-child{width:100%;display:flex;gap:10px;align-items:center}
+  #masterTop2{margin:0}
+  .startPath b{font-size:28px}
+  .startPath strong{font-size:15px}
+  .startPath p{font-size:13px}
+}
+@media(max-width:740px){
+  .hero .poster{height:clamp(150px,28svh,255px);aspect-ratio:auto}
+  .hero .cast{object-position:50% 17%}
+  .hero .pitch{min-height:0;padding:10px 0 23px}
+  .hero .kicker{display:none}
+  html:root .pitch #resultsTitle{font-size:clamp(27px,8.3vw,48px);max-width:100%;margin:3px 0 6px}
+  html[lang=en] .pitch #resultsTitle{font-size:clamp(38px,11vw,54px)}
+  html:root .hero .resultsLead{max-width:480px;font-size:15px;line-height:1.45}
+  #masterProof,#register-exness,#registrationNotice,#heroRisk{width:100%;max-width:480px}
+  #masterProof{margin-top:14px;padding:12px 14px}
+  #masterProof .proofHead{gap:7px}
+  #masterName{font-size:14px}
+  #centLabel,#masterStatus{font-size:11px}
+  .dailyResult{padding-block:12px}
+  .dailyNumbers{font-size:clamp(24px,7vw,34px);gap:4px 7px}
+  .dailyNumbers span{font-size:14px;padding:4px}
+  #masterProof small{font-size:12px}
+  .accountLine{display:grid;grid-template-columns:auto auto;gap:8px;padding-top:9px}
+  .accountLine>div:nth-child(2){text-align:right}
+  .accountLine>div:last-child{grid-column:span 2;display:flex;align-items:center;justify-content:space-between;gap:5px}
+  .accountLine strong{margin:0}
+  #masterTop2{gap:0 11px}
+  #register-exness{margin:13px 0 9px;gap:8px}
+  #register-exness .btn{min-height:49px;font-size:14px;padding-inline:8px}
+  #heroRisk{font-size:12px;text-wrap:balance}
+  .startPath ol{grid-template-columns:1fr}
+  .startPath li+li{border-left:0;border-top:1px solid #293d52}
+  .startPath li a{padding:16px;gap:15px}
+  .startPath b{font-size:31px}
+  .startPath strong{font-size:16px}
+  .startPath p{margin-top:2px}
+  #live-feed .sectionTitle{flex-direction:column;align-items:flex-start;gap:12px}
+  #live-feed,#standings{margin-top:32px}
+  #live-feed .chartBox{padding:14px}
+}
+@media(max-width:370px){
+  #masterProof{padding:10px}
+  #masterProof small{font-size:11px}
+  #masterName{font-size:13px}
+  #register-exness .btn{font-size:13px}
+  #register-exness .btn svg{display:none}
+  .dailyNumbers span{font-size:12px}
+  #masterTop2{gap:5px;font-size:11px}
+}
+#access .dialogTop{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:start}
+#access .copyInfo{background:#091322;border:1px solid #2a4056;border-radius:10px;padding:12px 14px}
+#access .copyInfo p{margin:4px 0 0;font-size:14px;line-height:1.55}
+#access .copyInfo strong{font-size:15px}
+#accessTitle{font-size:clamp(20px,4vw,26px)}
+#access .checkRow{line-height:1.55;margin:20px 0 15px}
+#heroMember.gold{grid-column:1/-1}
+#heroRisk,.hero .resultsLead{text-wrap:balance}
+@media(max-width:480px){
+  #access{padding:19px}
+  #access .dialogTop{margin-bottom:12px}
+  #access p{font-size:14px;margin-block:12px}
+  #access .checkRow{align-items:flex-start}
+  #registeredLink{margin-top:10px}
+}
+@media(max-width:740px) and (max-height:730px){
+  .hero .poster{height:clamp(128px,22svh,158px)}
+  .hero .cast{object-position:50% 21%}
+  .hero .pitch{padding-top:3px}
+  #masterProof{margin-top:10px}
+  .dailyResult{padding-block:7px}
+  #register-exness{margin-block:10px 6px}
 }
