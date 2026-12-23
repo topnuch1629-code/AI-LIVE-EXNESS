@@ -12,7 +12,8 @@
 <link rel="icon" href="/assets/mark.svg">
 <link rel="preload" href="/assets/type/display.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/styles.css?v=2.4.0">
-<script type="module" src="/js/app.mjs?v=2.4.0"></script>
+<link rel="stylesheet" href="/challenge.css?v=1">
+<script type="module" src="/js/app.mjs?v=2.5.0"></script>
 </head>
 <body>
 <svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" width="0" height="0" class="sprite"><defs>
@@ -66,13 +67,69 @@
     <p id="trialInvite">Save your pick for free. No deposit or MT5 account needed.</p>
     <div class="cta">
       <a class="btn gold" href="#portal" id="trialJoin"><span>Join free</span> <svg><use href="#right"/></svg></a>
-      <a class="btn ghost" href="#standings">See Live Results <svg><use href="#chart"/></svg></a>
+      <a class="btn ghost" id="playChallenge" href="#challenge">Play vs AI <svg><use href="#chart"/></svg></a>
     </div>
     <div class="fine">We may earn a referral commission. Trading can result in losses.</div>
   </div>
 </section>
 
-<!-- Above-the-fold proof pair: Demo Standings Strip + Master Live Proof -->
+<!-- Practice never invokes the trading, account or signal APIs. -->
+<section class="wrap challenge" id="challenge" aria-labelledby="gameHeading">
+  <div class="sectionTitle">
+    <h2 id="gameHeading"><span class="slashes">//</span> Human vs AI Challenge</h2>
+    <a class="resultsLink" href="#standings">See Live Results <svg><use href="#chart"/></svg></a>
+  </div>
+  <div class="gameFrame">
+    <div class="gameIntro" id="gameIntro">
+      <div>
+        <strong class="gameLabel">Exness · XAUUSDm · M5</strong>
+        <h3>Where will gold close in three candles?</h3>
+        <p>Three rounds. Guess the next 15 minutes from a historical chart. No trades are placed.</p>
+      </div>
+      <div class="gameControls">
+        <button type="button" id="gameStart" class="btn gold">Play today’s challenge</button>
+        <button type="button" id="gamePractice" class="gameLink">Practice with a generated chart</button>
+      </div>
+    </div>
+    <p id="gameLoad" role="status" hidden></p>
+    <div class="gameGrid" id="gameGrid" hidden>
+      <div class="gameStage">
+        <div class="gameBar"><span id="gameMarket" class="gameLabel"></span><span id="gameRound"></span></div>
+        <h3 id="gameTitle" tabindex="-1"></h3>
+        <div class="gameLast"><span>Last close</span> <strong id="gamePrice"></strong></div>
+        <div id="gameChart"></div>
+        <div id="gameMoves" role="group" aria-labelledby="gameTitle"></div>
+        <div class="gameVerdict" id="gameVerdict" hidden>
+          <div role="status"><strong id="gameResult"></strong><p id="gameExplain"></p></div>
+          <button type="button" class="btn gold" id="gameNext">Next round</button>
+        </div>
+        <div id="gameTotals" role="status" hidden>
+          <div><span>Your score</span><strong id="gameTotal"></strong></div>
+          <div><span>Models beaten</span><strong id="gameWins"></strong></div>
+        </div>
+      </div>
+      <div class="gameSide">
+        <h3>Scoreboard</h3>
+        <ol id="gameRanks"></ol>
+        <p>One point per correct call. Wait includes both limits.</p>
+        <p>Four practice models learn from past candles only. They are separate from the live teams.</p>
+        <div class="gameControls" id="gameFinish" hidden>
+          <p id="gameLocal">Scores stay in this browser. New challenge at 00:00 UTC.</p>
+          <a class="btn gold" href="#portal" id="gameJoin">Join free to save your score</a>
+          <button type="button" class="btn gold" id="gameSave">Save score</button>
+          <button type="button" class="gameLink" id="gameAgain"></button>
+        </div>
+        <button type="button" class="gameLink" id="gameBack">Back to challenges</button>
+      </div>
+    </div>
+    <div id="gameHistory" hidden>
+      <div><strong>Last 7 days</strong><p id="gameDays"></p></div>
+      <button type="button" id="gameForget" class="gameLink">Clear scores</button>
+    </div>
+    <p role="status" id="gameNotice"></p>
+  </div>
+</section>
+
 <section class="wrap tableZone" id="standings">
   <div class="sectionTitle">
     <h2><span class="slashes">//</span> Live Standings &amp; Master Proof</h2>
@@ -224,6 +281,7 @@
   <div class="sectionTitle"><h2><span class="slashes">//</span> Member Portal</h2></div>
 
   <p id="portalNotice" role="status" hidden></p>
+  <div id="gameReturn" hidden><span>Human vs AI Challenge</span><a class="gameLink" href="#challenge" id="gameResume">Return to your score</a></div>
   <section id="myTrial" class="panel" hidden aria-labelledby="myTrialTitle">
     <div>
       <h3 id="myTrialTitle">My $100 simulation</h3>
@@ -251,8 +309,10 @@
   <div class="panel portalCard" id="portalAuth">
     <div class="portalHeader">
       <span class="badge goldBadge" id="authTeam"></span>
+      <span class="badge goldBadge" id="gameAuth" hidden>Human vs AI Challenge</span>
       <h3>Join or sign in with email</h3>
-      <p>Save a simulated result in this browser and compare it when you return. No deposit or MT5 account needed.</p>
+      <p id="trialAuthNote">Save a simulated result in this browser and compare it when you return. No deposit or MT5 account needed.</p>
+      <p id="gameAuthNote" hidden>After signing in, return to your score to save it in this browser. No deposit needed.</p>
       <p id="otpRequestMsg" role="status"></p>
     </div>
     <div class="authSteps">

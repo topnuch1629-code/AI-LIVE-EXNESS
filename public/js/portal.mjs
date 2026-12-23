@@ -1,5 +1,5 @@
 import { escapeHtml } from './core.mjs'
-import { t, currentLang } from './language.mjs?v=2.4.0'
+import { t, currentLang } from './language.mjs?v=2.5.0'
 
 const $ = selector => document.querySelector(selector)
 

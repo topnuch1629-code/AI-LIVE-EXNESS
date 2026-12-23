@@ -1,7 +1,8 @@
 import { cash, current, escapeHtml, teams } from './core.mjs'
-import { currentLang, startLanguage, t } from './language.mjs?v=2.4.0'
-import { renderJourney, renderConnection, accountCard, friendlyError } from './portal.mjs?v=2.4.0'
-import { createTrial } from './trial.mjs?v=2.4.0'
+import { currentLang, startLanguage, t } from './language.mjs?v=2.5.0'
+import { renderJourney, renderConnection, accountCard, friendlyError } from './portal.mjs?v=2.5.0'
+import { createTrial } from './trial.mjs?v=2.5.0'
+import { createChallenge } from './challenge.mjs?v=1'
 
 const $ = (s) => document.querySelector(s)
 const $$ = (s) => document.querySelectorAll(s)
@@ -16,6 +17,7 @@ let telData = null
 let meState = null
 let activeFeed = 'demo'
 const { render: renderTrial, rememberPick } = createTrial(document)
+const showChallenge = createChallenge(document)
 
 const eventNames = {
   BUY: 'Buy', LONG: 'Buy', SELL: 'Sell', SHORT: 'Sell', WAIT: 'Wait', HOLD: 'Hold',
@@ -299,6 +301,7 @@ function renderPortal() {
   const target = accounts.length ? $('#vps-list') : $('.journey')
   if (trial.nextElementSibling !== target) target.before(trial)
   renderTrial(scores, meState)
+  showChallenge(signedIn)
   renderJourney(meState)
   renderVpsInterest()
   renderConnection(cfg, accounts)
