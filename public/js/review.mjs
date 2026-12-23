@@ -1,31 +1,60 @@
+import { beginOwnerLogin, finishOwnerLogin } from './review-login.mjs?v=2.1.0'
 import { cash, escapeHtml } from './core.mjs'
 
 const $ = (s) => document.querySelector(s)
-let key = ''
+let authorization = ''
 let snapshot = null
+let generation = 0
+let expiry
 
-function lock() {
-  key = ''
+function lock(message = 'Locked.') {
+  generation++
+  clearTimeout(expiry)
+  authorization = ''
   snapshot = null
   $('#owner').value = ''
-  $('#owner').required = true
-  $('#owner').parentElement.hidden = false
-  $('#logout').hidden = true
+  $('#eaFile').value = ''
+  $('#loginPanel').hidden = false
+  $('#googleOwner').disabled = false
+  $('#load').disabled = false
+  $('#ownerBar').hidden = true
   $('#adminBody').hidden = true
   $('#probeOut').hidden = true
-  $('#info').textContent = 'Locked.'
+  for (const id of ['probeOut', 'queue', 'configGrid', 'postbackBody', 'eaUploadMsg']) {
+    document.getElementById(id).replaceChildren()
+  }
+  $('#info').textContent = message
 }
 
-window.addEventListener('pagehide', lock)
-$('#logout').onclick = lock
+window.addEventListener('pagehide', () => lock())
+$('#logout').onclick = () => lock()
+$('#googleOwner').onclick = () => {
+  try {
+    $('#googleOwner').disabled = true
+    $('#info').textContent = 'Opening Google sign-in…'
+    beginOwnerLogin(window)
+  } catch {
+    lock('Google sign-in could not start. Allow session storage and try again.')
+  }
+}
 
 async function apiPost(data) {
+  if (!authorization) throw Error('Locked')
+  const current = generation
   const r = await fetch('/api/review', {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + key },
+    credentials: 'omit',
+    redirect: 'error',
+    headers: { 'Content-Type': 'application/json', Authorization: authorization },
     body: JSON.stringify(data),
     cache: 'no-store',
   })
+  if (current !== generation) throw Error('Locked')
+  if (r.status === 401 || r.status === 403) {
+    const identity = authorization.startsWith('Identity ')
+    lock(identity ? 'Sign in with an authorized Google account.' : 'Check your owner key and try again.')
+    throw Error('Sign-in required')
+  }
   if (!r.ok) throw Error(`HTTP ${r.status}`)
   return r
 }
@@ -36,9 +65,8 @@ function chip(label, ok) {
 
 function render() {
   if (!snapshot) return
-  $('#owner').required = false
-  $('#owner').parentElement.hidden = true
-  $('#logout').hidden = false
+  $('#loginPanel').hidden = true
+  $('#ownerBar').hidden = false
   $('#adminBody').hidden = false
 
   const c = snapshot.config || {}
@@ -128,32 +156,54 @@ function render() {
 }
 
 async function load() {
+  const current = generation
   try {
     const r = await apiPost({ action: 'list' })
-    snapshot = await r.json()
+    const data = await r.json()
+    if (current !== generation) return
+    snapshot = data
     render()
   } catch {
-    lock()
-    $('#info').textContent = 'Check your owner key and try again.'
+    if (current === generation) lock('Could not load the console. Please try again.')
   }
+}
+
+function signIn(header) {
+  generation++
+  authorization = header
+  $('#owner').value = ''
+  $('#googleOwner').disabled = true
+  $('#load').disabled = true
+  $('#info').textContent = 'Checking owner access…'
+  clearTimeout(expiry)
+  expiry = setTimeout(() => lock('Session expired. Sign in again.'), 30 * 60 * 1000)
+  load()
 }
 
 $('#unlock').onsubmit = (e) => {
   e.preventDefault()
-  key = $('#owner').value.trim() || key
-  $('#owner').value = ''
-  load()
+  if ($('#owner').value.trim()) signIn('Bearer ' + $('#owner').value.trim())
+}
+
+try {
+  const token = finishOwnerLogin(window)
+  if (token) signIn('Identity ' + token)
+} catch {
+  lock('Google sign-in expired or was cancelled. Start again in this tab.')
 }
 
 $('#probeBtn').onclick = async () => {
+  const current = generation
   $('#probeBtn').disabled = true
   $('#probeOut').hidden = false
   $('#probeOut').textContent = 'Probing Exness Partnership API (field names only)…'
   try {
     const r = await apiPost({ action: 'probe' })
     const d = await r.json()
+    if (current !== generation) return
     $('#probeOut').textContent = JSON.stringify(d, null, 2)
   } catch (err) {
+    if (current !== generation) return
     $('#probeOut').textContent = `Probe failed: ${err.message}`
   } finally {
     $('#probeBtn').disabled = false
@@ -161,8 +211,10 @@ $('#probeBtn').onclick = async () => {
 }
 
 async function downloadCsv(which, filename) {
+  const current = generation
   const r = await apiPost({ action: 'export-csv', which })
   const blob = await r.blob()
+  if (current !== generation) return
   const a = document.createElement('a')
   a.href = URL.createObjectURL(blob)
   a.download = filename
@@ -174,20 +226,24 @@ $('#exportMembersBtn').onclick = () => downloadCsv('members', 'members.csv')
 $('#exportConsentBtn').onclick = () => downloadCsv('consent', 'consent-history.csv')
 
 $('#uploadEaBtn').onclick = async () => {
+  const current = generation
   const file = $('#eaFile').files?.[0]
   if (!file) { $('#eaUploadMsg').textContent = 'Select AIArenaCopier.ex5 first.'; return }
   $('#uploadEaBtn').disabled = true
   $('#eaUploadMsg').textContent = 'Uploading to private Netlify Blobs…'
   try {
     const bytes = new Uint8Array(await file.arrayBuffer())
+    if (current !== generation) return
     let bin = ''
     for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i])
     const base64 = btoa(bin)
     const r = await apiPost({ action: 'upload-ea', base64, version: '1.00' })
     const d = await r.json()
+    if (current !== generation) return
     $('#eaUploadMsg').textContent = `Uploaded ${d.filename} (${d.size} bytes, sha256=${String(d.sha256 || '').slice(0, 12)}…)`
     await load()
   } catch (err) {
+    if (current !== generation) return
     $('#eaUploadMsg').textContent = `Upload failed: ${err.message}`
   } finally {
     $('#uploadEaBtn').disabled = false

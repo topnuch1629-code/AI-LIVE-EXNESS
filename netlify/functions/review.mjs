@@ -1,3 +1,4 @@
+import { verifiedGoogleOwner } from '../lib/review-google.mjs'
 import { evaluateCopierAccount } from '../lib/auto-approve.mjs'
 import { getEaBinaryInfo, saveEaBinary } from '../lib/ea-store.mjs'
 import { getRepo } from '../lib/db.mjs'
@@ -45,9 +46,17 @@ function toConsentCsv(rows) {
 
 export async function handleReview(req, { repo = getRepo(), env, send = fetch, blobStore, now = Date.now() } = {}) {
   const cfg = getConfig(env)
-  if (!cfg.reviewReady) return errJson('Review key not configured', 503, 'not_configured')
   if (req.method !== 'POST' || !sameOrigin(req)) return errJson('Forbidden', 403, 'forbidden')
-  if (!safeEqual(bearerToken(req), cfg.reviewKey)) return errJson('Unauthorized', 401, 'unauthorized')
+  if (req.headers.get('authorization')?.startsWith('Identity ')) {
+    try {
+      if (!(await verifiedGoogleOwner(req, { env, send }))) return errJson('Owner access required', 403, 'owner_required')
+    } catch {
+      return errJson('Identity unavailable', 503, 'identity_unavailable')
+    }
+  } else {
+    if (!cfg.reviewReady) return errJson('Review key not configured', 503, 'not_configured')
+    if (!safeEqual(bearerToken(req), cfg.reviewKey)) return errJson('Unauthorized', 401, 'unauthorized')
+  }
 
   let body
   try {

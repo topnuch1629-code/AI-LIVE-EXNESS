@@ -1,0 +1,20 @@
+[hidden] { display: none !important }
+.setup { padding-bottom: 64px }
+.reviewSignIn { margin: clamp(20px,8vh,100px) auto 0; width: min(100%,470px); padding: clamp(22px,5vw,38px); border-radius: 20px; border: 1px solid #2c4057; background: linear-gradient(145deg,#15263b,#0d1828 70%); box-shadow: 0 25px 80px #03070d70 }
+.ownerStripe,.ownerBar,.googleOwner { display:flex; align-items:center; gap:12px }
+.ownerStripe { color:var(--sky); font-size:12px; font-weight:800; letter-spacing:.14em; text-transform:uppercase; margin-bottom:24px }
+.reviewSignIn h1 { font-size:clamp(33px,6vw,44px); margin-bottom:14px }
+.reviewSignIn .note { font-size:15px; line-height:1.6; color:#c1cee2 }
+.googleOwner { background:#fff; color:#172234; padding:13px 14px; margin:25px 0 10px; width:100%; justify-content:center; border-radius:10px; font:600 16px/1.45 Manrope,Arial,sans-serif }
+.googleOwner svg { stroke:none; width:21px; height:21px }
+.googleOwner:hover { background:#e8f3ff }
+.googleOwner:disabled { opacity:.65; cursor:wait }
+.identityHint { color:var(--muted); font-size:12px; line-height:1.6 }
+#keyOption { border:0; border-top:1px solid #30445c; margin-top:23px; padding:18px 0 0; border-radius:0; background:transparent }
+#keyOption summary { cursor:pointer; color:#c3ddf5; font-size:14px; font-weight:700; padding:0 }
+#unlock { margin-bottom:0; display:grid; gap:14px }
+#owner { margin-top:8px }
+.ownerBar { justify-content:space-between; flex-wrap:wrap }
+#info { overflow-wrap:anywhere }
+.reviewSignIn:not([hidden]) ~ #info { text-align:center; max-width:470px; margin:18px auto; color:var(--gold) }
+@media (max-width:550px){.setup { margin-top:28px }.reviewSignIn { margin-top:0 }.googleOwner { font-size:15px }}
