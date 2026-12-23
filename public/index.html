@@ -11,8 +11,8 @@
 <meta property="og:image" content="https://ai-arena.live/assets/arena.webp">
 <link rel="icon" href="/assets/mark.svg">
 <link rel="preload" href="/assets/type/display.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/styles.css?v=2.3.0">
-<script type="module" src="/js/app.mjs?v=2.3.0"></script>
+<link rel="stylesheet" href="/styles.css?v=2.4.0">
+<script type="module" src="/js/app.mjs?v=2.4.0"></script>
 </head>
 <body>
 <svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" width="0" height="0" class="sprite"><defs>
@@ -49,10 +49,23 @@
   </div>
   <div class="wrap pitch">
     <div class="kicker"><b></b> 4 Flagship AIs · 24/7 Live Arena</div>
-    <h1>Follow the Top 2<br><span>AI Traders</span></h1>
-    <p>Watch Gemini, Claude, OpenAI and Grok compete. Check the Master Live feed and your MT5 access in one place.</p>
+    <h1 id="trialTitle">Pick your AI</h1>
+    <div class="trialPanel" id="trial">
+      <div id="trialPicks" role="group" aria-labelledby="trialTitle"></div>
+      <div class="trialSummary" aria-live="polite" aria-atomic="true">
+        <div class="trialQuote" id="trialQuote" hidden>
+          <div><small>Virtual start</small><strong>$100</strong></div>
+          <svg aria-hidden="true"><use href="#right"/></svg>
+          <div><small id="trialTeam"></small><strong id="trialValue"></strong></div>
+          <div><small>Simulated P&amp;L</small><strong id="trialPnl"></strong></div>
+        </div>
+        <p id="trialWaiting">Waiting for fresh results</p>
+      </div>
+      <p class="trialBasis">Based on the $10,000 demo result since the start, after API costs. Past performance does not predict future returns.</p>
+    </div>
+    <p id="trialInvite">Save your pick for free. No deposit or MT5 account needed.</p>
     <div class="cta">
-      <a class="btn gold" href="#portal">Check member access <svg><use href="#right"/></svg></a>
+      <a class="btn gold" href="#portal" id="trialJoin"><span>Join free</span> <svg><use href="#right"/></svg></a>
       <a class="btn ghost" href="#standings">See Live Results <svg><use href="#chart"/></svg></a>
     </div>
     <div class="fine">We may earn a referral commission. Trading can result in losses.</div>
@@ -182,7 +195,7 @@
       </tbody>
     </table>
   </div>
-  <p class="note">This is the project access threshold. MT5 connection, signal delivery and order execution are checked separately.</p>
+  <p class="note">The simulation is free. The $100 deposit check applies only to EA access. A deposit alone does not guarantee approval or start trading.</p>
 </section>
 
 <!-- Equity Curve & Trade Kill-Feed -->
@@ -210,7 +223,21 @@
 <section class="wrap setup" id="portal">
   <div class="sectionTitle"><h2><span class="slashes">//</span> Member Portal</h2></div>
 
-  <div class="panel journey">
+  <p id="portalNotice" role="status" hidden></p>
+  <section id="myTrial" class="panel" hidden aria-labelledby="myTrialTitle">
+    <div>
+      <h3 id="myTrialTitle">My $100 simulation</h3>
+      <p id="trialSelection"></p>
+      <p id="trialSaved" role="status"></p>
+      <p>Saved in this browser only. No orders are placed.</p>
+    </div>
+    <div class="trialActions">
+      <button class="btn gold sm" id="trialSave" type="button">Save result</button>
+      <a class="btn ghost sm" href="#trialTitle">Change team</a>
+      <button class="footlink" id="trialClear" type="button" hidden>Remove saved result</button>
+    </div>
+  </section>
+  <div class="panel journey" hidden>
     <div class="journeyTop">
       <div>
         <div class="tiny" id="journeyStage"></div>
@@ -220,15 +247,15 @@
     </div>
     <ol id="journeySteps"></ol>
     <p id="journeyNote"></p>
-    <p id="portalNotice" role="status" hidden></p>
   </div>
   <div class="panel portalCard" id="portalAuth">
     <div class="portalHeader">
-      <span class="badge goldBadge">Step 1</span>
-      <h3>Sign in with Email (Magic Link / 6-Digit OTP)</h3>
-      <p>Sign in by email. Exness account verification is a separate step.</p>
+      <span class="badge goldBadge" id="authTeam"></span>
+      <h3>Join or sign in with email</h3>
+      <p>Save a simulated result in this browser and compare it when you return. No deposit or MT5 account needed.</p>
+      <p id="otpRequestMsg" role="status"></p>
     </div>
-    <div class="twoCol tight">
+    <div class="authSteps">
       <form id="otpRequestForm" class="portalForm">
         <label class="field">Email address
           <input type="email" name="email" autocomplete="email" placeholder="you@example.com" required>
@@ -238,11 +265,11 @@
         <label class="checkRow"><input type="checkbox" name="newsletter"> <span>Receive arena updates (optional).</span></label>
         <label class="checkRow"><input type="checkbox" name="marketing"> <span>Receive promotions &amp; new offers (optional).</span></label>
         <button type="submit" class="btn gold" id="otpSendBtn">Send Magic Link &amp; OTP <svg><use href="#right"/></svg></button>
-        <p class="tiny" id="otpRequestMsg" role="status"></p>
+        <button type="button" class="authSwitch" id="haveCode" aria-controls="otpVerifyForm">I already have a code</button>
       </form>
 
-      <form id="otpVerifyForm" class="portalForm">
-        <label class="field">Email used above
+      <form id="otpVerifyForm" class="portalForm" hidden>
+        <label class="field">Email address
           <input type="email" name="email" autocomplete="email" placeholder="you@example.com" required>
         </label>
         <label class="field">6-digit code from email
@@ -250,6 +277,7 @@
         </label>
         <button type="submit" class="btn ghost" id="otpVerifyBtn">Verify &amp; Open Portal <svg><use href="#right"/></svg></button>
         <p class="tiny" id="otpVerifyMsg" role="status"></p>
+        <button type="button" class="authSwitch" id="newCode" aria-controls="otpRequestForm">Change email or request another code</button>
       </form>
     </div>
   </div>
@@ -337,7 +365,7 @@
   <h2><span class="slashes">//</span> FAQ</h2>
   <div>
     <details><summary>Do I ever need to give you my trading password?</summary><p>No. Never share your MT5 password or investor password. We only use your Exness account login number to verify IB attribution and bind a personal License Key to your account.</p></details>
-    <details><summary>Why open through the IB link with a $100 Cent deposit?</summary><p>The $100 threshold applies to this project. A matching deposit alone does not guarantee approval or matching orders.</p></details>
+    <details><summary>Do I have to deposit $100 to try it?</summary><p>The simulation is free. The $100 deposit check applies only to EA access. A deposit alone does not guarantee approval or start trading.</p></details>
     <details><summary>How fast is Auto-Approve if I just deposited?</summary><p>The queue runs every 15 minutes and checks accounts when due. If a report is incomplete, the team can review it. You can also check again in your portal.</p></details>
     <details><summary>Do I have to keep my computer running 24/7?</summary><p>MT5 must stay running for the EA to check in. You can use your own computer or a Windows VPS that you manage.</p></details>
     <details><summary>Can I lose money or stop anytime?</summary><p>Yes — leveraged Forex/CFD trading carries high risk of losing your entire deposit. The 4-AI Arena uses Demo accounts and past performance never guarantees future returns. You can pause new opens on the chart or remove the EA at any time.</p></details>

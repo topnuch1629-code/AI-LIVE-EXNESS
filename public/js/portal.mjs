@@ -1,5 +1,5 @@
 import { escapeHtml } from './core.mjs'
-import { t, currentLang } from './language.mjs?v=2.3.0'
+import { t, currentLang } from './language.mjs?v=2.4.0'
 
 const $ = selector => document.querySelector(selector)
 
@@ -63,7 +63,8 @@ export function renderJourney(state) {
         : t('Use the key for this account on your own PC or Windows VPS. Setup help is available below.',
           'ใช้คีย์ของบัญชีนี้บนพีซีหรือ Windows VPS ของคุณ ขอความช่วยเหลือในการติดตั้งได้ด้านล่าง'),
   ]
-  $('#journeyStage').textContent = t('Your progress', 'ความคืบหน้า') + '  ·  0' + (index + 1) + ' / 04'
+  const stage = signedIn && !current ? t('Optional MT5 setup') : t('Your progress', 'ความคืบหน้า')
+  $('#journeyStage').textContent = stage + '  ·  0' + (index + 1) + ' / 04'
   $('#journeyTitle').textContent = titles[index]
   $('#journeyNote').textContent = notes[index]
   $('#journeyNext').href = targets[index]
