@@ -1,5 +1,6 @@
 import { cash, current, escapeHtml, teams } from './core.mjs'
-import { currentLang, startLanguage, t } from './language.mjs'
+import { currentLang, startLanguage, t } from './language.mjs?v=2.1.0'
+import { renderJourney, renderConnection, accountCard, friendlyError } from './portal.mjs?v=2.1.0'
 
 const $ = (s) => document.querySelector(s)
 const $$ = (s) => document.querySelectorAll(s)
@@ -71,19 +72,33 @@ function renderStandings() {
 
 function renderMaster() {
   const tel = telData?.telemetry
-  const stats = telData?.stats || { active_members: 0, total_signals: 0, last_hub_utc: null }
-  $('#statMembers').textContent = String(stats.active_members || 0)
-  $('#statSignals').textContent = String(stats.total_signals || 0)
+  const stats = telData?.stats || {}
+  $('#relayNote').textContent = !telData ? t('Relay data unavailable', 'ยังอ่านข้อมูลตัวส่งไม่ได้')
+    : stats.last_signal_utc ? t('Last trade event ', 'เหตุการณ์เทรดล่าสุด ') + new Date(stats.last_signal_utc).toLocaleString(currentLang())
+      : t('No trade events received. Master status is separate.', 'ยังไม่มีสัญญาณเทรดผ่านเว็บ สถานะ Master แสดงแยกกัน')
+  $('#statMembers').textContent = String(stats.active_members ?? '—')
+  $('#statSignals').textContent = String(stats.total_signals ?? '—')
+  $('#eaStatusNote').textContent = !telData ? t('Signal availability unknown.', 'ยังตรวจสถานะสัญญาณไม่ได้')
+    : !stats.last_signal_utc
+      ? t('No trade events received. Do not deposit to start copying.', 'เว็บยังไม่ได้รับสัญญาณเทรด อย่าเพิ่งฝากเงินเพื่อเริ่มคัดลอก')
+      : t('Trade events received. Confirm execution in your MT5 terminal.', 'เว็บได้รับเหตุการณ์เทรดแล้ว ตรวจการเปิดปิดจริงใน MT5 ของคุณ')
+  $('#handoffStatus').textContent = $('#eaStatusNote').textContent
   $('#statsUpdated').textContent = stats.last_hub_utc
     ? new Date(stats.last_hub_utc).toISOString().slice(11, 19) + ' UTC'
     : t('Awaiting relay', 'รอ Relay ส่งข้อมูล')
 
-  if (!tel) {
+  if (!tel || !Number.isFinite(Date.parse(tel.updated_utc))) {
+    $('#masterMetrics').replaceChildren()
     $('#masterStatus').textContent = t('Awaiting relay push', 'รอ VPS ส่ง Telemetry')
-    $('#masterTop2').textContent = t('Active Copy: Strict Top-2', 'Active Copy: อันดับ 1–2')
+    $('#masterTop2').textContent = t('No current data', 'ยังไม่มีข้อมูลปัจจุบัน')
     return
   }
   $('#masterStatus').textContent = (telData.online ? 'ONLINE · ' : 'STALE · ') + new Date(tel.updated_utc).toISOString().slice(11, 19) + ' UTC'
+  if (!telData.online) {
+    $('#masterMetrics').replaceChildren()
+    $('#masterTop2').textContent = t('History only · waiting for a fresh update', 'แสดงเฉพาะประวัติ รอข้อมูลล่าสุด')
+    return
+  }
   $('#masterTop2').textContent = t('Active Copy: ', 'กำลังคัดลอก: ') + (tel.active_top2?.length ? tel.active_top2.join(' + ') : '—')
   const pnlCls = tel.daily_pnl_pct >= 0 ? 'up' : 'down'
   $('#masterMetrics').innerHTML = `
@@ -108,6 +123,10 @@ function renderFeed() {
     const base = pts[0] ?? 100
     $('#equityChart').innerHTML = buildLineChartSvg([{ color: '#46e8b6', values: pts }], base)
     const tel = telData?.telemetry
+    if (tel && !telData.online) {
+      $('#killFeedBody').textContent = t('History only. The latest update is stale.', 'ข้อมูลล่าช้า กราฟแสดงเฉพาะประวัติ')
+      return
+    }
     $('#killFeedBody').innerHTML = tel
       ? `<div class="feedItem"><strong>${escapeHtml(tel.account_label)}</strong><span>${t('Mode', 'โหมด')}: ${escapeHtml(tel.copier_mode)} · ${t('Multiplier', 'ตัวคูณ')}: ${tel.equity_multiplier}× · ${t('Open', 'เปิด')}: ${tel.open_positions_count}</span><small>${t('Updated', 'อัปเดต')}: ${escapeHtml(tel.updated_utc)}</small></div>
          <p class="tiny mutedChart">${t('Individual client logins and secrets are never transmitted or shown publicly.', 'ไม่มีการส่งหรือเปิดเผยเลขบัญชี/รหัสผ่านบนหน้าสาธารณะ')}</p>`
@@ -149,91 +168,76 @@ function renderFeed() {
   $('#killFeedBody').innerHTML = rationaleHtml + (tradesHtml ? `<div class="tradeList">${tradesHtml}</div>` : '')
 }
 
-function statusLabel(st) {
-  const map = {
-    active: t('Active · Approved', 'อนุมัติแล้ว · ใช้งานได้'),
-    pending_deposit: t('Waiting deposit >= $100 (auto-recheck active)', 'รอยืนยันยอดฝาก >= $100 (ระบบเช็กซ้ำอัตโนมัติ)'),
-    pending_ib: t('IB match pending (auto-recheck active)', 'รอรายงาน IB อัปเดต (ระบบเช็กซ้ำอัตโนมัติ)'),
-    pending_verification: t('Queued for verification (Fallback Queue)', 'อยู่ในคิวตรวจสอบ (Fallback Queue)'),
-    suspended: t('Suspended', 'ระงับชั่วคราว'),
-    declined: t('Declined', 'ไม่ผ่านการตรวจสอบ'),
-  }
-  return map[st] || st
+let addingAccount = false
+function showEnrollment(hasAccounts) {
+  const expand = !hasAccounts || addingAccount
+  $('#addAccount').hidden = !hasAccounts
+  $('#addAccount').textContent = addingAccount ? t('Cancel', 'ยกเลิก') : t('Link another account', 'ผูกบัญชีเพิ่ม')
+  $('#addAccount').setAttribute('aria-expanded', String(expand))
+  $('#setupPath').classList.toggle('linked', !expand)
+  $('#register-exness').hidden = !expand
+  $('#linkStep').hidden = !expand
+  $('#connectStep').hidden = !expand && !meState?.accounts?.some(a => a.approved)
+}
+$('#addAccount').onclick = () => {
+  addingAccount = !addingAccount
+  showEnrollment(true)
+  if (addingAccount) $('#verifyAccountForm').elements.exness_login.focus()
 }
 
 function renderPortal() {
   const cfg = meState?.config || {}
+  const signedIn = meState?.authenticated === true
+  if (signedIn) waitingForEmail = false
+  else addingAccount = false
+  const accounts = meState?.accounts || []
   const partnerReady = cfg.partnerConfigured === true
   $('#allowed').hidden = !partnerReady
   $('#accessError').hidden = partnerReady
-
-  if (cfg.copyStrategyConfigured && cfg.copyStrategyUrl) {
-    const a = $('#copyStrategyBtn')
-    a.href = cfg.copyStrategyUrl
-    a.target = '_blank'
-    a.rel = 'noopener noreferrer'
-    a.textContent = t('Open Exness Copy Trade ↗', 'เปิด Exness Copy Trade ↗')
-    $('#copyStrategyNote').textContent = t('Direct Exness Copy Trade link is live.', 'ลิงก์ Exness Copy Trade พร้อมใช้งานแล้ว')
-  }
-
-  const signedIn = meState?.authenticated === true
+  $('#partnerOpen').disabled = !partnerReady
   $('#portalAuth').hidden = signedIn
   $('#portalMember').hidden = !signedIn
-  if (!signedIn) return
+  $('#memberEmail').textContent = meState?.member?.email || ''
+  showEnrollment(accounts.length > 0)
+  renderJourney(meState)
+  renderConnection(cfg, accounts)
 
-  $('#memberEmail').textContent = meState.member?.email || ''
-  const accounts = meState.accounts || []
-  const hasActive = accounts.some((a) => a.status === 'active')
-  $('#downloadEaBtn').disabled = !hasActive
-  $('#downloadEaBtn').classList.toggle('gold', hasActive)
-  $('#downloadEaBtn').textContent = hasActive
-    ? t('Download AIArenaCopier.ex5 ↓', 'ดาวน์โหลด AIArenaCopier.ex5 ↓')
-    : t('Approve to download .ex5', 'รอการอนุมัติก่อนดาวน์โหลด .ex5')
-
-  if (!accounts.length) {
-    $('#accountsList').innerHTML = `<div class="panel muted">${t('No Exness account linked yet. Enter your MT5 login number in Step 02 above.', 'ยังไม่ได้ผูกบัญชี Exness กรุณากรอกเลขบัญชี MT5 ในขั้นที่ 02 ด้านบน')}</div>`
+  if (!signedIn) {
+    $('#accountsList').replaceChildren()
+    $('#newKeyBanner').hidden = true
+    $('#newKeyValue').textContent = ''
+    $('#verifyAccountForm').elements.exness_login.value = ''
+    $('#verifyAccountForm').elements.consent.checked = false
+    $('#verifyMsg').textContent = ''
+    $('#actionNotice').textContent = ''
     return
   }
 
-  $('#accountsList').innerHTML = accounts
-    .map((a) => {
-      const active = a.status === 'active'
-      const eaBadge = a.ea_connected
-        ? `<span class="badge mintBadge">EA Connected</span>`
-        : `<span class="badge warnBadge">${t('EA Offline', 'EA ยังไม่เชื่อมต่อ')}</span>`
-      const keyTxt = a.has_license_key
-        ? `${t('Key ends with', 'คีย์ลงท้าย')}: ••••${escapeHtml(a.key_hint || '')}`
-        : t('No key issued yet — click Generate Key', 'ยังไม่ได้สร้างคีย์ — กดปุ่มสร้างคีย์')
-      return `<article class="panel accCard">
-        <div class="proofHead">
-          <strong>MT5 #${escapeHtml(a.exness_login)} · ${escapeHtml(a.account_type.toUpperCase())}</strong>
-          <span class="badge ${active ? 'mintBadge' : 'warnBadge'}">${escapeHtml(statusLabel(a.status))}</span>
-        </div>
-        <div class="accMeta">
-          <span>${t('Option', 'ระบบ')}: <strong>${a.service_path === 'exness_copy' ? 'Exness Copy Trade' : 'MT5 + VPS EA'}</strong></span>
-          <span>IB: <strong>${a.ib_verified ? 'Verified' : 'Pending'}</strong></span>
-          <span>API Dep: <strong>${cash(a.api_deposit_usd, false)}</strong></span>
-          <span>Postback Dep: <strong>${cash(a.postback_deposit_usd, false)}</strong></span>
-          <span>${t('Checks', 'จำนวนครั้งตรวจ')}: <strong>${a.verify_attempts}</strong></span>
-          ${active ? eaBadge : ''}
-        </div>
-        <div class="accActions">
-          ${
-            active
-              ? `<span class="tiny">${keyTxt}</span>
-                 <button type="button" class="btn gold sm" data-rotate="${a.id}">${a.has_license_key ? t('Rotate Key', 'สร้างคีย์ใหม่') : t('Generate License Key', 'สร้าง License Key')}</button>`
-              : `<button type="button" class="btn ghost sm" data-recheck="${a.id}">${t('Recheck Now', 'ตรวจสอบอีกครั้ง')}</button>
-                 <span class="tiny">${a.next_check_at ? t('Auto-recheck scheduled', 'มีคิวตรวจซ้ำอัตโนมัติ') : t('Waiting manual review', 'รอแอดมินตรวจสอบ')}</span>`
-          }
-        </div>
-      </article>`
-    })
-    .join('')
+  $('#accountsList').innerHTML = accounts.map(accountCard).join('')
+
+  $$('[data-vps]').forEach(btn => {
+    btn.onclick = async () => {
+      if (!confirm(t('May the team contact you by your registered email about VPS setup? No purchase or trading access is included.',
+        'ให้ทีมงานติดต่อทางอีเมลที่ลงทะเบียนเพื่อช่วยตั้งค่า VPS หรือไม่? คำขอนี้ไม่สั่งซื้อบริการและไม่ให้สิทธิ์เทรด'))) return
+      btn.disabled = true
+      try {
+        const r = await fetch('/api/copier/vps-setup', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ account_id: Number(btn.dataset.vps), action: 'request', consent: true }),
+        })
+        $('#actionNotice').textContent = r.ok ? t('VPS request saved. Track its status here.', 'บันทึกคำขอแล้ว ดูสถานะได้ที่นี่')
+          : t('Request unavailable. Refresh your account.', 'ส่งคำขอไม่ได้ กรุณาตรวจสถานะบัญชี')
+        await loadMe()
+      } catch {
+        $('#actionNotice').textContent = t('Check your connection and retry.', 'กรุณาตรวจการเชื่อมต่อแล้วลองใหม่')
+      } finally { btn.disabled = false }
+    }
+  })
 
   $$('[data-recheck]').forEach((btn) => {
     btn.onclick = async () => {
       btn.disabled = true
-      $('#verifyMsg').textContent = t('Rechecking with Exness API + Postbacks…', 'กำลังตรวจสอบซ้ำผ่าน Exness API และ Postbacks…')
+      $('#actionNotice').textContent = t('Rechecking with Exness API + Postbacks…', 'กำลังตรวจสอบซ้ำผ่าน Exness API และ Postbacks…')
       try {
         const r = await fetch('/api/copier/recheck', {
           method: 'POST',
@@ -241,11 +245,11 @@ function renderPortal() {
           body: JSON.stringify({ account_id: Number(btn.dataset.recheck) }),
         })
         const d = await r.json()
-        if (d.license_key) showIssuedKey(d.license_key)
-        $('#verifyMsg').textContent = d.ok ? statusLabel(d.account?.status) : d.message || t('Try again later', 'โปรดลองอีกครั้ง')
+        if (d.license_key) showIssuedKey(d.license_key, d.account)
+        $('#actionNotice').textContent = d.ok ? t('Account status updated.', 'อัปเดตสถานะแล้ว') : friendlyError(d)
         await loadMe()
       } catch {
-        $('#verifyMsg').textContent = t('Connection error', 'เชื่อมต่อไม่สำเร็จ')
+        $('#actionNotice').textContent = t('Connection error', 'เชื่อมต่อไม่สำเร็จ')
       } finally {
         btn.disabled = false
       }
@@ -254,7 +258,7 @@ function renderPortal() {
 
   $$('[data-rotate]').forEach((btn) => {
     btn.onclick = async () => {
-      if (!confirm(t('Issue a new License Key? Any previous key stops working immediately.', 'สร้าง License Key ใหม่หรือไม่? คีย์เดิมจะใช้งานไม่ได้ทันที'))) return
+      if (btn.dataset.replace === 'true' && !confirm(t('Issue a new License Key? Any previous key stops working immediately.', 'สร้าง License Key ใหม่หรือไม่? คีย์เดิมจะใช้งานไม่ได้ทันที'))) return
       btn.disabled = true
       try {
         const r = await fetch('/api/copier/license/rotate', {
@@ -263,8 +267,11 @@ function renderPortal() {
           body: JSON.stringify({ account_id: Number(btn.dataset.rotate) }),
         })
         const d = await r.json()
-        if (d.ok && d.license_key) showIssuedKey(d.license_key)
+        if (d.ok && d.license_key) showIssuedKey(d.license_key, d.account)
+        else $('#actionNotice').textContent = friendlyError(d)
         await loadMe()
+      } catch {
+        $('#actionNotice').textContent = t('Check your connection before issuing a key again.', 'ตรวจการเชื่อมต่อก่อนออกคีย์อีกครั้ง')
       } finally {
         btn.disabled = false
       }
@@ -272,7 +279,14 @@ function renderPortal() {
   })
 }
 
-function showIssuedKey(key) {
+$('#dismissKey').onclick = () => {
+  $('#newKeyValue').textContent = ''
+  $('#newKeyBanner').hidden = true
+}
+function showIssuedKey(key, account) {
+  $('#newKeyBanner').dataset.accountId = String(account.id)
+  $('#newKeyFor').textContent = 'MT5 ••••' + String(account.exness_login).slice(-4)
+  $('#copyKeyBtn').textContent = t('Copy Key', 'คัดลอกคีย์')
   $('#newKeyValue').textContent = key
   $('#newKeyBanner').hidden = false
   $('#newKeyBanner').scrollIntoView({ behavior: 'smooth', block: 'center' })
@@ -302,15 +316,68 @@ async function loadTelemetry() {
   if (activeFeed === 'master') renderFeed()
 }
 
+let pendingRead = 0
 async function loadMe() {
+  const id = ++pendingRead
+  const notice = $('#portalNotice')
   try {
     const r = await fetch('/api/me', { cache: 'no-store', signal: AbortSignal.timeout(8000) })
     if (!r.ok) throw Error()
-    meState = await r.json()
+    const next = await r.json()
+    if (id !== pendingRead) return
+    notice.hidden = true
+    const change = JSON.stringify(next) !== JSON.stringify(meState)
+    const banner = $('#newKeyBanner')
+    if (meState?.member?.id !== next.member?.id ||
+        (!banner.hidden && !next.accounts?.some(a => a.ea_allowed &&
+           String(a.id) === banner.dataset.accountId && a.key_hint &&
+           $('#newKeyValue').textContent.endsWith(a.key_hint)))) {
+      $('#newKeyBanner').hidden = true
+      $('#newKeyValue').textContent = ''
+    }
+    if (meState?.authenticated !== next.authenticated && meState !== null) {
+      $('#otpVerifyForm').reset()
+      $('#otpRequestForm').reset()
+      $('#otpRequestMsg').textContent = ''
+      $('#otpVerifyMsg').textContent = ''
+    }
+    meState = next
+    if (change) renderPortal()
   } catch {
-    meState = { authenticated: false, config: {} }
+    if (id !== pendingRead) return
+    notice.hidden = false
+    notice.textContent = t('Could not refresh your membership. Retrying automatically.', 'อัปเดตสมาชิกไม่ได้ ระบบจะลองใหม่อัตโนมัติ')
+    if (!meState) renderPortal()
   }
-  renderPortal()
+}
+
+// Check only visible sessions. This reads saved status and does not call the broker.
+function syncPortal() {
+  if (!document.hidden && (!meState || meState.authenticated || !$('#portalNotice').hidden || waitingForEmail)) loadMe()
+}
+let waitingForEmail = false
+document.addEventListener('visibilitychange', syncPortal)
+setInterval(syncPortal, 30_000)
+$('#verifyAccountForm').elements.service_path.onchange = () => renderConnection(meState?.config || {}, meState?.accounts || [])
+$('[data-choose-ea]').onclick = () => {
+  if (meState?.accounts?.length && !meState.accounts.some(a => a.ea_allowed)) {
+    addingAccount = true
+    showEnrollment(true)
+  }
+  $('#verifyAccountForm').elements.service_path.value = 'mt5_vps_ea'
+  renderConnection(meState?.config || {}, meState?.accounts || [])
+}
+$('#copyStrategyBtn').onclick = e => {
+  if (!meState?.config?.copyEnrollmentOpen) return e.preventDefault()
+  if (meState?.accounts?.length && !meState.config.copyStrategyUrl) {
+    addingAccount = true
+    showEnrollment(true)
+  }
+  $('#verifyAccountForm').elements.service_path.value = 'exness_copy'
+  renderConnection(meState.config, meState.accounts || [])
+}
+$('#journeyNext').onclick = e => {
+  if (e.currentTarget.hash === '#vpsGuide') $('#vpsGuide').open = true
 }
 
 // UI Events
@@ -339,10 +406,41 @@ $('#eligibility').onchange = () => { $('#registerBtn').disabled = !$('#eligibili
 $('#partnerOpen').onclick = () => {
   $('#eligibility').checked = false
   $('#registerBtn').disabled = true
-  $('#handoffPath').value = 'mt5_vps_ea'
+  $('#handoffPath').value = $('#verifyAccountForm').elements.service_path.value
   $('#access').showModal()
 }
 $('#handoff').onsubmit = () => { $('#access').close() }
+
+$('#downloadEaForm').onsubmit = async e => {
+  e.preventDefault()
+  const button = $('#downloadEaBtn')
+  button.disabled = true
+  const note = $('#actionNotice')
+  note.textContent = t('Checking download…', 'กำลังตรวจสิทธิ์ดาวน์โหลด…')
+  try {
+    const response = await fetch('/api/copier/download', { method: 'POST', cache: 'no-store', signal: AbortSignal.timeout(20000) })
+    if (!response.ok) {
+      note.textContent = response.status === 503 ? t('EA file unavailable. Contact support.', 'ไฟล์ EA ยังไม่พร้อม กรุณาติดต่อทีมงาน')
+        : t('Refresh your membership before downloading.', 'ตรวจสิทธิ์สมาชิกอีกครั้งก่อนดาวน์โหลด')
+      await loadMe()
+      return
+    }
+    const blob = await response.blob()
+    const digest = await crypto.subtle.digest('SHA-256', await blob.arrayBuffer())
+    const hex = Array.from(new Uint8Array(digest), b => b.toString(16).padStart(2, '0')).join('')
+    if (hex !== response.headers.get('X-EA-SHA256') || blob.size < 1024) throw Error()
+    const link = document.createElement('a')
+    link.href = URL.createObjectURL(blob)
+    link.download = 'AIArenaCopier.ex5'
+    link.click()
+    setTimeout(() => URL.revokeObjectURL(link.href), 60000)
+    note.textContent = t('File verified. Check your downloads.', 'ตรวจสอบไฟล์แล้ว ดูในรายการดาวน์โหลด')
+  } catch {
+    note.textContent = t('Could not verify the file. Retry later.', 'ตรวจไฟล์ไม่สำเร็จ กรุณาลองใหม่ภายหลัง')
+  } finally {
+    button.disabled = !meState?.accounts?.some(a => a.ea_allowed)
+  }
+}
 
 $('#copyKeyBtn').onclick = async () => {
   const txt = $('#newKeyValue').textContent
@@ -373,10 +471,11 @@ $('#otpRequestForm').onsubmit = async (e) => {
     })
     const d = await r.json()
     if (r.ok && d.ok) {
+      waitingForEmail = Boolean(d.sent)
       $('#otpVerifyForm').elements.email.value = email
       $('#otpRequestMsg').textContent = d.sent
         ? t('Sent! Check your inbox for the 6-digit OTP or Magic Link.', 'ส่งสำเร็จ! กรุณาตรวจอีเมลเพื่อดูรหัส OTP 6 หลักหรือ Magic Link')
-        : t('Code generated (email delivery provider not configured yet — ask admin).', 'สร้างรหัสแล้ว (ยังไม่ได้ตั้งค่าผู้ส่งอีเมล — กรุณาตั้งค่า RESEND_API_KEY)')
+        : t('Email could not be sent. Please try again later.', 'ยังส่งอีเมลไม่ได้ กรุณาลองใหม่ภายหลัง')
     } else {
       $('#otpRequestMsg').textContent = d.message || t('Could not send code.', 'ส่งรหัสไม่สำเร็จ')
     }
@@ -435,18 +534,29 @@ $('#verifyAccountForm').onsubmit = async (e) => {
     })
     const d = await r.json()
     if (r.ok && d.ok) {
-      if (d.license_key) showIssuedKey(d.license_key)
-      $('#verifyMsg').textContent = statusLabel(d.account?.status)
-      e.target.reset()
+      if (d.license_key) showIssuedKey(d.license_key, d.account)
+      $('#verifyMsg').textContent = ''
+      $('#actionNotice').textContent = d.account?.approved ? t('Account approved.', 'อนุมัติบัญชีแล้ว')
+        : t('Account submitted for review.', 'ส่งข้อมูลเพื่อตรวจสอบแล้ว')
+      addingAccount = false
+      e.target.elements.exness_login.value = ''
+      e.target.elements.consent.checked = false
       await loadMe()
+      showEnrollment(!!meState?.accounts?.length)
+      if (!d.license_key) $('#accountsList').scrollIntoView({ block: 'center' })
     } else {
-      $('#verifyMsg').textContent = d.message || t('Could not verify account.', 'ไม่สามารถตรวจสอบบัญชีได้')
+      $('#verifyMsg').textContent = friendlyError(d)
     }
   } catch {
     $('#verifyMsg').textContent = t('Connection error.', 'เชื่อมต่อไม่สำเร็จ')
   } finally {
     $('#verifySubmitBtn').disabled = false
   }
+}
+
+const authReason = new URL(location.href).searchParams.get('auth')
+if (['invalid', 'expired'].includes(authReason)) {
+  $('#otpVerifyMsg').textContent = 'ลิงก์ใช้ไม่ได้หรือหมดอายุ ขอรหัสใหม่ได้เลย · Link invalid or expired. Request a new code.'
 }
 
 $('#logoutBtn').onclick = async () => {

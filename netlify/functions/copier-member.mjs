@@ -1,3 +1,5 @@
+import { canUseEa, serializeAccount, serviceBlock } from '../lib/access.mjs'
+import { notifyAdminTelegram } from '../lib/telegram.mjs'
 import { evaluateCopierAccount } from '../lib/auto-approve.mjs'
 import { loadEaBinary } from '../lib/ea-store.mjs'
 import { getRepo } from '../lib/db.mjs'
@@ -16,32 +18,6 @@ import {
   sha256Hex,
 } from '../lib/http.mjs'
 import { getAuthenticatedMember } from './auth.mjs'
-
-function safeAccount(row, now = Date.now()) {
-  const lastSeenMs = row.last_seen_at ? Date.parse(row.last_seen_at) : 0
-  return {
-    id: row.id,
-    exness_login: row.exness_login,
-    account_type: row.account_type,
-    service_path: row.service_path,
-    ib_verified: Boolean(row.ib_verified),
-    api_deposit_usd: Number(row.api_deposit_usd || 0),
-    postback_deposit_usd: Number(row.postback_deposit_usd || 0),
-    min_deposit_verified: Boolean(row.min_deposit_verified),
-    status: row.status,
-    has_license_key: Boolean(row.license_key_hash),
-    key_hint: row.key_hint || null,
-    key_issued_at: row.key_issued_at || null,
-    ea_connected: Boolean(lastSeenMs && now - lastSeenMs < 120_000),
-    last_seen_at: row.last_seen_at || null,
-    ea_version: row.ea_version || null,
-    verify_attempts: Number(row.verify_attempts || 0),
-    last_checked_at: row.last_checked_at || null,
-    next_check_at: row.next_check_at || null,
-    last_verify_error: row.last_verify_error || null,
-    updated_at: row.updated_at,
-  }
-}
 
 export async function handleCopierMember(req, ctx = {}, { repo = getRepo(), env, send = fetch, blobStore, now = Date.now() } = {}) {
   const cfg = getConfig(env)
@@ -70,6 +46,9 @@ export async function handleCopierMember(req, ctx = {}, { repo = getRepo(), env,
     }
     if (eligible !== 'yes') return errJson('Eligibility confirmation required', 400, 'eligibility_required')
 
+    if (servicePath === 'exness_copy' && !cfg.copyEnrollmentOpen) {
+      return errJson('Copy strategy not available', 409, 'strategy_unavailable')
+    }
     const auth = await getAuthenticatedMember(req, { repo, cfg, now })
     const clickId = 'ck_' + randomToken(16)
     await repo.recordReferralClick({
@@ -100,7 +79,7 @@ export async function handleCopierMember(req, ctx = {}, { repo = getRepo(), env,
 
   if (path === '/api/copier/download') {
     const accounts = await repo.listCopierAccountsByMember(member.id)
-    const active = accounts.some((a) => a.status === 'active')
+    const active = accounts.some((a) => canUseEa(a, now))
     if (!active) return errJson('Active approved account required', 403, 'not_approved')
     const ea = await loadEaBinary({ blobStore })
     if (!ea) return errJson('EA binary not uploaded yet — upload via /review.html', 503, 'ea_unavailable')
@@ -131,13 +110,15 @@ export async function handleCopierMember(req, ctx = {}, { repo = getRepo(), env,
 
   if (path === '/api/copier/verify') {
     const login = String(body.exness_login || '').trim()
-    const accountType = body.account_type === 'standard' ? 'standard' : 'cent'
-    const servicePath = body.service_path === 'exness_copy' ? 'exness_copy' : 'mt5_vps_ea'
+    const accountType = body.account_type ?? 'cent'
+    const servicePath = body.service_path ?? 'mt5_vps_ea'
+    const block = serviceBlock({ account_type: accountType, service_path: servicePath }, cfg)
+    if (block) return errJson('Check account type and available service', 422, block)
     if (!ACCOUNT_RE.test(login)) return errJson('Invalid Exness MT5 account number', 400, 'invalid_login')
     if (body.consent !== true) return errJson('Verification consent required', 400, 'consent_required')
 
     const bucket = ipHash(cfg.sessionKey, ctx)
-    const allowed = await repo.checkRateLimit(bucket.hash, 10, bucket.expiresAt)
+    const allowed = await repo.checkRateLimit(sha256Hex('copier:' + bucket.hash), 6, bucket.expiresAt)
     if (!allowed) return json({ ok: false, error: 'rate_limited' }, 429, { 'Retry-After': '900' })
 
     const latestClick = await repo.getLatestClickForMember(member.id)
@@ -155,6 +136,9 @@ export async function handleCopierMember(req, ctx = {}, { repo = getRepo(), env,
       return errJson('This trading account number is already linked to another member.', 409, 'conflict')
     }
 
+    if (row.service_path !== servicePath || row.account_type !== accountType) {
+      return errJson('This account already has a different service. Contact the owner for review.', 409, 'service_conflict')
+    }
     if (created) {
       await repo.recordConsentEvent({
         memberId: member.id,
@@ -183,7 +167,7 @@ export async function handleCopierMember(req, ctx = {}, { repo = getRepo(), env,
     return json({
       ok: true,
       outcome: ev.outcome,
-      account: safeAccount(ev.account, now),
+      account: serializeAccount(ev.account, now),
       license_key: ev.plaintextLicenseKey, // returned ONCE if newly auto-approved
       min_deposit_usd: cfg.minDepositUsd,
     })
@@ -196,7 +180,7 @@ export async function handleCopierMember(req, ctx = {}, { repo = getRepo(), env,
     if (!row || row.member_id !== member.id) return errJson('Account not found', 404, 'not_found')
 
     const bucket = ipHash(cfg.sessionKey, ctx)
-    const allowed = await repo.checkRateLimit(bucket.hash, 10, bucket.expiresAt)
+    const allowed = await repo.checkRateLimit(sha256Hex('copier:' + bucket.hash), 6, bucket.expiresAt)
     if (!allowed) return json({ ok: false, error: 'rate_limited' }, 429, { 'Retry-After': '900' })
 
     const ev = await evaluateCopierAccount({
@@ -212,10 +196,26 @@ export async function handleCopierMember(req, ctx = {}, { repo = getRepo(), env,
     return json({
       ok: true,
       outcome: ev.outcome,
-      account: safeAccount(ev.account, now),
+      account: serializeAccount(ev.account, now),
       license_key: ev.plaintextLicenseKey,
       min_deposit_usd: cfg.minDepositUsd,
     })
+  }
+
+  if (path === '/api/copier/vps-setup') {
+    const id = Number(body.account_id)
+    if (!Number.isSafeInteger(id) || id < 1) return errJson('Invalid account', 400, 'invalid_account')
+    const row = await repo.getCopierAccountById(id)
+    if (!row || row.member_id !== member.id) return errJson('Account not found', 404, 'not_found')
+    if (!canUseEa(row, now)) return errJson('EA approval required', 403, 'not_approved')
+    if (body.action !== 'request' || body.consent !== true) return errJson('Consent required', 400, 'consent_required')
+    if (row.vps_setup) return json({ ok: true, status: row.vps_setup })
+    const updated = await repo.transitionVps(row.id, null, 'requested', nowIso)
+    if (!updated) return errJson('Request already changed', 409, 'refresh')
+    await repo.logAudit({ copierAccountId: id, actor: 'member', action: 'vps_help_requested',
+      evidenceJson: { consent: true, terms_version: cfg.termsVersion }, nowIso })
+    await notifyAdminTelegram(cfg, `AI Arena · VPS setup request #${id}\n${cfg.publicBaseUrl}/review.html`, send)
+    return json({ ok: true, status: updated.vps_setup })
   }
 
   if (path === '/api/copier/license/rotate') {
@@ -223,15 +223,18 @@ export async function handleCopierMember(req, ctx = {}, { repo = getRepo(), env,
     if (!Number.isInteger(accountId) || accountId <= 0) return errJson('Invalid account_id', 400, 'invalid_account')
     const row = await repo.getCopierAccountById(accountId)
     if (!row || row.member_id !== member.id) return errJson('Account not found', 404, 'not_found')
-    if (row.status !== 'active') return errJson('Account must be active first', 403, 'not_active')
+    if (!canUseEa(row, now)) return errJson('Account must be active first', 403, 'not_active')
 
     const plaintext = generateLicenseKey()
     const updated = await repo.updateCopierAccount(row.id, {
       license_key_hash: sha256Hex(plaintext),
       key_hint: plaintext.slice(-4),
       key_issued_at: nowIso,
+      last_seen_at: null,
+      ea_version: null,
       updated_at: nowIso,
-    })
+    }, row)
+    if (!updated) return errJson('Account changed. Refresh and try again.', 409, 'refresh')
     await repo.logAudit({
       copierAccountId: row.id,
       actor: 'member',
@@ -242,7 +245,7 @@ export async function handleCopierMember(req, ctx = {}, { repo = getRepo(), env,
     return json({
       ok: true,
       license_key: plaintext,
-      account: safeAccount(updated, now),
+      account: serializeAccount(updated, now),
     })
   }
 
@@ -263,6 +266,7 @@ export const config = {
     '/api/copier/verify',
     '/api/copier/recheck',
     '/api/copier/license/rotate',
+    '/api/copier/vps-setup',
     '/api/copier/download',
     '/api/copier/erase',
   ],

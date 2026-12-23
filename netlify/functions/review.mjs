@@ -1,3 +1,4 @@
+import { canUseEa, serviceBlock } from '../lib/access.mjs'
 import { verifiedGoogleOwner } from '../lib/review-google.mjs'
 import { evaluateCopierAccount } from '../lib/auto-approve.mjs'
 import { getEaBinaryInfo, saveEaBinary } from '../lib/ea-store.mjs'
@@ -95,6 +96,7 @@ export async function handleReview(req, { repo = getRepo(), env, send = fetch, b
       config: {
         destination: cfg.partnerUrl || null,
         copyStrategyUrl: cfg.copyStrategyUrl || null,
+        copyEnrollmentOpen: cfg.copyEnrollmentOpen,
         minDepositUsd: cfg.minDepositUsd,
         maxDailyLossPct: cfg.maxDailyLossPct,
         exnessApiConfigured: cfg.exnessApiConfigured,
@@ -111,6 +113,7 @@ export async function handleReview(req, { repo = getRepo(), env, send = fetch, b
         member_email: a.member_email,
         exness_login: a.exness_login,
         account_type: a.account_type,
+        vps_setup: a.vps_setup || null,
         service_path: a.service_path,
         aff_client: a.aff_client || null,
         ib_verified: Boolean(a.ib_verified),
@@ -169,9 +172,22 @@ export async function handleReview(req, { repo = getRepo(), env, send = fetch, b
 
   if (body.checked !== true) return errJson('Confirmation checkbox required', 400, 'check_required')
 
+  if (body.action === 'vps-assist' || body.action === 'vps-complete') {
+    if (!canUseEa(row, now)) return errJson('EA approval required', 403, 'not_approved')
+    const [from, to] = body.action === 'vps-assist' ? ['requested', 'assisting'] : ['assisting', 'completed']
+    const updated = await repo.transitionVps(row.id, from, to, nowIso)
+    if (!updated) return errJson('Refresh the queue before continuing.', 409, 'refresh')
+    await repo.logAudit({ copierAccountId: row.id, actor: 'admin', action: body.action, evidenceJson: { from, to }, nowIso })
+    return json({ ok: true, vps_setup: to })
+  }
   let targetStatus
   let patch = { updated_at: nowIso, next_check_at: null }
   if (body.action === 'approve' || body.action === 'reactivate') {
+    const blocked = serviceBlock(row, cfg)
+    if (blocked || row.last_verify_error === 'cent_required') {
+      return errJson('Account type or service not eligible', 409, blocked || 'cent_required')
+    }
+    if (body.confirmCentAndDeposit !== true) return errJson('Confirm Cent, IB and minimum deposit', 400, 'proof_required')
     targetStatus = 'active'
     patch = { ...patch, status: 'active', ib_verified: true, ib_verified_at: row.ib_verified_at || nowIso, min_deposit_verified: true, last_verify_error: null }
   } else if (body.action === 'decline') {
@@ -184,18 +200,19 @@ export async function handleReview(req, { repo = getRepo(), env, send = fetch, b
     return errJson('Unsupported action', 400, 'bad_action')
   }
 
-  const updated = await repo.updateCopierAccount(row.id, patch)
+  const updated = await repo.updateCopierAccount(row.id, patch, row)
+  if (!updated) return errJson('Account changed. Refresh the queue.', 409, 'refresh')
   await repo.logAudit({
     copierAccountId: row.id,
     actor: 'admin',
     action: `admin_${body.action}`,
-    evidenceJson: { prev_status: row.status, new_status: targetStatus },
+    evidenceJson: { prev_status: row.status, new_status: targetStatus, cent_ib_deposit_checked: targetStatus === 'active' },
     nowIso,
   })
 
   if (targetStatus === 'active') {
     if (member?.email) {
-      await sendApprovalNotice({ cfg, to: member.email, loginMasked: maskLogin(updated.exness_login), send })
+      await sendApprovalNotice({ cfg, to: member.email, loginMasked: maskLogin(updated.exness_login), servicePath: updated.service_path, send })
     }
     await notifyAdminTelegram(cfg, `✅ [Admin Approved]\nบัญชี ${maskLogin(updated.exness_login)} → ACTIVE`, send)
   } else {

@@ -2,17 +2,17 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>AI Arena Live — Copy the Top 2 AI Traders Automatically</title>
-<meta name="description" content="Watch 4 flagship AIs battle 24/7. Unlock free automatic Top-2 copying with an Exness Cent IB account and $100 minimum deposit. No trading password required.">
+<title>AI Arena Live — Follow the Top 2 AI Traders</title>
+<meta name="description" content="Compare four AI teams, view Master Live updates and check MT5 copier eligibility. Member access and trade execution are separate.">
 <meta name="theme-color" content="#080e18">
 <meta property="og:title" content="AI Arena Live — 4 Flagship AIs Battle 24/7">
-<meta property="og:description" content="Copy the Top 2 AI traders automatically for free with Exness Cent ($100 min deposit, no trading password, -5%/day guard).">
+<meta property="og:description" content="Compare four AI teams, view Master Live updates and check MT5 copier eligibility. Member access and trade execution are separate.">
 <meta property="og:type" content="website">
 <meta property="og:image" content="https://ai-arena.live/assets/arena.webp">
 <link rel="icon" href="/assets/mark.svg">
 <link rel="preload" href="/assets/type/display.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/styles.css?v=2.0.0">
-<script type="module" src="/js/app.mjs?v=2.0.0"></script>
+<link rel="stylesheet" href="/styles.css?v=2.1.0">
+<script type="module" src="/js/app.mjs?v=2.1.0"></script>
 </head>
 <body>
 <svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" width="0" height="0" class="sprite"><defs>
@@ -28,7 +28,7 @@
 <a href="#arena" class="logo"><img alt="" width="40" height="33" src="/assets/mark.svg">AI Arena <em>Live</em></a>
 <nav aria-label="Main navigation">
   <a href="#standings">Standings</a>
-  <a href="#systems">2 Options</a>
+  <a href="#systems">Copy methods</a>
   <a href="#cent-table">Why $100?</a>
   <a href="#portal">Member Portal</a>
   <a href="#faq">FAQ</a>
@@ -49,13 +49,13 @@
   </div>
   <div class="wrap pitch">
     <div class="kicker"><b></b> 4 Flagship AIs · 24/7 Live Arena</div>
-    <h1>Copy the Top 2<br><span>AIs, Free.</span></h1>
-    <p>Watch Gemini, Claude, OpenAI and Grok compete live. Unlock automatic Top-2 copying with an Exness Cent account via our IB link and $100 minimum deposit — no trading password required.</p>
+    <h1>Follow the Top 2<br><span>AI Traders</span></h1>
+    <p>Watch Gemini, Claude, OpenAI and Grok compete. Check the Master Live feed and your MT5 access in one place.</p>
     <div class="cta">
-      <a class="btn gold" href="#portal">Unlock Free Auto-Copy ($100 Min) <svg><use href="#right"/></svg></a>
+      <a class="btn gold" href="#portal">Check member access <svg><use href="#right"/></svg></a>
       <a class="btn ghost" href="#standings">See Live Results <svg><use href="#chart"/></svg></a>
     </div>
-    <div class="fine">IB partner link · No monthly fee · -5%/day loss guard · Real trading carries risk.</div>
+    <div class="fine">We may earn a referral commission. Trading can result in losses.</div>
   </div>
 </section>
 
@@ -91,10 +91,10 @@
       </div>
       <div class="masterMetrics three">
         <div><small>Active Members</small><strong id="statMembers">0</strong></div>
-        <div><small>Signals Relayed</small><strong id="statSignals">0</strong></div>
+        <div><small>Signals received</small><strong id="statSignals">0</strong></div>
         <div><small>Hysteresis Rule</small><strong>$50 / 2h</strong></div>
       </div>
-      <p class="tiny mutedLine">Live database counters only — zero fabricated figures.</p>
+      <p class="tiny mutedLine" id="relayNote" role="status"></p>
     </div>
   </div>
 
@@ -109,41 +109,42 @@
 <section class="wrap trustRow" aria-label="Safety highlights">
   <article class="trustCard"><svg><use href="#shield"/></svg><div><strong>No Password Required</strong><span>Use MT5 account number + locked License Key only.</span></div></article>
   <article class="trustCard"><svg><use href="#chart"/></svg><div><strong>Strict Top-2 + 2h Guard</strong><span>Leader must lead by $50+ for 2 hours before swapping.</span></div></article>
-  <article class="trustCard"><svg><use href="#shield"/></svg><div><strong>Auto-Stop -5% / Day</strong><span>Stops new entries automatically on daily loss cap.</span></div></article>
-  <article class="trustCard"><svg><use href="#right"/></svg><div><strong>Stop Any Second</strong><span>Pause button on chart or disable Algo Trading anytime.</span></div></article>
+  <article class="trustCard"><svg><use href="#shield"/></svg><div><strong>Daily entry limit</strong><span>The 5% setting covers new entries. Losses can exceed it.</span></div></article>
+  <article class="trustCard"><svg><use href="#right"/></svg><div><strong>Your MT5 controls</strong><span>Check open positions separately when you pause the EA.</span></div></article>
 </section>
 
 <!-- 2 Easy Options Comparison -->
 <section class="wrap setup" id="systems">
-  <div class="sectionTitle"><h2><span class="slashes">//</span> Choose Your Copy Method</h2></div>
+  <div class="sectionTitle"><h2><span class="slashes">//</span> Copy methods and availability</h2></div>
   <div class="twoCol">
     <article class="panel optionCard">
-      <div class="optionTop"><span class="badge goldBadge">Option 1 · Simplest</span><span class="tiny">No VPS Needed</span></div>
+      <div class="optionTop"><span class="badge goldBadge">Option 1 · Exness</span><span class="tiny">No VPS Needed</span></div>
       <h3>Exness Copy Trade</h3>
-      <p>Follow the Master Live strategy directly inside Exness. No software install, no EA, and no need to keep a computer or VPS online.</p>
+      <p>Exness manages its own copy service. Check existing access in your Exness account.</p>
       <ul class="checkList">
-        <li>Register via our Exness IB link + deposit $100+</li>
-        <li>Managed execution via Exness platform</li>
-        <li>Separate account control inside your Exness app</li>
+        <li>Separate from the MT5 tool on this site</li>
+        <li>No EA installation through this option</li>
+        <li>A website account does not activate copying</li>
       </ul>
       <div class="optionActions">
-        <a id="copyStrategyBtn" class="btn ghost" href="#portal">Select Option 1 in Portal <svg><use href="#right"/></svg></a>
-        <p class="tiny" id="copyStrategyNote">Strategy link opens when configured; register via IB below to reserve priority access.</p>
+        <a id="copyStrategyBtn" class="btn ghost" aria-disabled="true">Exness Copy Trade</a>
+        <p class="tiny" id="copyStrategyNote">Checking strategy availability…</p>
       </div>
     </article>
 
     <article class="panel optionCard featured">
       <div class="optionTop"><span class="badge mintBadge">Option 2 · Auto-Approve EA</span><span class="tiny">MT5 + VPS</span></div>
       <h3>AIArenaCopier.ex5 (Free)</h3>
-      <p>Run our Zero-DLL MT5 Expert Advisor on your own Windows PC or VPS. Full control over lot multiplier, daily loss cap (-5%/day), and instant pause.</p>
+      <p>Install the EA on your Windows PC or VPS. Use the portal to see the last connection or request setup support.</p>
       <ul class="checkList">
         <li>3-Layer Auto-Approve (Exness API + Postback + Fallback Queue)</li>
         <li>License Key locked 1-to-1 to your MT5 login (never shares passwords)</li>
-        <li>Full anti-orphan handling: MODIFY / REDUCE / CLOSE always finish</li>
+        <li>Check EA connectivity and monitor open positions in MT5.</li>
       </ul>
       <div class="optionActions">
-        <a class="btn gold" href="#portal">Start Free Auto-Copy <svg><use href="#right"/></svg></a>
-        <p class="tiny">Recommended: Exness Cent ($100+ min) on PC or ~$5–10/mo VPS.</p>
+        <p class="tiny" id="eaStatusNote" role="status"></p>
+        <a class="btn gold" data-choose-ea href="#portal">Check MT5 access <svg><use href="#right"/></svg></a>
+        <p class="tiny">Software is free for approved members. VPS costs are separate.</p>
       </div>
     </article>
   </div>
@@ -156,39 +157,31 @@
     <table class="centTable">
       <thead>
         <tr>
-          <th>Starting Capital (Cent)</th>
-          <th>Ratio vs Master Live (~$119)</th>
-          <th>Sample XAUUSDc Lot</th>
-          <th>Sample EURUSDc Lot</th>
-          <th>Mirroring Accuracy</th>
+          <th>Report check</th>
+          <th>Required for the EA</th>
+          <th>If still pending</th>
         </tr>
       </thead>
       <tbody>
         <tr>
-          <td>&lt; $50</td>
-          <td>Too small</td>
-          <td>Below 0.01 min</td>
-          <td>Lot rounding drift</td>
-          <td>Many trades skipped</td>
+          <td>Account</td>
+          <td>Exness Cent under the project partner</td>
+          <td>Check the MT5 number and account type.</td>
         </tr>
         <tr class="recommended">
-          <td><strong>$100 (Min Recommended)</strong></td>
-          <td><strong>~0.84× Master</strong></td>
-          <td><strong>~0.03–0.04 lot</strong></td>
-          <td><strong>~0.09–0.11 lot</strong></td>
-          <td><strong>Near 1:1 with Master Live</strong></td>
+          <td>Deposit</td>
+          <td>At least $100 in the verified report</td>
+          <td>Wait for the report. Do not deposit again to refresh it.</td>
         </tr>
         <tr>
-          <td>$300 – $500</td>
-          <td>2.5× – 4.2×</td>
-          <td>0.10 – 0.17 lot</td>
-          <td>0.28 – 0.47 lot</td>
-          <td>Smoother partial closes</td>
+          <td>Connection</td>
+          <td>Approval and an account-specific key</td>
+          <td>Check the EA on your PC or VPS.</td>
         </tr>
       </tbody>
     </table>
   </div>
-  <p class="note">Transparent coverage: 19/28 arena symbols are supported on Exness Cent (9 Forex pairs, XAUUSDc, USOILc, UKOILc, BTCUSDc, BTCUSDTc, ETHUSDc, ETHBTCc, US30c, US500c, USTECc). Some instruments carry higher minimum lots (US30c=0.05, USTECc=0.05, ETHUSDc=0.10, US500c=0.14).</p>
+  <p class="note">This is the project access threshold. MT5 connection, signal delivery and order execution are checked separately.</p>
 </section>
 
 <!-- Equity Curve & Trade Kill-Feed -->
@@ -214,13 +207,25 @@
 
 <!-- Member Portal: Email Magic Link / OTP + Auto-Approve 3 Layers -->
 <section class="wrap setup" id="portal">
-  <div class="sectionTitle"><h2><span class="slashes">//</span> Member Portal · Zero Password Flow</h2></div>
+  <div class="sectionTitle"><h2><span class="slashes">//</span> Member Portal</h2></div>
 
+  <div class="panel journey">
+    <div class="journeyTop">
+      <div>
+        <div class="tiny" id="journeyStage"></div>
+        <h3 id="journeyTitle"></h3>
+      </div>
+      <a class="btn ghost sm" id="journeyNext" href="#portalAuth">Member Portal</a>
+    </div>
+    <ol id="journeySteps"></ol>
+    <p id="journeyNote"></p>
+    <p id="portalNotice" role="status" hidden></p>
+  </div>
   <div class="panel portalCard" id="portalAuth">
     <div class="portalHeader">
       <span class="badge goldBadge">Step 1</span>
       <h3>Sign in with Email (Magic Link / 6-Digit OTP)</h3>
-      <p>Verifying your email prevents anyone else from claiming your Exness account number and records your consent cleanly.</p>
+      <p>Sign in by email. Exness account verification is a separate step.</p>
     </div>
     <div class="twoCol tight">
       <form id="otpRequestForm" class="portalForm">
@@ -239,7 +244,7 @@
           <input type="email" name="email" autocomplete="email" placeholder="you@example.com" required>
         </label>
         <label class="field">6-digit code from email
-          <input type="text" name="code" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" placeholder="123456" required>
+          <input type="text" autocomplete="one-time-code" name="code" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" placeholder="123456" required>
         </label>
         <button type="submit" class="btn ghost" id="otpVerifyBtn">Verify &amp; Open Portal <svg><use href="#right"/></svg></button>
         <p class="tiny" id="otpVerifyMsg" role="status"></p>
@@ -256,68 +261,61 @@
       </div>
     </div>
 
-    <div class="path">
+    <div id="accountsList" class="accountsGrid"></div>
+    <p id="actionNotice" role="status"></p>
+    <button class="btn ghost sm" type="button" id="addAccount" hidden aria-expanded="false" aria-controls="register-exness linkStep">Link another account</button>
+    <div class="path" id="setupPath">
       <article id="register-exness">
         <small>01</small>
         <h3>Open Exness Cent via IB</h3>
-        <p>Register under our partner link and deposit at least $100 (Cent). Exness checks account eligibility.</p>
+        <p>Already registered through our link? Enter your MT5 number in the next step. Exness determines eligibility.</p>
         <button type="button" id="partnerOpen" class="btn gold">Open Exness IB Link <svg><use href="#out"/></svg></button>
         <p class="tiny">IB partner link · We may earn commission. 18+ only.</p>
       </article>
 
-      <article>
+      <article id="linkStep">
         <small>02</small>
         <h3>Auto-Verify Account Number</h3>
         <form id="verifyAccountForm" class="compactForm" autocomplete="off">
           <label class="field">Exness MT5 Login (no password!)
-            <input name="exness_login" inputmode="numeric" pattern="[1-9][0-9]{4,19}" minlength="5" maxlength="20" placeholder="e.g. 257000123" required>
+            <input name="exness_login" inputmode="numeric" pattern="[1-9][0-9]{4,19}" minlength="5" maxlength="20" placeholder="MT5" required>
           </label>
           <label class="field">Service Option
             <select name="service_path" class="selectInput">
               <option value="mt5_vps_ea">Option 2: MT5 + VPS (AIArenaCopier.ex5)</option>
-              <option value="exness_copy">Option 1: Exness Copy Trade</option>
+              <option value="exness_copy" disabled>Option 1: Exness Copy Trade</option>
             </select>
           </label>
-          <label class="field">Account Type
-            <select name="account_type" class="selectInput">
-              <option value="cent">Exness Cent (USC — recommended)</option>
-              <option value="standard">Exness Standard (USD)</option>
-            </select>
-          </label>
+          <input type="hidden" name="account_type" value="cent">
+          <p class="tiny">Only Exness Cent accounts qualify. We check the partner report.</p>
           <label class="checkRow"><input type="checkbox" name="consent" required> <span>This is my Exness login. Never enter a password.</span></label>
           <button type="submit" class="btn gold" id="verifySubmitBtn">Auto-Check &amp; Unlock</button>
         </form>
         <p class="tiny" id="verifyMsg" role="status"></p>
       </article>
 
-      <article>
+      <article id="connectStep">
         <small>03</small>
-        <h3>Download EA &amp; Connect (60s)</h3>
-        <p>Once approved, generate your locked License Key and download AIArenaCopier.ex5 (Zero-DLL).</p>
+        <h3 id="connectTitle">Connect your account</h3>
+        <p id="connectHint"></p>
+        <a id="openStrategy" class="btn gold" hidden target="_blank" rel="noopener noreferrer">Open Exness Copy Trade</a>
         <form action="/api/copier/download" method="post" id="downloadEaForm">
           <button type="submit" class="btn ghost" id="downloadEaBtn" disabled>Approve to download .ex5</button>
         </form>
-        <p class="tiny">Allow WebRequest URL: <code>https://ai-arena.live</code></p>
+        <p id="webRequestNote" class="tiny">Allow WebRequest URL: <code>https://ai-arena.live</code></p>
       </article>
     </div>
 
     <div id="newKeyBanner" class="panel keyBanner" hidden>
+      <strong id="newKeyFor"></strong>
       <div class="tiny">SAVE THIS LICENSE KEY NOW (shown once — stored as SHA-256 hash only)</div>
-      <div class="keyRow"><code id="newKeyValue"></code><button type="button" class="btn gold sm" id="copyKeyBtn">Copy Key</button></div>
+      <div class="keyRow"><code id="newKeyValue"></code><button type="button" class="btn gold sm" id="copyKeyBtn">Copy Key</button><button type="button" class="btn ghost sm" id="dismissKey">Hide key</button></div>
     </div>
 
-    <div id="accountsList" class="accountsGrid"></div>
-
-    <details class="panel guideDetails">
-      <summary>60-Second MT5 Setup Guide (AIArenaCopier.ex5)</summary>
-      <ol class="setupSteps">
-        <li>Download <strong>AIArenaCopier.ex5</strong> above.</li>
-        <li>Open <strong>MetaTrader 5</strong> → <code>File → Open Data Folder → MQL5\Experts\</code> and paste the file.</li>
-        <li>Right-click <strong>Expert Advisors</strong> in Navigator → click <strong>Refresh</strong>.</li>
-        <li>Open <code>Tools → Options → Expert Advisors</code> → check <strong>Allow Algorithmic Trading</strong> and <strong>Allow WebRequest for listed URL</strong> → add <code>https://ai-arena.live</code>.</li>
-        <li>Drag <strong>AIArenaCopier</strong> onto 1 chart (e.g. <code>EURUSDc</code> or <code>XAUUSDc</code>) → enter your <code>InpLicenseKey</code> → press OK.</li>
-        <li>Confirm the top-left HUD shows <strong>STATUS : CONNECTED</strong> (green). Use <strong>PAUSE NEW OPENS</strong> anytime.</li>
-      </ol>
+    <details id="vpsGuide" class="panel guideDetails">
+      <summary>Windows VPS setup and connection check</summary>
+      <ol class="setupSteps" id="setupSteps"></ol>
+      <p class="tiny" id="setupSafety"></p>
     </details>
   </div>
 </section>
@@ -327,9 +325,9 @@
   <h2><span class="slashes">//</span> FAQ</h2>
   <div>
     <details><summary>Do I ever need to give you my trading password?</summary><p>No. Never share your MT5 password or investor password. We only use your Exness account login number to verify IB attribution and bind a personal License Key to your account.</p></details>
-    <details><summary>Why open through the IB link with a $100 Cent deposit?</summary><p>It unlocks free copying with no monthly software fee, and $100 on Exness Cent matches our Master Live (~$119 Cent) scale (~0.84×) so lot sizes mirror accurately without skipping trades.</p></details>
-    <details><summary>How fast is Auto-Approve if I just deposited?</summary><p>Our 3-layer system combines Exness Global Postbacks, the Exness Partnership API, and a 15-minute auto-recheck fallback queue. If Exness reporting lags behind a fresh deposit, your account stays queued and upgrades automatically — with 1-click admin review as backup.</p></details>
-    <details><summary>Do I have to keep my computer running 24/7?</summary><p>For Option 2 (MT5 + EA), we recommend a low-cost Windows VPS (~$5–10/month) or keeping MT5 running on your PC. For Option 1 (Exness Copy Trade), no PC or VPS is required.</p></details>
+    <details><summary>Why open through the IB link with a $100 Cent deposit?</summary><p>The $100 threshold applies to this project. A matching deposit alone does not guarantee approval or matching orders.</p></details>
+    <details><summary>How fast is Auto-Approve if I just deposited?</summary><p>The queue runs every 15 minutes and checks accounts when due. If a report is incomplete, the team can review it. You can also check again in your portal.</p></details>
+    <details><summary>Do I have to keep my computer running 24/7?</summary><p>MT5 must stay running for the EA to check in. You can use your own computer or a Windows VPS that you manage.</p></details>
     <details><summary>Can I lose money or stop anytime?</summary><p>Yes — leveraged Forex/CFD trading carries high risk of losing your entire deposit. The 4-AI Arena uses Demo accounts and past performance never guarantees future returns. You can pause new opens on the chart or remove the EA at any time.</p></details>
   </div>
 </section>
@@ -350,7 +348,8 @@
 
 <dialog id="access" aria-labelledby="accessTitle"><div class="dialogTop"><h3 id="accessTitle">Continue to Exness</h3><button class="x" aria-label="Close" data-close><svg><use href="#close"/></svg></button></div>
   <div id="allowed">
-    <p>Exness will open in a new tab. Complete registration and deposit $100+ on an Exness Cent account, then return here to enter your MT5 login number.</p>
+    <p>Exness opens in a new tab. Check service availability first. A deposit does not start copying.</p>
+    <p class="tiny" id="handoffStatus"></p>
     <p>We may earn commission on qualifying IB referrals. Real CFD trading carries high risk of losing your entire deposit. <a href="https://www.exness.com/regulation/" target="_blank" rel="noopener noreferrer">Exness eligibility</a></p>
     <label class="checkRow"><input type="checkbox" id="eligibility" name="eligible" value="yes" required form="handoff"> <span>I am 18 or older and want to continue to Exness.</span></label>
     <form id="handoff" method="post" action="/api/register" target="_blank" rel="noopener">

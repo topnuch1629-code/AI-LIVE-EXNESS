@@ -66,7 +66,7 @@ createServer(async (req, res) => {
       res.writeHead(out.status, Object.fromEntries(out.headers))
       return res.end(Buffer.from(await out.arrayBuffer()))
     }
-    const file = resolve(base, '.' + (url.pathname === '/' ? '/index.html' : decodeURIComponent(url.pathname)))
+    const file = resolve(base, '.' + (['/', '/th', '/th/', '/th/index.html'].includes(url.pathname) ? '/index.html' : decodeURIComponent(url.pathname)))
     if (!file.startsWith(base + sep)) throw Error('Forbidden path')
     const data = await readFile(file)
     res.writeHead(200, { 'Content-Type': mime[extname(file)] || 'application/octet-stream' })

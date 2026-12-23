@@ -72,14 +72,17 @@ export async function sendAuthEmail({ cfg, to, otpCode, magicUrl, lang = 'th', s
   return { sent: false, provider: 'unconfigured', status: 0 }
 }
 
-export async function sendApprovalNotice({ cfg, to, loginMasked, lang = 'th', send = fetch }) {
+export async function sendApprovalNotice({ cfg, to, loginMasked, servicePath, lang = 'th', send = fetch }) {
   if (!cfg.resendApiKey && !cfg.emailWebhookUrl) return { sent: false, provider: 'unconfigured' }
   const isTh = lang === 'th'
   const subject = isTh
     ? 'AI Arena Live: บัญชีของคุณได้รับอนุมัติแล้ว'
     : 'AI Arena Live: Your account has been approved'
   const portalUrl = `${cfg.publicBaseUrl}/#portal`
-  const text = isTh
+  const text = servicePath === 'exness_copy'
+    ? (isTh ? `บัญชี ${loginMasked} ผ่านการตรวจแล้ว เปิดกลยุทธ์ Exness ได้ที่ ${portalUrl}`
+      : `Account ${loginMasked} is approved. Open the Exness strategy at ${portalUrl}`)
+    : isTh
     ? `บัญชี Exness ${loginMasked} ของคุณผ่านการตรวจสอบแล้ว เข้าสู่หน้าสมาชิกเพื่อสร้าง License Key และดาวน์โหลด AIArenaCopier.ex5 ได้ที่ ${portalUrl}`
     : `Your Exness account ${loginMasked} has been approved. Sign in to generate your License Key and download AIArenaCopier.ex5: ${portalUrl}`
 

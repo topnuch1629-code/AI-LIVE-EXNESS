@@ -25,12 +25,12 @@ export function getConfig(env) {
   if (copyRaw) {
     try {
       const u = new URL(copyRaw)
-      if (u.protocol === 'https:' && !u.username && !u.password) copyStrategyUrl = u.toString()
+      if (u.protocol === 'https:' && !u.username && !u.password && !u.port && /(^|[.])exness[.]com$/i.test(u.hostname) && u.pathname !== '/') copyStrategyUrl = u.toString()
     } catch { /* ignore invalid */ }
   }
 
   const minDepositRaw = Number(get('COPIER_MIN_DEPOSIT_USD') || '100')
-  const minDepositUsd = Number.isFinite(minDepositRaw) && minDepositRaw >= 0 ? minDepositRaw : 100
+  const minDepositUsd = Number.isFinite(minDepositRaw) && minDepositRaw >= 100 ? minDepositRaw : 100
 
   const maxDailyLossRaw = Number(get('COPIER_MAX_DAILY_LOSS_PCT') || '5')
   const maxDailyLossPct = Number.isFinite(maxDailyLossRaw) && maxDailyLossRaw > 0 ? maxDailyLossRaw : 5
@@ -54,6 +54,8 @@ export function getConfig(env) {
     partnerConfigured,
     partnerCode,
     copyStrategyUrl,
+    // Existing links can outlive the provider's ability to accept new investors.
+    copyEnrollmentOpen: !!copyStrategyUrl && get('EXNESS_COPY_ENROLLMENT_OPEN') === 'true',
     minDepositUsd,
     maxDailyLossPct,
     termsVersion: get('TERMS_VERSION') || TERMS_VERSION,
@@ -73,7 +75,7 @@ export function getConfig(env) {
     tgChatId,
     telegramConfigured: Boolean(tgToken && tgChatId),
     publicBaseUrl,
-    allowTestOtpEcho: get('ALLOW_TEST_OTP_ECHO') === '1',
+    allowTestOtpEcho: env != null && env !== process.env && env.ALLOW_TEST_OTP_ECHO === '1',
     sessionReady: sessionKey.length >= 32,
     reviewReady: reviewKey.length >= 32,
     ingestReady: ingestSecret.length >= 24,

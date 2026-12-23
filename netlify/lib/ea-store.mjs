@@ -23,23 +23,9 @@ export async function saveEaBinary(bytes, { version = '1.00', blobStore } = {}) 
 }
 
 export async function getEaBinaryInfo({ blobStore } = {}) {
-  try {
-    const store = blobStore ? blobStore() : getStore({ name: EA_STORE_NAME, consistency: 'strong' })
-    const entry = await store.getWithMetadata(EA_BLOB_KEY, { type: 'text' })
-    if (entry?.data) {
-      const m = entry.metadata || {}
-      return { present: true, source: 'netlify_blobs', sha256: m.sha256 || null, size: m.size || null, version: m.version || '1.00' }
-    }
-  } catch { /* fall through to optional local module */ }
-
-  try {
-    const local = await import('./copier-ea.mjs')
-    if (local?.EA_BASE64) {
-      return { present: true, source: 'local_bundle', sha256: local.EA_SHA256, size: local.EA_SIZE, version: local.EA_VERSION }
-    }
-  } catch { /* not bundled (expected on public repo CI) */ }
-
-  return { present: false, source: null, sha256: null, size: null, version: null }
+  const ea = await loadEaBinary({ blobStore })
+  if (!ea) return { present: false, source: null, sha256: null, size: null, version: null }
+  return { present: true, source: ea.source, sha256: ea.sha256, size: ea.buffer.length, version: ea.version }
 }
 
 export async function loadEaBinary({ blobStore } = {}) {
@@ -49,10 +35,12 @@ export async function loadEaBinary({ blobStore } = {}) {
     if (entry?.data) {
       const buf = Buffer.from(entry.data, 'base64')
       const m = entry.metadata || {}
+      const sha256 = sha256Buf(buf)
+      if (buf.length < 1024 || buf.length > MAX_EA_BYTES || sha256 !== m.sha256) return null
       return {
         buffer: buf,
-        filename: m.filename || EA_BLOB_KEY,
-        sha256: m.sha256 || sha256Buf(buf),
+        filename: EA_BLOB_KEY,
+        sha256,
         version: m.version || '1.00',
         source: 'netlify_blobs',
       }
@@ -62,9 +50,11 @@ export async function loadEaBinary({ blobStore } = {}) {
   try {
     const local = await import('./copier-ea.mjs')
     if (local?.EA_BASE64) {
+      const buffer = Buffer.from(local.EA_BASE64, 'base64')
+      if (buffer.length < 1024 || buffer.length > MAX_EA_BYTES || sha256Buf(buffer) !== local.EA_SHA256) return null
       return {
-        buffer: Buffer.from(local.EA_BASE64, 'base64'),
-        filename: local.EA_FILENAME || EA_BLOB_KEY,
+        buffer,
+        filename: EA_BLOB_KEY,
         sha256: local.EA_SHA256,
         version: local.EA_VERSION || '1.00',
         source: 'local_bundle',

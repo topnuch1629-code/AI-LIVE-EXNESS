@@ -78,6 +78,7 @@ function render() {
     chip('Email Sender', c.mailConfigured),
     chip('Telegram Alert', c.telegramConfigured),
     chip('Copy Strategy URL', Boolean(c.copyStrategyUrl)),
+    chip('New strategy enrollments', c.copyEnrollmentOpen === true),
     chip(`EA Binary (${c.eaSource || 'missing'})`, Boolean(c.eaUploaded)),
     chip(`Min Deposit $${c.minDepositUsd} · -${c.maxDailyLossPct}%/day`, true),
   ].join('')
@@ -104,11 +105,14 @@ function render() {
             <span>PB Dep: <strong>${cash(a.postback_deposit_usd, false)}</strong></span>
             <span>Attempts: <strong>${a.verify_attempts}</strong></span>
             <span>Err: <strong>${escapeHtml(a.last_verify_error || '—')}</strong></span>
+            <span>VPS help: <strong>${escapeHtml(a.vps_setup || '—')}</strong></span>
             <span>EA Last Seen: <strong>${escapeHtml(a.last_seen_at || 'never')}</strong></span>
           </div>
-          <label class="checkRow"><input type="checkbox" class="confirmChk"> <span>I verified this account in Exness Partner Area.</span></label>
+          <label class="checkRow"><input type="checkbox" class="confirmChk"> <span>I confirm this action. For approval, I verified Cent, the partner and the minimum deposit in Exness.</span></label>
           <div class="barBtns">
-            <button type="button" class="btn gold sm" data-act="approve" disabled>Approve</button>
+            ${a.status === 'active' && a.vps_setup === 'requested' ? '<button type="button" class="btn gold sm" data-act="vps-assist" disabled>Start VPS support</button>' : ''}
+            ${a.status === 'active' && a.vps_setup === 'assisting' ? '<button type="button" class="btn gold sm" data-act="vps-complete" disabled>Finish VPS support</button>' : ''}
+            <button type="button" class="btn gold sm" data-act="approve"  disabled>Approve</button>
             <button type="button" class="btn ghost sm" data-act="recheck">Recheck API</button>
             <button type="button" class="btn ghost sm" data-act="suspend" disabled>Suspend</button>
             <button type="button" class="btn ghost sm" data-act="decline" disabled>Decline</button>
@@ -120,7 +124,7 @@ function render() {
     document.querySelectorAll('#queue article').forEach((card) => {
       const id = Number(card.dataset.id)
       const chk = card.querySelector('.confirmChk')
-      const guarded = card.querySelectorAll('[data-act="approve"],[data-act="suspend"],[data-act="decline"]')
+      const guarded = card.querySelectorAll('[data-act]:not([data-act="recheck"])')
       chk.onchange = () => guarded.forEach((b) => (b.disabled = !chk.checked))
       card.querySelectorAll('[data-act]').forEach((btn) => {
         btn.onclick = async () => {
@@ -128,9 +132,10 @@ function render() {
           if (action !== 'recheck' && !chk.checked) return
           btn.disabled = true
           try {
-            await apiPost({ action, account_id: id, checked: chk.checked })
+            await apiPost({ action, account_id: id, checked: chk.checked, confirmCentAndDeposit: action === 'approve' && chk.checked })
             await load()
           } catch (err) {
+            btn.disabled = false
             $('#info').textContent = `Action failed: ${err.message}`
           }
         }
