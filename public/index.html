@@ -11,8 +11,8 @@
 <meta property="og:image" content="https://ai-arena.live/assets/arena.webp">
 <link rel="icon" href="/assets/mark.svg">
 <link rel="preload" href="/assets/type/display.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/styles.css?v=2.6.0">
-<script type="module" src="/js/app.mjs?v=2.6.0"></script>
+<link rel="stylesheet" href="/styles.css?v=2.6.1">
+<script type="module" src="/js/app.mjs?v=2.6.1"></script>
 </head>
 <body>
 <svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" width="0" height="0" class="sprite"><defs>
@@ -388,6 +388,16 @@
     <details><summary>Do I have to keep my computer running 24/7?</summary><p>MT5 must stay running for the EA to check in. You can use your own computer or a Windows VPS that you manage.</p></details>
     <details><summary>Can I lose money or stop anytime?</summary><p>Yes — leveraged Forex/CFD trading carries high risk of losing your entire deposit. The 4-AI Arena uses Demo accounts and past performance never guarantees future returns. You can pause new opens on the chart or remove the EA at any time.</p></details>
   </div>
+</section>
+<section id="capitalExample" class="wrap exampleCapital" hidden aria-labelledby="capitalTitle">
+  <div>
+    <h3 id="capitalTitle">100× capital simulation</h3>
+    <p>For illustration only. We multiply current equity by 100. This example does not predict returns.</p>
+  </div>
+  <dl>
+    <div><dt>Actual Master Live equity</dt><dd id="capitalActual"></dd></div>
+    <div class="capitalHypothetical"><dt>Simulated capital (100×)</dt><dd id="capitalSimulation"></dd></div>
+  </dl>
 </section>
 </main>
 

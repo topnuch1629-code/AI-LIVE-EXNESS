@@ -51,3 +51,11 @@ export function plotEquity(points, width, height) {
     return x.toFixed(2) + ',' + y.toFixed(2)
   }).join(' ')
 }
+
+// A display-only comparison below the FAQ. Live equity is reported in USD cents precision.
+export function capitalExample(result) {
+  if (!Number.isFinite(result?.equity) || result.equity <= 0) return null
+  const cents = Math.round(result.equity * 100)
+  if (!Number.isSafeInteger(cents) || cents < 1) return null
+  return { actual: cents / 100, simulated: cents }
+}

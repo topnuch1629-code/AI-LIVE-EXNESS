@@ -1,4 +1,8 @@
 export default {
+  "100× capital simulation": "Модель капитала в 100 раз больше",
+  "For illustration only. We multiply current equity by 100. This example does not predict returns.": "Для сравнения умножаем текущие средства на счёте на 100. Пример не прогнозирует доходность.",
+  "Actual Master Live equity": "Реальные средства Master Live",
+  "Simulated capital (100×)": "Условный капитал (×100)",
   "AI Arena Live — Follow the Top 2 AI Traders": "AI Arena Live · Два лидера среди ИИ",
   "Standings": "Рейтинг",
   "Copy methods": "Копирование",
