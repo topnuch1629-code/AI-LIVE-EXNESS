@@ -75,6 +75,26 @@ test('Google sign-in returns to the initiating tab, clears fragment, consumes on
   win.location.href=back
   assert.throws(()=>finishOwnerLogin(win,210))
 })
+test('VPS batch link is navigation only and restores the fixed section after a valid owner login',()=>{
+  const win=browser()
+  const target=base+'/review.html#vpsBatches'
+  win.location.href=target
+  assert.equal(finishOwnerLogin(win,100),null)
+  assert.equal(win.location.href,target)
+  beginOwnerLogin(win,123)
+  assert.equal(win.location.outbound.hash,'')
+  win.location.href+='#access_token=test.fixture.identity'
+  assert.equal(finishOwnerLogin(win,200),'test.fixture.identity')
+  assert.equal(win.location.href,target)
+  assert.equal(win.values.size,0)
+  assert.equal(finishOwnerLogin(win,201),null)
+  for(const suffix of ['?owner_state=other#vpsBatches','#vpsBatches&access_token=test.fixture.identity']){
+    win.location.href=base+'/review.html'+suffix
+    assert.throws(()=>finishOwnerLogin(win,210))
+    assert.equal(win.location.href,base+'/review.html')
+  }
+})
+
 test('reject uninitiated, mismatched, expired, duplicate or cancelled callbacks',()=>{
   for (const mode of ['uninitiated','other','expired','duplicate','cancelled']) {
     const win=browser()

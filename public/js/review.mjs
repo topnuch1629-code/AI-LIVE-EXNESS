@@ -1,4 +1,4 @@
-import { beginOwnerLogin, finishOwnerLogin } from './review-login.mjs?v=2.1.0'
+import { beginOwnerLogin, finishOwnerLogin } from './review-login.mjs?v=2.2.1'
 import { cash, escapeHtml } from './core.mjs'
 
 const $ = (s) => document.querySelector(s)
@@ -259,7 +259,7 @@ function render() {
     : '<tr><td colspan="6">No postback events yet.</td></tr>'
 }
 
-async function load() {
+async function load(openBatches = false) {
   const current = generation
   try {
     const r = await apiPost({ action: 'list' })
@@ -267,6 +267,7 @@ async function load() {
     if (current !== generation) return
     snapshot = data
     render()
+    if (openBatches) $('#vpsBatches').scrollIntoView?.({ block: 'start' })
   } catch {
     if (current === generation) lock('Could not load the console. Please try again.')
   }
@@ -281,7 +282,7 @@ function signIn(header) {
   $('#info').textContent = 'Checking owner access…'
   clearTimeout(expiry)
   expiry = setTimeout(() => lock('Session expired. Sign in again.'), 30 * 60 * 1000)
-  load()
+  load(location.hash === '#vpsBatches')
 }
 
 $('#unlock').onsubmit = (e) => {
