@@ -1,3 +1,4 @@
+import { postgresWaitlist, memoryWaitlist } from './vps-waitlist.mjs'
 import { isApproved } from './access.mjs'
 import { getDatabase } from '@netlify/database'
 
@@ -18,6 +19,7 @@ function num(v, d = 0) {
 export function createPostgresRepo(db = getDatabase()) {
   const sql = db.sql
   return {
+    ...postgresWaitlist(sql),
     async checkRateLimit(keyHash, limit, expiresAtIso) {
       const rows = await sql`
         INSERT INTO rate_limits (key_hash, count, expires_at)
@@ -431,6 +433,7 @@ export function createMemoryRepo() {
   const rates = new Map()
 
   return {
+    ...memoryWaitlist(members, consentEvents, audits),
     async checkRateLimit(keyHash, limit, expiresAtIso) {
       const cur = rates.get(keyHash)
       if (!cur || Date.parse(cur.expires_at) <= Date.now()) {
@@ -516,6 +519,7 @@ export function createMemoryRepo() {
       return r ? { ...r } : null
     },
     async deleteMember(id) {
+      this.deleteVpsRequest(id)
       const idx = members.findIndex((m) => m.id === id)
       if (idx >= 0) members.splice(idx, 1)
       for (const [k, v] of sessions) if (v.member_id === id) sessions.delete(k)

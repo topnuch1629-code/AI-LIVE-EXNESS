@@ -277,3 +277,11 @@ textarea{color:white;background:#080e18;border:1px solid #58718b;width:100%;disp
   .centTable th,.centTable td{padding:10px 7px;font-size:12px;line-height:1.6}
   .centTable th:first-child{width:23%}
 }
+
+.vpsInterest{margin:20px 0;padding:clamp(16px,2.5vw,24px);border-left:3px solid var(--sky);scroll-margin-top:24px}
+.vpsInterest h3,.vpsInterest p{margin:0}
+.vpsInterest p{font-size:14px;max-width:78ch;line-height:1.65;color:#c4d3e5;margin-top:10px}
+.vpsInterest .checkRow,.vpsInterestActions{margin-top:14px}
+.vpsInterestActions{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+#vpsInterestLink{color:var(--sky);text-decoration:underline;text-underline-offset:3px}
+.vpsInterestActions:has(button[hidden]+button[hidden] + span:empty){display:none}

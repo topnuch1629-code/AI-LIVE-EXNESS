@@ -68,6 +68,29 @@ export async function handleReview(req, { repo = getRepo(), env, send = fetch, b
 
   const nowIso = new Date(now).toISOString()
 
+  if (body.action === 'vps-list' || body.action === 'vps-batch') {
+    const batch = body.batch_no ?? null
+    if (batch !== null && (!Number.isInteger(batch) || batch < 1 || batch > 999999)) {
+      return errJson('Invalid batch number', 400, 'invalid_batch')
+    }
+    if (body.action === 'vps-list') {
+      const after = Number(body.after ?? 0)
+      if (!Number.isSafeInteger(after) || after < 0 || !['waiting','scheduled','completed'].includes(body.state)) {
+        return errJson('Invalid filter', 400, 'invalid_filter')
+      }
+      return json({ ok: true, ...await repo.listVpsRequests(body.state, after, batch) })
+    }
+    const ids = body.request_ids
+    if (!batch || body.checked !== true || !['scheduled','waiting','completed'].includes(body.to) ||
+        !Array.isArray(ids) || !ids.length || ids.length > 50 || new Set(ids).size !== ids.length ||
+        !ids.every(id => Number.isSafeInteger(id) && id > 0)) {
+      return errJson('Check the selection and batch number', 400, 'invalid_selection')
+    }
+    const count = await repo.updateVpsBatch(ids, batch, body.to, nowIso)
+    if (count !== ids.length) return errJson('Selection changed. Refresh the queue.', 409, 'refresh')
+    return json({ ok: true, count })
+  }
+
   if (body.action === 'upload-ea') {
     if (typeof body.base64 !== 'string' || !body.base64.trim()) return errJson('Missing base64 EA payload', 400, 'missing_ea')
     try {

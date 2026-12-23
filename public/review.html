@@ -6,10 +6,10 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>Admin Console · AI Arena Live</title>
   <link rel="icon" href="/assets/mark.svg">
-  <link rel="stylesheet" href="/styles.css?v=2.0.0">
+  <link rel="stylesheet" href="/styles.css?v=2.2.0">
   <meta name="referrer" content="same-origin">
-  <link rel="stylesheet" href="/review.css?v=2.1.0">
-  <script type="module" src="/js/review.mjs?v=2.1.1"></script>
+  <link rel="stylesheet" href="/review.css?v=2.2.0">
+  <script type="module" src="/js/review.mjs?v=2.2.0"></script>
 </head>
 <body>
 <header><div class="wrap nav">
@@ -69,6 +69,31 @@
       <pre id="probeOut" class="probeOut" hidden></pre>
     </div>
 
+    <section id="vpsBatches" class="panel batchPanel" aria-labelledby="batchHeading">
+      <h3 id="batchHeading">VPS waitlist · จัดรอบ VPS</h3>
+      <p class="note">คิวขอให้จัดหาเครื่องโดยเฉพาะ การจัดรอบไม่เปิดสิทธิ์เทรด ไม่สั่งซื้อเครื่อง และไม่ส่งรหัสผ่าน</p>
+      <div class="batchTools">
+        <label>สถานะ
+          <select class="selectInput" id="batchState">
+            <option value="waiting">รอจัดรอบ</option>
+            <option value="scheduled">จัดรอบแล้ว</option>
+            <option value="completed">ดำเนินการแล้ว</option>
+          </select>
+        </label>
+        <label><span id="batchLabel">เลขรอบที่จะจัด</span>
+          <input class="ownerinput" type="number" id="batchNumber" min="1" max="999999" step="1" placeholder="1–999999">
+        </label>
+        <button type="button" class="btn ghost sm" id="batchRefresh">โหลดรายชื่อ</button>
+        <button type="button" class="btn ghost sm" hidden id="batchNext">หน้าถัดไป</button>
+      </div>
+      <p class="tiny" id="batchNote" role="status"></p>
+      <div id="batchRows"></div>
+      <div class="batchTools">
+        <button class="btn gold sm" type="button" id="batchAssign" disabled>จัดรอบให้คนที่เลือก</button>
+        <button class="btn ghost sm" type="button" id="batchRelease" hidden>คืนเข้าคิว</button>
+        <button class="btn gold sm" type="button" id="batchComplete" hidden>ยืนยันว่าจัดหาเสร็จแล้ว</button>
+      </div>
+    </section>
     <h3 class="subHead">Fallback Queue &amp; Copier Accounts</h3>
     <div id="queue" class="accountsGrid"></div>
 

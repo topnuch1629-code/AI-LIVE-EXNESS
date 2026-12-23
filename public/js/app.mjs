@@ -1,6 +1,6 @@
 import { cash, current, escapeHtml, teams } from './core.mjs'
-import { currentLang, startLanguage, t } from './language.mjs?v=2.1.0'
-import { renderJourney, renderConnection, accountCard, friendlyError } from './portal.mjs?v=2.1.0'
+import { currentLang, startLanguage, t } from './language.mjs?v=2.2.0'
+import { renderJourney, renderConnection, accountCard, friendlyError } from './portal.mjs?v=2.2.0'
 
 const $ = (s) => document.querySelector(s)
 const $$ = (s) => document.querySelectorAll(s)
@@ -185,6 +185,79 @@ $('#addAccount').onclick = () => {
   if (addingAccount) $('#verifyAccountForm').elements.exness_login.focus()
 }
 
+let waitlistBusy = false
+function renderVpsInterest() {
+  const entry = meState?.vpsRequest
+  const signed = !!meState?.authenticated
+  const canLeave = ['waiting','scheduled'].includes(entry?.state)
+  $('#vpsInterestLink').href = signed ? '#vps-list' : '#portal'
+  $('#vpsInterestLink').textContent = signed && entry
+    ? t('View my VPS request', 'ดูคำขอจัดหา VPS ของฉัน')
+    : t('Need a VPS? Join the waitlist', 'ต้องการให้จัดหา VPS ลงชื่อรอได้ที่นี่')
+  const chip = $('#vpsState')
+  chip.className = 'badge ' + (entry?.state === 'scheduled' || entry?.state === 'completed' ? 'mintBadge' : 'warnBadge')
+  chip.textContent = ({
+    waiting: t('Waiting for a batch', 'รอจัดรอบ'),
+    scheduled: t('Batch ', 'รอบที่ ') + entry?.batch_no,
+    completed: t('Request completed · Batch ', 'ดำเนินการแล้ว · รอบที่ ') + entry?.batch_no,
+    unavailable: t('Temporarily unavailable', 'คิวไม่พร้อมชั่วคราว'),
+  })[entry?.state] || t('Batch registration', 'เปิดรับเป็นรอบ')
+  $('#vpsExplain').textContent = entry?.state === 'completed'
+    ? t('The team marked this request complete. Check the EA connection separately in MT5.',
+        'ทีมงานปิดคำขอจัดหาเครื่องแล้ว ตรวจการเชื่อมต่อของ EA แยกใน MT5')
+    : entry?.state === 'unavailable'
+      ? t('Please check again later.', 'กรุณาตรวจสอบอีกครั้งในภายหลัง')
+      : t('We arrange Windows VPS machines in batches. We will confirm availability and any cost with you first. Joining does not start a purchase or trading.',
+          'ทีมงานจัดหา Windows VPS เป็นรอบ และจะติดต่อเพื่อยืนยันความพร้อมและค่าใช้จ่ายก่อน การลงชื่อไม่มีการเรียกเก็บเงินหรือเปิดเทรด')
+  $('#vpsPermission').hidden = !signed || !!entry
+  $('#vpsConsentText').textContent = t('The team may email me about this VPS request at my registered address.',
+    'ยินยอมให้ทีมงานติดต่อเรื่องจัดหา VPS ทางอีเมลที่ลงทะเบียนไว้')
+  if (!signed || entry) $('#vpsConsent').checked = false
+  $('#vpsJoin').hidden = !signed || !!entry
+  $('#vpsJoin').disabled = waitlistBusy || !$('#vpsConsent').checked
+  $('#vpsWithdraw').hidden = !canLeave
+  $('#vpsWithdraw').disabled = waitlistBusy
+  if (!signed) $('#vpsFeedback').textContent = ''
+}
+
+async function changeVpsRequest(withdraw) {
+  if (waitlistBusy || !meState?.authenticated) return
+  const member = meState.member.id
+  const consent = $('#vpsConsent').checked
+  const request = meState.vpsRequest
+  if (!withdraw && (!consent || request)) return
+  if (withdraw && (!request || !confirm(t('Withdraw your VPS request, including any assigned batch?',
+    'ยืนยันถอนชื่อออกจากคิวจัดหา VPS รวมถึงรอบที่ได้รับแล้วหรือไม่?')))) return
+  const message = $('#vpsFeedback')
+  waitlistBusy = true
+  renderVpsInterest()
+  message.textContent = t('Saving…', 'กำลังบันทึก…')
+  try {
+    const r = await fetch('/api/copier/vps-waitlist', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, signal: AbortSignal.timeout(15000),
+      body: JSON.stringify(withdraw ? { action: 'withdraw', request_id: request.id } : { action: 'join', consent }),
+    })
+    const data = await r.json()
+    if (member !== meState?.member?.id) return
+    if (r.ok && data.ok) {
+      meState.vpsRequest = data.vpsRequest
+      message.textContent = withdraw ? t('Request withdrawn.', 'ถอนชื่อแล้ว') : t('Request saved.', 'ลงชื่อแล้ว')
+    } else {
+      message.textContent = r.status === 429 ? t('Try again later.', 'กรุณาลองภายหลัง')
+        : t('Check the latest status before retrying.', 'ตรวจสถานะล่าสุดก่อนลองอีกครั้ง')
+    }
+  } catch {
+    if (member === meState?.member?.id) message.textContent = t('Check your connection and current status.', 'โปรดตรวจการเชื่อมต่อและสถานะล่าสุด')
+  } finally {
+    waitlistBusy = false
+    renderVpsInterest()
+    await loadMe()
+  }
+}
+$('#vpsConsent').onchange = renderVpsInterest
+$('#vpsJoin').onclick = () => changeVpsRequest(false)
+$('#vpsWithdraw').onclick = () => changeVpsRequest(true)
+
 function renderPortal() {
   const cfg = meState?.config || {}
   const signedIn = meState?.authenticated === true
@@ -200,6 +273,7 @@ function renderPortal() {
   $('#memberEmail').textContent = meState?.member?.email || ''
   showEnrollment(accounts.length > 0)
   renderJourney(meState)
+  renderVpsInterest()
   renderConnection(cfg, accounts)
 
   if (!signedIn) {
@@ -334,6 +408,10 @@ async function loadMe() {
            $('#newKeyValue').textContent.endsWith(a.key_hint)))) {
       $('#newKeyBanner').hidden = true
       $('#newKeyValue').textContent = ''
+    }
+    if (meState?.member?.id !== next.member?.id) {
+      $('#vpsConsent').checked = false
+      $('#vpsFeedback').textContent = ''
     }
     if (meState?.authenticated !== next.authenticated && meState !== null) {
       $('#otpVerifyForm').reset()

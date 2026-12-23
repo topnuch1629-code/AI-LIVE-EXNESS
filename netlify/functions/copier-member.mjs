@@ -108,6 +108,31 @@ export async function handleCopierMember(req, ctx = {}, { repo = getRepo(), env,
     return errJson(err?.status === 413 ? 'Payload too large' : 'Invalid JSON', err?.status || 400, 'bad_json')
   }
 
+  if (path === '/api/copier/vps-waitlist') {
+    const join = body.action === 'join'
+    if (!join && body.action !== 'withdraw') return errJson('Unknown action', 400, 'bad_action')
+    if (join && body.consent !== true) return errJson('Contact consent required', 400, 'consent_required')
+    const id = join ? null : Number(body.request_id)
+    if (!join && (!Number.isSafeInteger(id) || id < 1)) return errJson('Invalid request', 400, 'invalid_request')
+    if (join) {
+      const existing = await repo.getVpsRequest(member.id)
+      if (existing) return json({ ok: true, vpsRequest: existing })
+      const bucket = sha256Hex('vps-wait:' + member.id + ':' + Math.floor(now / 3600000))
+      if (!await repo.checkRateLimit(bucket, 5, new Date(now + 3600000).toISOString())) {
+        return errJson('Too many registrations', 429, 'rate_limited')
+      }
+    }
+    const changed = await repo.writeVpsRequest(member.id, id, nowIso)
+    if (!changed) {
+      const current = await repo.getVpsRequest(member.id)
+      if (join && current) return json({ ok: true, vpsRequest: current })
+      return errJson('The request changed. Refresh the list.', 409, 'refresh')
+    }
+    await notifyAdminTelegram(cfg,
+      `AI Arena · VPS waitlist #${changed.id} · ${changed.state}\n${cfg.publicBaseUrl}/review.html#vpsBatches`, send)
+    return json({ ok: true, vpsRequest: join ? changed : null })
+  }
+
   if (path === '/api/copier/verify') {
     const login = String(body.exness_login || '').trim()
     const accountType = body.account_type ?? 'cent'
@@ -267,6 +292,7 @@ export const config = {
     '/api/copier/recheck',
     '/api/copier/license/rotate',
     '/api/copier/vps-setup',
+    '/api/copier/vps-waitlist',
     '/api/copier/download',
     '/api/copier/erase',
   ],

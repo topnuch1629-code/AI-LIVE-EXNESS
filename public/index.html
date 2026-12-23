@@ -11,8 +11,8 @@
 <meta property="og:image" content="https://ai-arena.live/assets/arena.webp">
 <link rel="icon" href="/assets/mark.svg">
 <link rel="preload" href="/assets/type/display.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/styles.css?v=2.1.0">
-<script type="module" src="/js/app.mjs?v=2.1.0"></script>
+<link rel="stylesheet" href="/styles.css?v=2.2.0">
+<script type="module" src="/js/app.mjs?v=2.2.0"></script>
 </head>
 <body>
 <svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" width="0" height="0" class="sprite"><defs>
@@ -142,6 +142,7 @@
         <li>Check EA connectivity and monitor open positions in MT5.</li>
       </ul>
       <div class="optionActions">
+        <a href="#vps-list" class="footlink" id="vpsInterestLink">Need a VPS? Join the waitlist</a>
         <p class="tiny" id="eaStatusNote" role="status"></p>
         <a class="btn gold" data-choose-ea href="#portal">Check MT5 access <svg><use href="#right"/></svg></a>
         <p class="tiny">Software is free for approved members. VPS costs are separate.</p>
@@ -264,6 +265,16 @@
     <div id="accountsList" class="accountsGrid"></div>
     <p id="actionNotice" role="status"></p>
     <button class="btn ghost sm" type="button" id="addAccount" hidden aria-expanded="false" aria-controls="register-exness linkStep">Link another account</button>
+    <section class="panel vpsInterest" id="vps-list" aria-labelledby="vpsTitle">
+      <div class="proofHead"><h3 id="vpsTitle">VPS waitlist</h3><span id="vpsState" class="badge"></span></div>
+      <p id="vpsExplain"></p>
+      <label class="checkRow" id="vpsPermission"><input id="vpsConsent" type="checkbox"><span id="vpsConsentText"></span></label>
+      <div class="vpsInterestActions">
+        <button type="button" id="vpsJoin" class="btn ghost sm" disabled>Join the waitlist</button>
+        <button type="button" id="vpsWithdraw" class="btn ghost sm" hidden>Withdraw request</button>
+        <span class="tiny" id="vpsFeedback" role="status"></span>
+      </div>
+    </section>
     <div class="path" id="setupPath">
       <article id="register-exness">
         <small>01</small>

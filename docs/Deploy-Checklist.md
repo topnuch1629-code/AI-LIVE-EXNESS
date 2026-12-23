@@ -27,6 +27,7 @@ Add new v2 vars (mark secrets with **Contains secret values**):
 ## 2. Website release and database migration
 - Use the website project `ai-arena-trades` only. Keep the broadcast and its keys untouched. Use an isolated database for testing, with mocked broker, mail and notification services.
 - Validate the initial migration and then `20261223193500_member_vps_setup.sql` before deploying the updated functions. The second migration adds the nullable `vps_setup` state and a unique client-level deposit assignment, deleted with the copier account. No existing approvals or keys are rewritten.
+- Apply `20261223200500_member_vps_waitlist.sql` after the member tables. Verify that the website still signs in and that the new waitlist loads. This table is separate from per-account setup assistance.
 - Review existing active rows for Cent evidence and partner and funding flags. Missing evidence may block access under the new checks. Keep existing EA downloads and key changes under observation. An old self-reported account type alone cannot confirm the broker account type.
 - Owner review precedes merging to `main`. The production site follows that branch. On regression, restore the last working website deployment and revert the website change through review. Keep both additive schema changes in place. Do not reset accounts, keys, broker settings or the relay.
 
@@ -44,6 +45,11 @@ In Exness Partner Personal Area → **Profile → Account → Marketing Network 
 - Leave the Windows sender in telemetry-only mode. Check three fresh master timestamps. The public event count measures received trade events. It does not establish execution on any terminal.
 - For an approved EA account, check the setup request, owner assistance and completion in that order. Duplicate requests must not send a second alert. Completion only closes a help request. The customer manages hosting, installation, credentials and trading permissions.
 - A recent EA poll is shown for less than 120 seconds. An open event must be no older than 60 seconds and must be at or after key issuance. Lifecycle events remain available for reconciliation. Verify cursor persistence and deduplication on the terminal separately.
+
+### VPS sourcing queue
+- Verified members may register interest before linking a trading account. One open request per member is allowed. Contact consent is separate from marketing, funding and equipment orders. The withdrawal control works for waiting and scheduled entries. Do not collect passwords, VPS credentials or EA keys.
+- In Owner Review, choose waiting members, enter a batch number and confirm. Review up to 50 entries per page. Select scheduled to filter by batch. Return a selection to waiting when rescheduling. Mark complete only after a separate handoff. If anyone withdrew in the meantime the whole selection must be refreshed.
+- This workflow records status only. It sends a minimal admin alert on registration and withdrawal. The team confirms costs and timing directly before arranging a machine. Scheduling does not acquire a server, change trading permissions, send an order, or report a successful MT5 connection.
 
 ## 6. Acceptance before inviting customers
 1. Use a designated test inbox and test data. Verify OTP and Magic Link redemption, cookie flags, expiry and sign-out. Confirm actual mail and Telegram delivery separately from environment flags.

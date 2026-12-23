@@ -12,6 +12,7 @@ function lock(message = 'Locked.') {
   clearTimeout(expiry)
   authorization = ''
   snapshot = null
+  resetBatches()
   $('#owner').value = ''
   $('#eaFile').value = ''
   $('#loginPanel').hidden = false
@@ -63,6 +64,103 @@ function chip(label, ok) {
   return `<div class="cfgChip"><span class="badge ${ok ? 'mintBadge' : 'warnBadge'}">${ok ? 'READY' : 'PENDING'}</span><strong>${escapeHtml(label)}</strong></div>`
 }
 
+let batchVersion = 0
+let nextCursor = null
+let savingBatch = false
+const selectedRequests = () => [...document.querySelectorAll('#batchRows input:checked')]
+
+function resetBatches() {
+  ++batchVersion
+  nextCursor = null
+  $('#batchRows').replaceChildren()
+  $('#batchNote').textContent = ''
+  $('#batchNext').hidden = true
+  $('#batchState').value = 'waiting'
+  $('#batchNumber').value = ''
+}
+
+function syncBatchControls() {
+  const state = $('#batchState').value
+  $('#batchLabel').textContent = state === 'waiting' ? 'เลขรอบที่จะจัด' : 'กรองเลขรอบ (เว้นว่างเพื่อดูทั้งหมด)'
+  const none = !selectedRequests().length
+  for (const id of ['batchAssign','batchRelease','batchComplete']) {
+    const b = $('#' + id)
+    b.hidden = state !== (id === 'batchAssign' ? 'waiting' : 'scheduled')
+    b.disabled = savingBatch || none
+  }
+  for (const id of ['batchState','batchRefresh','batchNext','batchNumber']) $('#' + id).disabled = savingBatch
+  $('#batchNext').hidden = !nextCursor
+}
+
+async function loadBatchPage(after = 0, feedback = '') {
+  const version = ++batchVersion
+  nextCursor = null
+  const state = $('#batchState').value
+  const input = $('#batchNumber')
+  const batch = state === 'waiting' ? null : input.valueAsNumber || null
+  const note = $('#batchNote')
+  $('#batchRows').replaceChildren()
+  syncBatchControls()
+  if (state !== 'waiting' && !input.reportValidity()) return
+  note.textContent = 'กำลังอ่านคิว…'
+  try {
+    const data = await (await apiPost({ action: 'vps-list', state, after, batch_no: batch })).json()
+    if (version !== batchVersion || !authorization) return
+    nextCursor = data.next
+    note.textContent = feedback + (data.items.length ? `แสดง ${data.items.length} รายการ เรียงจากผู้ลงชื่อก่อน` : 'ไม่มีรายการในหน้านี้')
+    $('#batchRows').innerHTML = data.items.map(row => {
+      const check = state === 'completed' ? '' :
+        `<input type="checkbox" value="${Number(row.id)}" data-round="${Number(row.batch_no)}">`
+      const date = new Date(row.requested_at).toLocaleString('th-TH', {dateStyle:'short', timeStyle:'short'})
+      return `<label class="batchLine"><span>${check}${escapeHtml(row.email)}</span>
+        <small>${row.batch_no ? 'รอบ ' + Number(row.batch_no) + ' · ' : ''}${date}</small></label>`
+    }).join('')
+    syncBatchControls()
+  } catch {
+    if (version === batchVersion && authorization) note.textContent = 'โหลดคิวไม่ได้ กรุณาลองใหม่'
+  }
+}
+
+async function saveBatch(to) {
+  if (savingBatch || !authorization) return
+  const rows = selectedRequests()
+  if (!rows.length) return
+  const batch = to === 'scheduled' ? $('#batchNumber').valueAsNumber : Number(rows[0].dataset.round)
+  const note = $('#batchNote')
+  if (!Number.isInteger(batch) || batch < 1 || batch > 999999) {
+    note.textContent = 'กรอกเลขรอบเป็นจำนวนเต็ม 1 ถึง 999999'
+    return
+  }
+  if (to !== 'scheduled' && rows.some(r => Number(r.dataset.round) !== batch)) {
+    note.textContent = 'เลือกเฉพาะสมาชิกในรอบเดียวกัน'
+    return
+  }
+  const verb = { scheduled:'จัดเข้ารอบ', waiting:'คืนเข้าคิวจากรอบ', completed:'ปิดงานจัดหาเครื่องรอบ' }[to]
+  if (!confirm(`ยืนยัน${verb} ${batch} สำหรับ ${rows.length} คนที่เลือก?`)) return
+  const active = generation
+  savingBatch = true
+  syncBatchControls()
+  rows.forEach(el => { el.disabled = true })
+  try {
+    const data = await (await apiPost({ action:'vps-batch', checked:true, to, batch_no:batch,
+      request_ids: rows.map(el => Number(el.value)) })).json()
+    if (active === generation) await loadBatchPage(0, `บันทึกแล้ว ${data.count} รายการ · `)
+  } catch {
+    if (active === generation) await loadBatchPage(0, 'กรุณาตรวจคิวล่าสุดก่อนทำรายการซ้ำ · ')
+  } finally {
+    savingBatch = false
+    syncBatchControls()
+  }
+}
+
+$('#batchState').onchange = () => { $('#batchNumber').value = ''; loadBatchPage() }
+$('#batchRows').onchange = syncBatchControls
+$('#batchRefresh').onclick = () => loadBatchPage()
+$('#batchNext').onclick = () => loadBatchPage(nextCursor)
+$('#batchAssign').onclick = () => saveBatch('scheduled')
+$('#batchRelease').onclick = () => saveBatch('waiting')
+$('#batchComplete').onclick = () => saveBatch('completed')
+
 function render() {
   if (!snapshot) return
   $('#loginPanel').hidden = true
@@ -83,6 +181,7 @@ function render() {
     chip(`Min Deposit $${c.minDepositUsd} · -${c.maxDailyLossPct}%/day`, true),
   ].join('')
 
+  loadBatchPage()
   const accounts = snapshot.accounts || []
   $('#info').textContent = `Loaded ${accounts.length} account(s) · ${(snapshot.postbacks || []).length} recent postback event(s).`
 

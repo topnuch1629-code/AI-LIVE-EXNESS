@@ -1,4 +1,8 @@
 const dict = {
+  'Need a VPS? Join the waitlist': 'ต้องการให้จัดหา VPS ลงชื่อรอได้ที่นี่',
+  'VPS waitlist': 'ลงทะเบียนรอจัดหา VPS',
+  'Join the waitlist': 'ลงชื่อรอรอบถัดไป',
+  'Withdraw request': 'ถอนชื่อออกจากคิว',
   'This is the project access threshold. MT5 connection, signal delivery and order execution are checked separately.': 'เกณฑ์นี้ใช้ตรวจสิทธิ์ของโครงการ การเชื่อมต่อ MT5 การรับสัญญาณ และการเปิดออร์เดอร์ต้องตรวจแยกกัน',
   'Check the EA on your PC or VPS.': 'ตรวจ EA บนพีซีหรือ VPS ของคุณ',
   'Approval and an account-specific key': 'ผ่านการตรวจและมีคีย์เฉพาะบัญชี',

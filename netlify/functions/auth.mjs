@@ -68,9 +68,13 @@ export async function handleAuth(req, ctx = {}, { repo = getRepo(), env, send = 
     if (!auth) {
       return json({ authenticated: false, member: null, accounts: [], config: publicFlags })
     }
-    const accRows = await repo.listCopierAccountsByMember(auth.member.id)
+    const [accRows, vpsRequest] = await Promise.all([
+      repo.listCopierAccountsByMember(auth.member.id),
+      repo.getVpsRequest(auth.member.id).catch(() => ({ state: 'unavailable' })),
+    ])
     return json({
       authenticated: true,
+      vpsRequest,
       member: {
         id: auth.member.id,
         email: auth.member.email,

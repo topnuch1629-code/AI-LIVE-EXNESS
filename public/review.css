@@ -18,3 +18,13 @@
 #info { overflow-wrap:anywhere }
 .reviewSignIn:not([hidden]) ~ #info { text-align:center; max-width:470px; margin:18px auto; color:var(--gold) }
 @media (max-width:550px){.setup { margin-top:28px }.reviewSignIn { margin-top:0 }.googleOwner { font-size:15px }}
+
+.batchPanel{margin-top:24px;padding:clamp(16px,2vw,26px);scroll-margin-top:30px}
+.batchPanel h3{margin:0}
+.batchTools,.batchLine{display:flex;align-items:end;gap:14px;flex-wrap:wrap;margin-top:14px}
+.batchTools label{display:grid;gap:6px;font-size:13px;max-width:100%}
+.batchTools .ownerinput,.batchTools select{width:180px;max-width:100%;margin:0;height:44px}
+.batchLine{margin:0;align-items:center;justify-content:space-between;border-bottom:1px solid #314256;padding:12px 0;font-size:14px}
+.batchLine span{overflow-wrap:anywhere;min-width:0;display:flex;align-items:center;gap:10px}
+.batchLine input{flex-shrink:0;width:18px;height:18px}
+#batchNote{margin:14px 0 4px}
