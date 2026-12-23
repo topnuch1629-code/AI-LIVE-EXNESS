@@ -1,6 +1,6 @@
 import { cash, current, escapeHtml, teams } from './core.mjs'
-import { currentLang, startLanguage, t } from './language.mjs?v=2.2.0'
-import { renderJourney, renderConnection, accountCard, friendlyError } from './portal.mjs?v=2.2.0'
+import { currentLang, startLanguage, t } from './language.mjs?v=2.3.0'
+import { renderJourney, renderConnection, accountCard, friendlyError } from './portal.mjs?v=2.3.0'
 
 const $ = (s) => document.querySelector(s)
 const $$ = (s) => document.querySelectorAll(s)
@@ -14,6 +14,25 @@ let scores = null
 let telData = null
 let meState = null
 let activeFeed = 'demo'
+
+const eventNames = {
+  BUY: 'Buy', LONG: 'Buy', SELL: 'Sell', SHORT: 'Sell', WAIT: 'Wait', HOLD: 'Hold',
+  FLAT: 'No open positions', WIN: 'Win', LOSS: 'Loss', BREAKEVEN: 'Break-even',
+  LIVE: 'Real', DRY_RUN: 'Simulation', DEMO: 'Simulation', OPEN: 'Open', CLOSE: 'Close',
+}
+function eventLabel(raw) {
+  const key = String(raw || '').toUpperCase().replace('BREAK-EVEN', 'BREAKEVEN')
+  return Object.hasOwn(eventNames, key) ? t(eventNames[key]) : '—'
+}
+function positionLabel(raw) {
+  const value = String(raw || '').trim()
+  if (/^FLAT\b/i.test(value)) return t('No open positions')
+  return value.replace(/\b(BUY|SELL|HOLD|WAIT|LONG|SHORT)\b/gi, word => eventLabel(word))
+}
+function analysis(r) {
+  if (!r.rationale) return `<p>${t('Scanning market structure…')}</p>`
+  return `<details class="analysis"><summary>${t('Original analysis')}</summary><p dir="auto">${escapeHtml(r.rationale)}</p></details>`
+}
 
 function buildLineChartSvg(series, startVal = 10000) {
   const valid = series.filter((s) => Array.isArray(s.values) && s.values.length >= 2)
@@ -37,7 +56,7 @@ function buildLineChartSvg(series, startVal = 10000) {
     })
     .join('')
 
-  return `<svg viewBox="0 0 ${W} ${H}" class="eqSvg" role="img" aria-label="Equity curve">
+  return `<svg viewBox="0 0 ${W} ${H}" class="eqSvg" role="img" aria-label="${t('Equity curve')}">
     <line x1="${P}" y1="${baseLineY.toFixed(1)}" x2="${W - P}" y2="${baseLineY.toFixed(1)}" stroke="#30445e" stroke-dasharray="4 4" stroke-width="1"/>
     ${paths}
     <text x="${P}" y="16" fill="#a5b2c7" font-size="11">${cash(maxV, false)}</text>
@@ -59,7 +78,7 @@ function renderStandings() {
       .map(
         (r) => `<article class="panel standingRow ${r.activeCopy ? 'activeCopy' : ''}" style="--c:${teams[r.id].color}">
           <div class="rankCol">#${r.rank}</div>
-          <div class="teamCol">${mark(r.id)}<div><h3>${escapeHtml(r.id)} ${r.activeCopy ? `<span class="badge copyTag">ACTIVE COPY</span>` : ''}</h3><small>${t('Team', 'ทีม')} ${escapeHtml(teams[r.id].host)} · ${escapeHtml(r.action)}</small></div></div>
+          <div class="teamCol">${mark(r.id)}<div><h3>${escapeHtml(r.id)} ${r.activeCopy ? `<span class="badge copyTag">${t('Top 2')}</span>` : ''}</h3><small>${t('Team', 'ทีม')} ${escapeHtml(teams[r.id].host)} · ${eventLabel(r.action)}</small></div></div>
           <div><small>${t('Trading P&L', 'กำไรขาดทุน')}</small><strong class="${r.gross >= 0 ? 'up' : 'down'}">${cash(r.gross)}</strong></div>
           <div><small>${t('API Cost', 'ค่า API')}</small><strong>${cash(r.cost, false, 4)}</strong></div>
           <div><small>${t('Win / PF', 'ชนะ / PF')}</small><strong>${r.winRate !== null ? r.winRate + '%' : '—'} · ${r.profitFactor ?? '—'}</strong></div>
@@ -93,7 +112,7 @@ function renderMaster() {
     $('#masterTop2').textContent = t('No current data', 'ยังไม่มีข้อมูลปัจจุบัน')
     return
   }
-  $('#masterStatus').textContent = (telData.online ? 'ONLINE · ' : 'STALE · ') + new Date(tel.updated_utc).toISOString().slice(11, 19) + ' UTC'
+  $('#masterStatus').textContent = (telData.online ? t('Online') + ' · ' : t('Stale') + ' · ') + new Date(tel.updated_utc).toISOString().slice(11, 19) + ' UTC'
   if (!telData.online) {
     $('#masterMetrics').replaceChildren()
     $('#masterTop2').textContent = t('History only · waiting for a fresh update', 'แสดงเฉพาะประวัติ รอข้อมูลล่าสุด')
@@ -102,7 +121,7 @@ function renderMaster() {
   $('#masterTop2').textContent = t('Active Copy: ', 'กำลังคัดลอก: ') + (tel.active_top2?.length ? tel.active_top2.join(' + ') : '—')
   const pnlCls = tel.daily_pnl_pct >= 0 ? 'up' : 'down'
   $('#masterMetrics').innerHTML = `
-    <div><small>Equity (USD)</small><strong>${cash(tel.equity_usd, false)}</strong></div>
+    <div><small>${t('Equity (USD)')}</small><strong>${cash(tel.equity_usd, false)}</strong></div>
     <div><small>${t('Today P&L', 'วันนี้ P&L')}</small><strong class="${pnlCls}">${tel.daily_pnl_pct >= 0 ? '+' : ''}${tel.daily_pnl_pct.toFixed(2)}%</strong></div>
     <div><small>${t('Open Trades', 'ไม้ที่เปิด')}</small><strong>${tel.open_positions_count}</strong></div>
     <div><small>${t('Daily Guard', 'กันขาดทุน')}</small><strong>-${tel.max_daily_loss_pct}%/${t('day', 'วัน')}</strong></div>
@@ -128,7 +147,7 @@ function renderFeed() {
       return
     }
     $('#killFeedBody').innerHTML = tel
-      ? `<div class="feedItem"><strong>${escapeHtml(tel.account_label)}</strong><span>${t('Mode', 'โหมด')}: ${escapeHtml(tel.copier_mode)} · ${t('Multiplier', 'ตัวคูณ')}: ${tel.equity_multiplier}× · ${t('Open', 'เปิด')}: ${tel.open_positions_count}</span><small>${t('Updated', 'อัปเดต')}: ${escapeHtml(tel.updated_utc)}</small></div>
+      ? `<div class="feedItem"><strong>${t('Master Live (Real Cent)')}</strong><span>${t('Mode', 'โหมด')}: ${eventLabel(tel.copier_mode)} · ${t('Multiplier', 'ตัวคูณ')}: ${tel.equity_multiplier}× · ${t('Open', 'เปิด')}: ${tel.open_positions_count}</span><small>${t('Updated', 'อัปเดต')}: ${escapeHtml(tel.updated_utc)}</small></div>
          <p class="tiny mutedChart">${t('Individual client logins and secrets are never transmitted or shown publicly.', 'ไม่มีการส่งหรือเปิดเผยเลขบัญชี/รหัสผ่านบนหน้าสาธารณะ')}</p>`
       : `<p class="tiny mutedChart">${t('Master Live history begins recording once relay_pusher.py connects from the VPS.', 'กราฟ Master Live จะเริ่มบันทึกจากข้อมูลจริงทันทีที่เชื่อมต่อ relay_pusher.py')}</p>`
     return
@@ -148,9 +167,9 @@ function renderFeed() {
     .slice(0, 2)
     .map(
       (r) => `<div class="feedItem" style="border-left:3px solid ${teams[r.id].color}">
-        <div class="feedTop"><strong>#${r.rank} ${escapeHtml(r.id)} (${escapeHtml(r.action)})</strong><span class="${r.net >= 0 ? 'up' : 'down'}">${cash(r.net)}</span></div>
-        <small>${escapeHtml(r.positionText)}</small>
-        <p>${escapeHtml(r.rationale || t('Scanning market structure…', 'กำลังวิเคราะห์โครงสร้างตลาด…'))}</p>
+        <div class="feedTop"><strong>#${r.rank} ${escapeHtml(r.id)} (${eventLabel(r.action)})</strong><span class="${r.net >= 0 ? 'up' : 'down'}">${cash(r.net)}</span></div>
+        <small>${escapeHtml(positionLabel(r.positionText))}</small>
+        ${analysis(r)}
       </div>`,
     )
     .join('')
@@ -159,8 +178,8 @@ function renderFeed() {
     .slice(0, 5)
     .map(
       (tr) => `<div class="tradeChip">
-        <span>${escapeHtml(tr.provider || 'AI')} · <strong>${escapeHtml(tr.symbol)}</strong> ${escapeHtml(tr.side)} ${tr.volume}L</span>
-        <span class="${tr.pnl >= 0 ? 'up' : 'down'}">${cash(tr.pnl)} <small>${escapeHtml(tr.outcome)}</small></span>
+        <span>${escapeHtml(tr.provider || 'AI')} · <strong>${escapeHtml(tr.symbol)}</strong> ${eventLabel(tr.side)} ${tr.volume}L</span>
+        <span class="${tr.pnl >= 0 ? 'up' : 'down'}">${cash(tr.pnl)} <small>${eventLabel(tr.outcome)}</small></span>
       </div>`,
     )
     .join('')
@@ -289,6 +308,32 @@ function renderPortal() {
 
   $('#accountsList').innerHTML = accounts.map(accountCard).join('')
 
+  $$('[data-signals]').forEach(btn => {
+    btn.onclick = async () => {
+      const a = accounts.find(item => Number(item.id) === Number(btn.dataset.signals))
+      if (!a || !a.ea_allowed || btn.disabled) return
+      const enable = !a.signal_enabled
+      if (enable && !confirm('MT5 ••••' + String(a.exness_login).slice(-4) + '\n\n' +
+        t('Allow new signals for this MT5 account? When automated trading is on, the EA can place real orders as soon as signals arrive. You can lose your entire deposit. Pausing does not close existing positions.'))) return
+      btn.disabled = true
+      const note = $('#actionNotice')
+      note.textContent = t('Saving…')
+      try {
+        const res = await fetch('/api/copier/signal-choice', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' }, signal: AbortSignal.timeout(12000),
+          body: JSON.stringify({ account_id: Number(a.id), enable, consent: enable, revision: a.signal_revision, version: 'signals-v1' }),
+        })
+        const d = await res.json()
+        note.textContent = res.ok && d.ok ? '' : d.error === 'signal_unavailable'
+          ? t('Check the EA connection and live source before enabling signals.') : t('Check the latest status before retrying.')
+      } catch {
+        note.textContent = t('Check your connection and current status.')
+      } finally {
+        await loadMe()
+        btn.disabled = false
+      }
+    }
+  })
   $$('[data-vps]').forEach(btn => {
     btn.onclick = async () => {
       if (!confirm(t('May the team contact you by your registered email about VPS setup? No purchase or trading access is included.',
@@ -471,7 +516,7 @@ $$('.watch').forEach((btn) => {
   btn.onclick = () => {
     const frame = document.createElement('iframe')
     frame.src = 'https://www.youtube-nocookie.com/embed/4cNRzbFPfe4?autoplay=1&playsinline=1&rel=0'
-    frame.title = 'AI Arena Live on YouTube'
+    frame.title = t('Watch Live (YouTube)')
     frame.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen'
     frame.allowFullscreen = true
     $('#player').replaceChildren(frame)
@@ -555,7 +600,7 @@ $('#otpRequestForm').onsubmit = async (e) => {
         ? t('Sent! Check your inbox for the 6-digit OTP or Magic Link.', 'ส่งสำเร็จ! กรุณาตรวจอีเมลเพื่อดูรหัส OTP 6 หลักหรือ Magic Link')
         : t('Email could not be sent. Please try again later.', 'ยังส่งอีเมลไม่ได้ กรุณาลองใหม่ภายหลัง')
     } else {
-      $('#otpRequestMsg').textContent = d.message || t('Could not send code.', 'ส่งรหัสไม่สำเร็จ')
+      $('#otpRequestMsg').textContent = r.status === 429 ? t('Try again later.') : t('Could not send code.', 'ส่งรหัสไม่สำเร็จ')
     }
   } catch {
     $('#otpRequestMsg').textContent = t('Connection error.', 'เชื่อมต่อไม่สำเร็จ')
@@ -585,7 +630,7 @@ $('#otpVerifyForm').onsubmit = async (e) => {
       $('#otpVerifyMsg').textContent = ''
       await loadMe()
     } else {
-      $('#otpVerifyMsg').textContent = d.message || t('Invalid or expired code.', 'รหัสไม่ถูกต้องหรือหมดอายุ')
+      $('#otpVerifyMsg').textContent = r.status === 429 ? t('Try again later.') : t('Invalid or expired code.', 'รหัสไม่ถูกต้องหรือหมดอายุ')
     }
   } catch {
     $('#otpVerifyMsg').textContent = t('Connection error.', 'เชื่อมต่อไม่สำเร็จ')
@@ -634,7 +679,7 @@ $('#verifyAccountForm').onsubmit = async (e) => {
 
 const authReason = new URL(location.href).searchParams.get('auth')
 if (['invalid', 'expired'].includes(authReason)) {
-  $('#otpVerifyMsg').textContent = 'ลิงก์ใช้ไม่ได้หรือหมดอายุ ขอรหัสใหม่ได้เลย · Link invalid or expired. Request a new code.'
+  $('#otpVerifyMsg').textContent = t('Link invalid or expired. Request a new code.')
 }
 
 $('#logoutBtn').onclick = async () => {

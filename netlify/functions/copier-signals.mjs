@@ -1,3 +1,4 @@
+import { sourceReady, eligibleOpen } from '../lib/member-signals.mjs'
 import { canUseEa } from '../lib/access.mjs'
 import { getRepo } from '../lib/db.mjs'
 import { ACCOUNT_RE, PRIVATE_HEADERS, errJson, json, sha256Hex } from '../lib/http.mjs'
@@ -36,9 +37,29 @@ export async function handleSignals(req, { repo = getRepo(), now = Date.now() } 
   const seen = await repo.touchEaLastSeen(row.id, new Date(now).toISOString(), eaVersion, row.last_seen_at, keyHash)
   if (seen === null) return errJson('Account changed', 403, 'inactive')
 
-  // Suppress old opens even if a VPS reconnects with an empty cursor. Keep exits for existing positions.
-  const openAfter = new Date(Math.max(Date.parse(row.key_issued_at), now - 60_000)).toISOString()
-  const rows = await repo.listSignalsSince(sinceSeq, 50, openAfter, new Date(now).toISOString())
+  // Only new opens need fresh member consent and a healthy LIVE source.
+  // Never block exits or position maintenance just because the member paused new entries.
+  const started = row.signal_started_at ? new Date(row.signal_started_at).getTime() : NaN
+  const master = Number.isFinite(started) ? await repo.getLatestTelemetry().catch(() => null) : null
+  const live = sourceReady(master, now)
+  const openAfter = live
+    ? new Date(Math.max(started + 1, Date.parse(row.key_issued_at), now - 60_000))
+    : new Date(now + 1)
+  const rows = []
+  let cursor = sinceSeq
+  // A page of suppressed entries must not hide the next CLOSE.
+  while (!rows.length) {
+    const events = await repo.listSignalsSince(cursor, 50, openAfter.toISOString(), new Date(now).toISOString())
+    rows.push(...events.filter(ev => ev.event !== 'OPEN' || (live && eligibleOpen(ev, master))))
+    if (events.length < 50 || !(events.at(-1).seq_id > cursor)) break
+    cursor = events.at(-1).seq_id
+  }
+  if (rows.some(ev => ev.event === 'OPEN')) {
+    const latest = await repo.getCopierAccountByKeyHash(keyHash)
+    if (!canUseEa(latest, now) || latest.signal_revision !== row.signal_revision || !latest.signal_started_at) {
+      return errJson('Account changed', 403, 'inactive')
+    }
+  }
   if (!rows.length) {
     return new Response(null, { status: 204, headers: PRIVATE_HEADERS })
   }

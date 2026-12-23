@@ -27,6 +27,8 @@ export function serializeAccount(row, now) {
     status: row.status,
     approved: isApproved(row, now),
     ea_allowed: ea,
+    signal_enabled: ea && !!row.signal_started_at,
+    signal_revision: row.signal_revision ?? 0,
     has_license_key: ea && Boolean(row.license_key_hash),
     key_hint: ea ? row.key_hint || null : null,
     key_issued_at: ea ? row.key_issued_at || null : null,

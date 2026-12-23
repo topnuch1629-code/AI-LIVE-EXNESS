@@ -1,5 +1,5 @@
-import {startLanguage,registerTranslations} from './language.mjs?v=2.0.1'
-import {normalizeSource} from './core.mjs?v=2.0.1'
+import {startLanguage,registerTranslations} from './language.mjs?v=2.3.0'
+import {normalizeSource} from './core.mjs?v=2.3.0'
 import {i18nDict} from './i18n-dict.mjs?v=2.0.1'
 
 registerTranslations(i18nDict)

@@ -1,5 +1,5 @@
 import { escapeHtml } from './core.mjs'
-import { t, currentLang } from './language.mjs?v=2.2.0'
+import { t, currentLang } from './language.mjs?v=2.3.0'
 
 const $ = selector => document.querySelector(selector)
 
@@ -152,6 +152,12 @@ export function accountCard(a) {
     ${ea ? `<div class="accActions">
       <span class="tiny">${a.has_license_key ? '••••' + escapeHtml(a.key_hint || '') : t('No key issued', 'ยังไม่มีคีย์')}</span>
       <button type="button" class="btn gold sm" data-rotate="${id}" data-replace="${a.has_license_key}">${a.has_license_key ? t('Replace key', 'เปลี่ยนคีย์') : t('Generate key', 'สร้างคีย์')}</button>
+    </div>
+    <div class="accActions signalChoice">
+      <span>${a.signal_enabled ? t('New signals allowed. Check orders in MT5.') : a.ea_connected
+        ? t('New entries paused. Existing positions remain open.') : t('New entries paused. Connect the EA to change this setting.')}</span>
+      ${a.signal_enabled || a.ea_connected ? `<button type="button" class="btn ghost sm" data-signals="${id}">${a.signal_enabled
+        ? t('Pause new trade signals') : t('Allow new trade signals')}</button>` : ''}
     </div>
     <div class="accActions supportLine">
       <span>${help[a.vps_setup] || t('Need help setting up your Windows VPS?', 'ต้องการให้ทีมงานช่วยตั้งค่า Windows VPS หรือไม่?')}</span>
