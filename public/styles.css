@@ -524,6 +524,31 @@ html:root .hero .resultsLead{max-width:43%;font-size:clamp(15px,1.2vw,18px);line
 @media(max-width:1000px){.exampleCapital{grid-template-columns:1fr;gap:20px;padding:22px}.exampleCapital p{max-width:none}}
 @media(max-width:600px){.exampleCapital{padding:18px;gap:15px;margin-bottom:30px}.exampleCapital dl{grid-template-columns:1fr}.exampleCapital dl>div{padding:13px 15px;gap:4px}}
 
+/* Dedicated Capital Simulator deck (10x / 100x / 1,000x). Distinct from actual Master Live. */
+.simJumpRow{margin-top:10px;padding-top:9px;border-top:1px dashed #324a61}
+.simJumpLink{display:inline-flex;align-items:center;gap:6px;font:700 13px/1.35 Manrope,ArenaThai,sans-serif;color:#dfcaff}
+.simJumpLink:hover{color:var(--gold);text-decoration:underline}
+.capitalSimSection{margin-top:34px;scroll-margin-block-start:90px}
+.simHeading{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.simBadge{background:#221f38;color:#dfcaff;border:1px dashed #8b79b6}
+.simBaseline{display:flex;align-items:baseline;gap:10px;padding:7px 14px;border-radius:10px;background:#0c1828;border:1px solid #2b4560;flex-wrap:wrap}
+.simBaseline small{font:700 12px/1.3 Manrope,ArenaThai,sans-serif;color:var(--sky)}
+.simBaseline strong{font:500 16px/1.3 Plex,monospace;color:#f3f7fc}
+.simDisclosure{margin:8px 0 16px;font-size:14px;line-height:1.55;color:#cbd3e6;max-width:78ch}
+.simGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.simCard{background:linear-gradient(120deg,#1a1b30,#111424);border:1px dashed #8272a4;box-shadow:0 12px 28px #02091438;border-radius:16px;padding:16px 18px 14px;min-width:0}
+.simCardTitle{font-size:17px;line-height:1.3;color:#f1ecff}
+.simCard small{display:block;font-size:12px;color:#c9c2e3;line-height:1.4}
+.simCard .dailyNumbers{font-size:clamp(22px,2vw,30px);overflow-wrap:anywhere}
+.simCard .accountLine{display:grid;grid-template-columns:1fr auto;border-top:1px dashed #4a4168;gap:10px 14px;align-items:start}
+.simCard .accountLine>div:last-child{grid-column:1 / -1}
+.simCard .accountLine strong{font-size:15px;overflow-wrap:anywhere}
+.simCard .accountLine strong.simTop2{display:flex;font:800 13px/22px Manrope,sans-serif;gap:4px 12px;flex-wrap:wrap}
+.simCard .accountLine strong.simTop2 span{display:inline-flex;align-items:center;gap:5px}
+.simTop2 img{width:17px;height:17px;object-fit:contain}
+@media(max-width:1050px){.simGrid{grid-template-columns:1fr}}
+@media(max-width:600px){.simCard{padding:14px 15px}.simBaseline{width:100%;justify-content:space-between}}
+
 /* Keep the portal reachable when the desktop navigation collapses. */
 .mobileLogin{display:none}
 @media(max-width:1250px){

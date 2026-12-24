@@ -11,8 +11,8 @@
 <meta property="og:image" content="https://ai-arena.live/assets/arena.webp">
 <link rel="icon" href="/assets/mark.svg">
 <link rel="preload" href="/assets/type/display.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/styles.css?v=2.7.0">
-<script type="module" src="/js/app.mjs?v=2.7.0"></script>
+<link rel="stylesheet" href="/styles.css?v=2.8.0">
+<script type="module" src="/js/app.mjs?v=2.8.0"></script>
 </head>
 <body>
 <svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" width="0" height="0" class="sprite"><defs>
@@ -67,6 +67,9 @@
           <div><small>Open Trades</small><strong id="realOpen"></strong></div>
           <div><small>Teams followed</small><strong id="masterTop2"></strong></div>
         </div>
+        <div class="simJumpRow">
+          <a href="#capitalSimulator" class="simJumpLink">Compare 10× / 100× / 1,000× simulation</a>
+        </div>
       </div>
       <p id="masterWait">Waiting for fresh results</p>
     </section>
@@ -89,6 +92,18 @@
       <p>After approval, install the EA on a PC or VPS and enable signals yourself.</p></div></a></li>
   </ol>
   <p id="copyReadiness" role="status"></p>
+</section>
+
+<section class="wrap capitalSimSection" id="capitalSimulator" hidden aria-labelledby="simTitle">
+  <div class="sectionTitle">
+    <div class="simHeading">
+      <h2 id="simTitle"><span class="slashes">//</span> Capital Simulator</h2>
+      <span class="badge simBadge">Simulation · Not actual</span>
+    </div>
+    <div class="simBaseline"><small>Baseline (1× actual)</small><strong id="simBaselineEquity"></strong></div>
+  </div>
+  <p class="simDisclosure">Illustration only. Scales actual Master Live figures by 10×, 100×, and 1,000× to compare account sizes. Not real capital, not leverage, and not a prediction of returns.</p>
+  <div class="simGrid" id="simCards"></div>
 </section>
 
 <!-- Keep the real account separate from the demo ranking. -->

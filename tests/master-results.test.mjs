@@ -130,3 +130,38 @@ test('Footer labels both amounts and uses current equity only, leaving live resu
   }
   for (const equity of [undefined,'100',0,-1,NaN,Infinity,1e22]) assert.equal(capitalExample({equity}),null)
 })
+
+test('Capital Simulator cards scale 10x, 100x and 1,000x accurately with clear labeling and keep Master Live unchanged', async () => {
+  const { capitalSimulations } = await import('../public/js/master-results.mjs')
+  const html = readFileSync('public/index.html', 'utf8')
+  const simStart = html.indexOf('id="capitalSimulator"')
+  const simSection = html.slice(simStart, html.indexOf('</section>', simStart))
+  assert.ok(simStart > html.indexOf('id="masterProof"'))
+  assert.ok(simStart < html.indexOf('id="live-feed"'))
+  assert.match(simSection, /Simulation · Not actual/)
+  assert.match(simSection, /Not real capital, not leverage, and not a prediction of returns/)
+  assert.match(simSection, /Baseline \(1× actual\)/)
+  assert.match(html, /href="#capitalSimulator" class="simJumpLink"/)
+
+  const source = sample({ equity_usd: 117.83, daily_pnl_usd: -0.84, daily_pnl_pct: -0.71, open_positions_count: 2 })
+  const result = Object.freeze(liveResult(source, now))
+  const sim = capitalSimulations(result)
+  assert.equal(sim.actualEquity, 117.83)
+  assert.equal(sim.pct, -0.71)
+  assert.equal(sim.positions, 2)
+  assert.deepEqual(sim.pair, ['Grok', 'OpenAI'])
+  assert.deepEqual(sim.tiers, [
+    { scale: 10, equity: 1178.3, amount: -8.4 },
+    { scale: 100, equity: 11783, amount: -84 },
+    { scale: 1000, equity: 117830, amount: -840 },
+  ])
+  // Real Master Live object stays completely untouched.
+  assert.equal(result.equity, 117.83)
+  assert.equal(result.amount, -0.84)
+
+  const noAmt = capitalSimulations(liveResult(sample({ equity_usd: 117.83, daily_pnl_usd: 0, daily_pnl_pct: 0 }), now))
+  assert.deepEqual(noAmt.tiers.map(t => t.amount), [null, null, null])
+  assert.equal(capitalSimulations(liveResult(source, now + 120000)), null)
+  assert.equal(capitalSimulations({ equity: 1e14 }), null)
+  assert.equal(capitalSimulations(result, [0]), null)
+})
