@@ -1,4 +1,8 @@
 export default {
+  "100× capital simulation": "Mô phỏng vốn gấp 100 lần",
+  "For illustration only. We multiply current equity by 100. This example does not predict returns.": "Ví dụ này nhân vốn chủ sở hữu hiện tại với 100 để so sánh quy mô vốn. Ví dụ không dự báo lợi nhuận.",
+  "Actual Master Live equity": "Vốn chủ sở hữu thực của Master Live",
+  "Simulated capital (100×)": "Vốn mô phỏng (gấp 100 lần)",
   "AI Arena Live — Follow the Top 2 AI Traders": "AI Arena Live · Theo dõi hai AI dẫn đầu",
   "Standings": "Xếp hạng",
   "Copy methods": "Cách sao chép",

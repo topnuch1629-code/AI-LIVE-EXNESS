@@ -1,4 +1,8 @@
 export default {
+  "100× capital simulation": "100 倍资金模拟",
+  "For illustration only. We multiply current equity by 100. This example does not predict returns.": "仅供说明。将当前账户净值乘以 100，用于比较资金规模，不代表预期收益。",
+  "Actual Master Live equity": "Master Live 实际净值",
+  "Simulated capital (100×)": "模拟资金（100 倍）",
   "AI Arena Live — Follow the Top 2 AI Traders": "AI Arena Live · 关注前两名 AI 交易员",
   "Standings": "排名",
   "Copy methods": "跟单方式",

@@ -1,4 +1,8 @@
 export default {
+  "100× capital simulation": "ตัวอย่างจำลองเงินทุน 100 เท่า",
+  "For illustration only. We multiply current equity by 100. This example does not predict returns.": "ตัวอย่างนี้นำมูลค่าสุทธิของบัญชีจริงมาคูณ 100 เพื่อเปรียบเทียบขนาดเงินทุนเท่านั้น ไม่ใช่การคาดการณ์ผลตอบแทน",
+  "Actual Master Live equity": "มูลค่าสุทธิจริงของ Master Live",
+  "Simulated capital (100×)": "เงินทุนจำลอง (100 เท่า)",
   "AI Arena Live — Follow the Top 2 AI Traders": "AI Arena Live — ติดตาม 2 อันดับแรกของการแข่งขันเทรด AI",
   "Standings": "อันดับสด",
   "Copy methods": "วิธีคัดลอก",

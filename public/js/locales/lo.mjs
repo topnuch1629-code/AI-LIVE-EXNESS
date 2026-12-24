@@ -1,4 +1,8 @@
 export default {
+  "100× capital simulation": "ຕົວຢ່າງຈຳລອງເງິນທຶນ 100 ເທົ່າ",
+  "For illustration only. We multiply current equity by 100. This example does not predict returns.": "ຕົວຢ່າງນີ້ນຳມູນຄ່າສຸດທິປັດຈຸບັນຄູນ 100 ເພື່ອປຽບທຽບຂະໜາດເງິນທຶນເທົ່ານັ້ນ ບໍ່ແມ່ນການຄາດຄະເນຜົນຕອບແທນ",
+  "Actual Master Live equity": "ມູນຄ່າສຸດທິຈິງຂອງ Master Live",
+  "Simulated capital (100×)": "ເງິນທຶນຈຳລອງ (100 ເທົ່າ)",
   "AI Arena Live — Follow the Top 2 AI Traders": "AI Arena Live · ຕິດຕາມ AI ສອງອັນດັບທຳອິດ",
   "Standings": "ອັນດັບ",
   "Copy methods": "ວິທີຄັດລອກ",

@@ -1,4 +1,8 @@
 export default {
+  "100× capital simulation": "100 गुना पूँजी का उदाहरण",
+  "For illustration only. We multiply current equity by 100. This example does not predict returns.": "तुलना के लिए मौजूदा इक्विटी को 100 से गुणा किया गया है। यह उदाहरण रिटर्न का अनुमान नहीं देता।",
+  "Actual Master Live equity": "Master Live की वास्तविक इक्विटी",
+  "Simulated capital (100×)": "काल्पनिक पूँजी (100 गुना)",
   "AI Arena Live — Follow the Top 2 AI Traders": "AI Arena Live · शीर्ष दो AI ट्रेडर",
   "Standings": "रैंकिंग",
   "Copy methods": "कॉपी के तरीके",

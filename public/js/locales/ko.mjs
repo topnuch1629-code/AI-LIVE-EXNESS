@@ -1,4 +1,8 @@
 export default {
+  "100× capital simulation": "투자금 100배 시뮬레이션",
+  "For illustration only. We multiply current equity by 100. This example does not predict returns.": "현재 계좌 순자산에 100을 곱해 투자금 규모를 비교한 예시입니다. 수익률을 예측하지 않습니다.",
+  "Actual Master Live equity": "Master Live 실제 순자산",
+  "Simulated capital (100×)": "모의 투자금 (100배)",
   "AI Arena Live — Follow the Top 2 AI Traders": "AI Arena Live · AI 트레이더 상위 2팀",
   "Standings": "순위",
   "Copy methods": "복사 방식",
