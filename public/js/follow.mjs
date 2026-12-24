@@ -187,29 +187,22 @@ function renderStarterBanners(){
     'Partner link · We may earn commission on qualifying referrals. 18+ only. AI Arena Trades is not owned or operated by Exness. Educational simulation only — not investment advice.',
     'ลิงก์แนะนำ · เราอาจได้รับค่าคอมมิชชั่นเมื่อการแนะนำเข้าเงื่อนไข สำหรับผู้มีอายุ 18 ปีขึ้นไป AI Arena Trades ไม่ได้เป็นเจ้าของหรือดำเนินการโดย Exness ใช้จำลองเพื่อการศึกษาเท่านั้น ไม่ใช่คำแนะนำการลงทุน'
   )
-  put('authStarterTitle','Want to test Gemini on your own Exness MT5?','อยากลองเชื่อม Gemini กับบัญชี Exness MT5 ของคุณเองไหม')
-  put('authStarterBody',
-    'Arena Replay uses simulated competition data only. To download the separate Windows x64 + Python 3.11 Gemini Starter Kit (requires your own Gemini API key), register through our Exness partner link and verify your MT5 login number.',
-    'Arena Replay ใช้ข้อมูลจำลองของการแข่งขันเท่านั้น หากต้องการดาวน์โหลดชุดเริ่มต้น Gemini (แยกจากระบบแข่งขัน สำหรับ Windows x64 + Python 3.11 และใช้ Gemini API key ของคุณเอง) ให้สมัครผ่านลิงก์พาร์ทเนอร์ Exness แล้วกรอกเลขล็อกอิน MT5'
-  )
-  put('authRegisterCta','Register with Exness →','สมัครบัญชี Exness →')
-  put('authKitCta','Gemini Starter Kit steps','ขั้นตอนรับชุดเริ่มต้น Gemini')
-  $('authStarterMeta').textContent=meta
-  put('memberStarterTitle','Run Gemini locally on Exness MT5','ทดลองรัน Gemini บนเครื่องกับ Exness MT5')
-  put('memberStarterBody',
-    'Your 30-day Arena Replay pass is simulated and separate from the starter kit. Ready to test analysis-first Mode 1 on Windows x64 with Python 3.11 and your own Gemini API key?',
-    'สิทธิ์ Arena Replay 30 วันใช้ข้อมูลจำลองและแยกจากชุดเริ่มต้น หากพร้อมทดลอง Mode 1 (วิเคราะห์กราฟอย่างเดียว) บน Windows x64 ด้วย Python 3.11 และ Gemini API key ของคุณเอง สามารถสมัครและรับไฟล์ได้ที่หน้าหลัก'
-  )
-  put('memberRegisterCta','Register with Exness →','สมัครบัญชี Exness →')
-  put('memberKitCta','Unlock Gemini Starter Kit','ปลดล็อกชุดเริ่มต้น Gemini')
-  $('memberStarterMeta').textContent=meta
+  for (const prefix of ['auth', 'member']) {
+    put(prefix+'StarterTitle','Looking for your AI Arena account?', 'ต้องการเข้าบัญชี AI Arena ใช่ไหม')
+    put(prefix+'StarterBody',
+      'This page is for Arena Replay simulations. To link MT5 or check your VPS request, sign in by email in the member portal.',
+      'หน้านี้ใช้สำหรับการจำลองใน Arena Replay หากต้องการผูกบัญชี MT5 หรือตรวจคิว VPS ให้เข้าสู่หน้าสมาชิกด้วยอีเมล')
+    put(prefix+'RegisterCta','Register with Exness →','สมัครบัญชี Exness →')
+    put(prefix+'KitCta','Member Portal','หน้าสมาชิก')
+    $(prefix+'StarterMeta').textContent=meta
+  }
 }
 function render(){
   const lang=document.documentElement.lang
   $('home').href=withLang('/',lang)
   $('standings').href=$('back').href=withLang('/#standings',lang)
   $('authRegisterCta').href=$('memberRegisterCta').href=withLang('/#register-exness',lang)
-  $('authKitCta').href=$('memberKitCta').href=withLang('/#demo',lang)
+  $('authKitCta').href=$('memberKitCta').href=withLang('/#portal',lang)
   $('footHome').href=$('footArena').href=withLang('/',lang)
   $('footGuide').href=withLang('/guide',lang)
   $('footReplay').href=withLang('/replay',lang)

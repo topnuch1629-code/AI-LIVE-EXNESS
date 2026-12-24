@@ -1,8 +1,8 @@
 import { cash, current, escapeHtml, teams } from './core.mjs'
-import { currentLang, startLanguage, t } from './language.mjs?v=2.6.1'
-import { renderJourney, renderConnection, accountCard, friendlyError } from './portal.mjs?v=2.6.1'
-import { createTrial } from './trial.mjs?v=2.6.1'
-import { liveResult, equityWindow, plotEquity, freshnessMs, capitalExample } from './master-results.mjs?v=2.6.1'
+import { currentLang, startLanguage, t } from './language.mjs?v=2.7.0'
+import { renderJourney, renderConnection, accountCard, friendlyError } from './portal.mjs?v=2.7.0'
+import { createTrial } from './trial.mjs?v=2.7.0'
+import { liveResult, equityWindow, plotEquity, freshnessMs, capitalExample } from './master-results.mjs?v=2.7.0'
 
 const $ = (s) => document.querySelector(s)
 const $$ = (s) => document.querySelectorAll(s)
@@ -15,6 +15,7 @@ $('#hosts').innerHTML = Object.keys(teams)
 let scores = null
 let telData = null
 let meState = null
+let entryMode = 'sign_in'
 let activeFeed = 'master'
 let masterExpiry
 const { render: renderTrial, rememberPick } = createTrial(document)
@@ -311,6 +312,38 @@ $('#vpsConsent').onchange = renderVpsInterest
 $('#vpsJoin').onclick = () => changeVpsRequest(false)
 $('#vpsWithdraw').onclick = () => changeVpsRequest(true)
 
+function renderEntry() {
+  const login = entryMode === 'sign_in'
+  $('#memberLogin').setAttribute('aria-pressed', String(login))
+  $('#memberJoin').setAttribute('aria-pressed', String(!login))
+  $('#entryTitle').textContent = login ? t('Member sign-in') : t('Create an AI Arena account')
+  $('#entryHelp').textContent = login
+    ? t('Enter your AI Arena email. Use the link or 6-digit code we send you to sign in.')
+    : t('Verify your email to join for free. You can link an Exness account later.')
+  for (const option of $$('[data-join-only]')) {
+    option.hidden = option.querySelector('input').disabled = login
+  }
+}
+
+function chooseEntry(mode) {
+  if (meState?.authenticated || $('#otpSendBtn').disabled || $('#otpVerifyBtn').disabled || mode === entryMode) return
+  entryMode = mode
+  const request = $('#otpRequestForm')
+  request.elements.terms.checked = false
+  request.elements.newsletter.checked = request.elements.marketing.checked = false
+  $('#otpVerifyForm').reset()
+  $('#otpRequestMsg').textContent = $('#otpVerifyMsg').textContent = ''
+  showCodeEntry(false, false)
+  renderEntry()
+}
+
+$('#memberLogin').onclick = () => chooseEntry('sign_in')
+$('#memberJoin').onclick = () => chooseEntry('join')
+$('#trialJoin').onclick = () => chooseEntry('join')
+for (const link of $$('[data-member-entry],#heroMember')) {
+  link.addEventListener('click', () => chooseEntry('sign_in'))
+}
+
 function renderPortal() {
   const cfg = meState?.config || {}
   const signedIn = meState?.authenticated === true
@@ -325,7 +358,9 @@ function renderPortal() {
   $('#heroRegister').hidden = accounts.length > 0
   $('#heroMember').classList.toggle('gold', accounts.length > 0)
   $('#heroMember').classList.toggle('ghost', !accounts.length)
-  $('#heroMember span').textContent = accounts.length ? t('Member Portal') : t('Link MT5')
+  const entry = signedIn ? t('Member Portal') : t('Sign in')
+  for (const link of $$('[data-member-entry],#heroMember span')) link.textContent = entry
+  if (!signedIn) renderEntry()
   $('#portalAuth').hidden = signedIn
   $('#portalMember').hidden = !signedIn
   $('#memberEmail').textContent = meState?.member?.email || ''
@@ -501,6 +536,7 @@ async function loadMe() {
       $('#vpsFeedback').textContent = ''
     }
     if (meState?.authenticated !== next.authenticated && meState !== null) {
+      entryMode = 'sign_in'
       showCodeEntry(false, false)
       $('#otpVerifyForm').reset()
       $('#otpRequestForm').reset()
@@ -533,8 +569,8 @@ $('[data-choose-ea]').onclick = () => {
   $('#verifyAccountForm').elements.service_path.value = 'mt5_vps_ea'
   renderConnection(meState?.config || {}, meState?.accounts || [])
 }
-$('#copyStrategyBtn').onclick = e => {
-  if (!meState?.config?.copyEnrollmentOpen) return e.preventDefault()
+$('#copyStrategyBtn').onclick = () => {
+  if (!meState?.config?.copyEnrollmentOpen) return
   if (meState?.accounts?.length && !meState.config.copyStrategyUrl) {
     addingAccount = true
     showEnrollment(true)
@@ -566,7 +602,9 @@ $$('.watch').forEach((btn) => {
     $('#video').showModal()
   }
 })
-$('#video').addEventListener('close', () => $('#player').replaceChildren())
+$('#video').addEventListener('close', () => {
+  if (!$('#video').open) $('#player').replaceChildren()
+})
 
 $('#eligibility').onchange = () => { $('#registerBtn').disabled = !$('#eligibility').checked }
 function openRegistration(path) {
@@ -660,6 +698,7 @@ $('#otpRequestForm').onsubmit = async (e) => {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         email,
+        intent: entryMode,
         terms_accepted: f.get('terms') === 'on',
         newsletter_opt_in: f.get('newsletter') === 'on',
         marketing_opt_in: f.get('marketing') === 'on',
@@ -709,6 +748,13 @@ $('#otpVerifyForm').onsubmit = async (e) => {
       $('#otpVerifyMsg').textContent = ''
       await loadMe()
       if (meState?.authenticated) $('#portal').scrollIntoView?.({ block: 'start' })
+    } else if (d.error === 'member_missing') {
+      waitingForEmail = false
+      $('#otpVerifyBtn').disabled = false
+      $('#otpRequestForm').elements.email.value = f.get('email')
+      chooseEntry('join')
+      showCodeEntry(false)
+      $('#otpRequestMsg').textContent = t('No account was found for this email. Create a free account to continue.')
     } else {
       $('#otpVerifyMsg').textContent = r.status === 429 ? t('Try again later.') : t('Invalid or expired code.', 'รหัสไม่ถูกต้องหรือหมดอายุ')
     }
@@ -758,7 +804,10 @@ $('#verifyAccountForm').onsubmit = async (e) => {
 }
 
 const authReason = new URL(location.href).searchParams.get('auth')
-if (['invalid', 'expired'].includes(authReason)) {
+if (authReason === 'member_missing') {
+  chooseEntry('join')
+  $('#otpRequestMsg').textContent = t('No account was found for this email. Create a free account to continue.')
+} else if (['invalid', 'expired'].includes(authReason)) {
   $('#otpRequestMsg').textContent = t('Link invalid or expired. Request a new code.')
 }
 

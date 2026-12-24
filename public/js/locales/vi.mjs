@@ -359,5 +359,14 @@ export default {
   "Already registered with Exness? Sign in here to link your MT5 number. Never share your trading password.": "Đã đăng ký Exness? Đăng nhập để liên kết số MT5. Không chia sẻ mật khẩu giao dịch.",
   "Exness opens in a new tab. Open a Cent account through our referral link, then return here to link MT5.": "Exness sẽ mở trong thẻ mới. Mở tài khoản Cent qua liên kết giới thiệu rồi quay lại đây để liên kết MT5.",
   "Already registered? Link MT5": "Đã đăng ký? Liên kết MT5",
-  "Equity includes open positions. The chart covers only the times shown. Your results can differ.": "Vốn chủ sở hữu gồm lãi lỗ của các lệnh mở. Biểu đồ chỉ hiển thị khoảng thời gian ghi trên trục. Kết quả của bạn có thể khác."
+  "Equity includes open positions. The chart covers only the times shown. Your results can differ.": "Vốn chủ sở hữu gồm lãi lỗ của các lệnh mở. Biểu đồ chỉ hiển thị khoảng thời gian ghi trên trục. Kết quả của bạn có thể khác.",
+  "Create account": "Tạo tài khoản",
+  "Member sign-in": "Đăng nhập thành viên",
+  "Create an AI Arena account": "Tạo tài khoản AI Arena",
+  "Enter your AI Arena email. Use the link or 6-digit code we send you to sign in.": "Nhập email bạn dùng để đăng ký AI Arena. Dùng liên kết hoặc mã 6 chữ số trong email để đăng nhập.",
+  "Verify your email to join for free. You can link an Exness account later.": "Xác minh email để đăng ký miễn phí. Bạn có thể liên kết tài khoản Exness sau.",
+  "Email me a link and code": "Gửi liên kết và mã qua email",
+  "No account was found for this email. Create a free account to continue.": "Email này chưa có tài khoản. Hãy tạo tài khoản miễn phí để tiếp tục.",
+  "Check access in Exness ↗": "Kiểm tra quyền truy cập trên Exness ↗",
+  "You can join AI Arena. This site has no Exness strategy available for new connections. No deposit is needed to check access.": "Bạn vẫn có thể tham gia AI Arena. Trang này chưa có chiến lược Exness để kết nối mới. Bạn không cần nạp tiền để kiểm tra quyền truy cập."
 }

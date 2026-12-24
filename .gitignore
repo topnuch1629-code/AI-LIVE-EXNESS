@@ -8,4 +8,5 @@ __pycache__/
 *.pyc
 netlify/lib/copier-ea.mjs
 netlify/lib/kit.mjs
+public/js/gotrue.mjs
 .DS_Store

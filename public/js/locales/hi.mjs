@@ -359,5 +359,14 @@ export default {
   "Already registered with Exness? Sign in here to link your MT5 number. Never share your trading password.": "Exness पर पंजीकरण हो गया? MT5 नंबर जोड़ने के लिए यहाँ लॉग इन करें। ट्रेडिंग पासवर्ड कभी साझा न करें।",
   "Exness opens in a new tab. Open a Cent account through our referral link, then return here to link MT5.": "Exness नए टैब में खुलेगा। हमारे रेफ़रल लिंक से Cent खाता खोलें, फिर MT5 जोड़ने के लिए यहाँ लौटें।",
   "Already registered? Link MT5": "पहले ही पंजीकृत हैं? MT5 जोड़ें",
-  "Equity includes open positions. The chart covers only the times shown. Your results can differ.": "इक्विटी में खुली पोज़िशन का लाभ या हानि शामिल है। चार्ट केवल दिखाई गई अवधि का है। आपके परिणाम अलग हो सकते हैं।"
+  "Equity includes open positions. The chart covers only the times shown. Your results can differ.": "इक्विटी में खुली पोज़िशन का लाभ या हानि शामिल है। चार्ट केवल दिखाई गई अवधि का है। आपके परिणाम अलग हो सकते हैं।",
+  "Create account": "खाता बनाएँ",
+  "Member sign-in": "सदस्य लॉगिन",
+  "Create an AI Arena account": "AI Arena खाता बनाएँ",
+  "Enter your AI Arena email. Use the link or 6-digit code we send you to sign in.": "AI Arena पर पंजीकरण के लिए इस्तेमाल किया गया ईमेल दर्ज करें। लॉगिन करने के लिए ईमेल में भेजे गए लिंक या 6 अंकों के कोड का इस्तेमाल करें।",
+  "Verify your email to join for free. You can link an Exness account later.": "मुफ़्त सदस्यता के लिए अपना ईमेल सत्यापित करें। आप अपना Exness खाता बाद में जोड़ सकते हैं।",
+  "Email me a link and code": "ईमेल पर लिंक और कोड भेजें",
+  "No account was found for this email. Create a free account to continue.": "इस ईमेल से कोई खाता नहीं मिला। आगे बढ़ने के लिए मुफ़्त खाता बनाएँ।",
+  "Check access in Exness ↗": "Exness पर पात्रता जाँचें ↗",
+  "You can join AI Arena. This site has no Exness strategy available for new connections. No deposit is needed to check access.": "आप AI Arena के सदस्य बन सकते हैं। फ़िलहाल इस साइट पर नए कनेक्शन के लिए कोई Exness रणनीति उपलब्ध नहीं है। पात्रता जाँचने के लिए पैसे जमा करने की ज़रूरत नहीं है।"
 }

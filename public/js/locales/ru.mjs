@@ -359,5 +359,14 @@ export default {
   "Already registered with Exness? Sign in here to link your MT5 number. Never share your trading password.": "Уже зарегистрировались в Exness? Войдите и привяжите номер MT5. Никому не сообщайте торговый пароль.",
   "Exness opens in a new tab. Open a Cent account through our referral link, then return here to link MT5.": "Exness откроется в новой вкладке. Откройте центовый счёт по нашей партнёрской ссылке и вернитесь сюда, чтобы привязать MT5.",
   "Already registered? Link MT5": "Уже зарегистрированы? Подключите MT5",
-  "Equity includes open positions. The chart covers only the times shown. Your results can differ.": "Средства включают результат открытых позиций. График охватывает только указанное время. Ваш результат может отличаться."
+  "Equity includes open positions. The chart covers only the times shown. Your results can differ.": "Средства включают результат открытых позиций. График охватывает только указанное время. Ваш результат может отличаться.",
+  "Create account": "Регистрация",
+  "Member sign-in": "Вход в личный кабинет",
+  "Create an AI Arena account": "Регистрация в AI Arena",
+  "Enter your AI Arena email. Use the link or 6-digit code we send you to sign in.": "Укажите почту, с которой вы зарегистрировались в AI Arena. Для входа перейдите по ссылке из письма или введите шестизначный код.",
+  "Verify your email to join for free. You can link an Exness account later.": "Подтвердите почту для бесплатной регистрации. Счёт Exness можно привязать позже.",
+  "Email me a link and code": "Получить ссылку и код на почту",
+  "No account was found for this email. Create a free account to continue.": "Аккаунт с такой почтой не найден. Создайте бесплатный аккаунт, чтобы продолжить.",
+  "Check access in Exness ↗": "Проверить доступ в Exness ↗",
+  "You can join AI Arena. This site has no Exness strategy available for new connections. No deposit is needed to check access.": "Регистрация в AI Arena открыта. На этом сайте пока нет стратегий Exness для новых подключений. Чтобы проверить доступ, пополнять счёт не нужно."
 }

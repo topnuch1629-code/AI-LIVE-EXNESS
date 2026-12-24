@@ -84,6 +84,17 @@ export function createPostgresRepo(db = getDatabase()) {
       return rows.length === 1
     },
 
+    async acceptMemberLogin({ email, termsVersion, nowIso }) {
+      const rows = await sql`
+        UPDATE members SET terms_accepted = TRUE, terms_version = ${termsVersion},
+          accepted_at = CASE WHEN terms_version IS DISTINCT FROM ${termsVersion}
+            THEN ${nowIso} ELSE COALESCE(accepted_at, ${nowIso}) END,
+          updated_at = ${nowIso}
+        WHERE email = ${email} RETURNING *
+      `
+      return rows[0] || null
+    },
+
     async upsertMember({ email, signupMethod, termsAccepted, newsletterOptIn, marketingOptIn, termsVersion, nowIso }) {
       const rows = await sql`
         INSERT INTO members (email, signup_method, terms_accepted, newsletter_opt_in, marketing_opt_in, terms_version, accepted_at, created_at, updated_at)
@@ -557,6 +568,13 @@ export function createMemoryRepo() {
       if (!row || row.consumed_at || row.attempts >= 5 || Date.parse(row.expires_at) <= Date.parse(nowIso)) return false
       row.consumed_at = nowIso
       return true
+    },
+    async acceptMemberLogin({ email, termsVersion, nowIso }) {
+      const row = members.find(m => m.email === email)
+      if (!row) return null
+      if (!row.accepted_at || row.terms_version !== termsVersion) row.accepted_at = nowIso
+      Object.assign(row, { terms_accepted: true, terms_version: termsVersion, updated_at: nowIso })
+      return { ...row }
     },
     async upsertMember(d) {
       let row = members.find((m) => m.email === d.email)

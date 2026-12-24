@@ -359,5 +359,14 @@ export default {
   "Already registered with Exness? Sign in here to link your MT5 number. Never share your trading password.": "ສະໝັກ Exness ແລ້ວບໍ? ເຂົ້າລະບົບທີ່ນີ້ເພື່ອເຊື່ອມເລກ MT5. ຢ່າແບ່ງປັນລະຫັດຜ່ານເທຣດ.",
   "Exness opens in a new tab. Open a Cent account through our referral link, then return here to link MT5.": "Exness ຈະເປີດໃນແຖບໃໝ່. ເປີດບັນຊີ Cent ຜ່ານລິ້ງແນະນຳ ແລ້ວກັບມາເຊື່ອມ MT5 ທີ່ນີ້.",
   "Already registered? Link MT5": "ສະໝັກແລ້ວ? ເຊື່ອມ MT5",
-  "Equity includes open positions. The chart covers only the times shown. Your results can differ.": "ມູນຄ່າສຸດທິລວມກຳໄລຂາດທຶນຂອງລາຍການທີ່ເປີດຢູ່. ກຣາຟສະແດງສະເພາະໄລຍະທີ່ລະບຸ. ຜົນຂອງທ່ານອາດແຕກຕ່າງ."
+  "Equity includes open positions. The chart covers only the times shown. Your results can differ.": "ມູນຄ່າສຸດທິລວມກຳໄລຂາດທຶນຂອງລາຍການທີ່ເປີດຢູ່. ກຣາຟສະແດງສະເພາະໄລຍະທີ່ລະບຸ. ຜົນຂອງທ່ານອາດແຕກຕ່າງ.",
+  "Create account": "ສ້າງບັນຊີ",
+  "Member sign-in": "ເຂົ້າລະບົບສະມາຊິກ",
+  "Create an AI Arena account": "ສ້າງບັນຊີ AI Arena",
+  "Enter your AI Arena email. Use the link or 6-digit code we send you to sign in.": "ປ້ອນອີເມວທີ່ໃຊ້ສະໝັກ AI Arena ແລ້ວໃຊ້ລິ້ງ ຫຼື ລະຫັດ 6 ຕົວເລກທີ່ເຮົາສົ່ງໃຫ້ທາງອີເມວເພື່ອເຂົ້າລະບົບ",
+  "Verify your email to join for free. You can link an Exness account later.": "ຢືນຢັນອີເມວເພື່ອສະໝັກຟຣີ ທ່ານສາມາດເຊື່ອມບັນຊີ Exness ພາຍຫຼັງໄດ້",
+  "Email me a link and code": "ສົ່ງລິ້ງ ແລະ ລະຫັດທາງອີເມວ",
+  "No account was found for this email. Create a free account to continue.": "ບໍ່ພົບບັນຊີສຳລັບອີເມວນີ້ ສ້າງບັນຊີຟຣີເພື່ອສືບຕໍ່",
+  "Check access in Exness ↗": "ກວດສອບສິດໃນ Exness ↗",
+  "You can join AI Arena. This site has no Exness strategy available for new connections. No deposit is needed to check access.": "AI Arena ຍັງເປີດຮັບສະມາຊິກ ເວັບນີ້ຍັງບໍ່ມີກົນລະຍຸດ Exness ໃຫ້ເຊື່ອມຕໍ່ໃໝ່ ກວດສອບສິດໄດ້ໂດຍບໍ່ຕ້ອງຝາກເງິນ"
 }

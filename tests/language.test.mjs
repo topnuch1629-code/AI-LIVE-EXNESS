@@ -70,3 +70,22 @@ test('Sign-in mail uses each selected language and keeps the one-time code out o
   }
   assert.equal(subjects.size, 8)
 })
+
+test('Member entry is visible in both navigation layouts and covers sign-in, signup and broker access in every pack', async () => {
+  const html = readFileSync('public/index.html', 'utf8')
+  assert.equal((html.match(/data-member-entry href="#portal"/g) || []).length, 2)
+  assert.match(html, /id="memberLogin" aria-pressed="true"/)
+  assert.match(html, /id="memberJoin" aria-pressed="false"/)
+  assert.match(html, /id="copyStrategyBtn" class="btn gold" href="https:\/\/my\.exness\.com\/pa\/" target="_blank" rel="noopener noreferrer"/)
+  assert.match(html, /value="exness_copy" disabled/)
+  const entry = html.slice(html.indexOf('id="portalAuth"'), html.indexOf('id="portalMember"'))
+  for (const [, text] of entry.matchAll(/>([^<>]+)</g)) {
+    const key = text.trim().replaceAll('&amp;', '&')
+    if (key) assert.ok(Object.hasOwn(th, key), 'untranslated portal control: ' + key)
+  }
+  for (const page of ['follow', 'guide', 'th/guide', 'replay', 'th/replay', 'methodology', 'th/methodology']) {
+    const content = readFileSync('public/' + page + '.html', 'utf8')
+    assert.doesNotMatch(content, /href="[^"]*#demo"/)
+    assert.match(content, /href="[^"]*#portal"/)
+  }
+})

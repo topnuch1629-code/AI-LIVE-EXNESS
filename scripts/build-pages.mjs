@@ -137,7 +137,7 @@ function headerNav(lang, activeRoute, useWatchModal = false) {
   const logoHref = activeRoute === 'index' ? '#arena' : home
   return `<header><div class="wrap nav">
 <a href="${logoHref}" class="logo"><img alt="" width="40" height="33" src="/assets/mark.svg">AI Arena <em>Trades</em></a>
-<nav aria-label="${esc(navLabel)}"><a href="${homeHash('#arena')}"${cls('index')}>${th ? 'สนามแข่ง' : 'Arena'}</a><a href="${homeHash('#standings')}">${th ? 'ผลการแข่งขัน' : 'Results'}</a><a href="${homeHash('#demo')}">${th ? 'เริ่มต้น' : 'Get started'}</a><a href="${guide}"${cls('guide')}>${th ? 'คู่มือ' : 'Guide'}</a><a href="${replay}"${cls('replay')}>${th ? 'รีเพลย์' : 'Replay'}</a><a href="${methodology}"${cls('methodology')}>${th ? 'กติกาและวิธีคำนวณ' : 'Methodology'}</a><a href="${homeHash('#faq')}">${th ? 'คำถามที่พบบ่อย' : 'FAQ'}</a></nav>
+<nav aria-label="${esc(navLabel)}"><a href="${homeHash('#arena')}"${cls('index')}>${th ? 'สนามแข่ง' : 'Arena'}</a><a href="${homeHash('#standings')}">${th ? 'ผลการแข่งขัน' : 'Results'}</a><a href="${homeHash('#portal')}">${th ? 'เริ่มต้น' : 'Get started'}</a><a href="${guide}"${cls('guide')}>${th ? 'คู่มือ' : 'Guide'}</a><a href="${replay}"${cls('replay')}>${th ? 'รีเพลย์' : 'Replay'}</a><a href="${methodology}"${cls('methodology')}>${th ? 'กติกาและวิธีคำนวณ' : 'Methodology'}</a><a href="${homeHash('#faq')}">${th ? 'คำถามที่พบบ่อย' : 'FAQ'}</a></nav>
 <div class="tools"><div class="langs" role="group" aria-label="${esc(langLabel)}"><button type="button" data-lang="th" lang="th" aria-pressed="${th}">ไทย</button><button type="button" data-lang="en" lang="en" aria-pressed="${!th}">EN</button></div>${watchControl}
 </div></div></header>`
 }
@@ -447,7 +447,7 @@ function buildGuide(lang) {
     jsonLd
   })
 
-  const homeDemo = `${routePath('index', lang)}?utm_source=guide#demo`
+  const homeDemo = `${routePath('index', lang)}?utm_source=guide#portal`
   const mode1Sample = [
     '[Mode 1 · Read-Only Analysis]',
     'Symbol: XAUUSD  |  Timeframe: M5  |  Closed candles analyzed: 30',
@@ -464,8 +464,8 @@ ${headerNav(lang, 'guide', false)}
 <section class="guideHero">
 <div class="kicker"><b></b> ${th ? 'คู่มือความรู้และการตั้งค่าทางเทคนิค' : 'Educational guide &amp; technical setup'}</div>
 <h1>${th ? 'คู่มือเทรดด้วย AI <span>บน MT5</span>' : 'AI Trading <span>MT5 Guide</span>'}</h1>
-<p>${th ? 'เข้าใจวิธีคำนวณกำไรขาดทุนสุทธิหลังหักค่า API ของสนามแข่ง AI 4 ทีมตลอด 24 ชม. พร้อมขั้นตอนตั้งค่าชุดเริ่มต้น Gemini MT5 บน Windows' : 'Understand how the 24/7 four-AI trading benchmark calculates Net P&amp;L after API token costs, and follow the local setup checklist for the Gemini MT5 starter kit on Windows.'}</p>
-<div class="cta"><a class="btn gold" href="${homeDemo}" data-cta="guide">${th ? 'ดาวน์โหลดชุดเริ่มต้น Gemini' : 'Get the Gemini starter kit'}</a><a class="btn ghost" href="${youtube.liveUrl}" target="_blank" rel="noopener">${th ? 'ดูไลฟ์สดบน YouTube' : 'Watch live on YouTube'}</a><a class="btn ghost" href="${routePath('replay', lang)}">${th ? 'ทดลองดูตัวอย่าง Replay แบบโต้ตอบ' : 'Explore the interactive Replay preview'}</a></div>
+<p>${th ? 'คู่มือนี้อธิบายผลการทดลองและชุดเริ่มต้น Gemini รุ่นเดิม หากต้องการใช้ระบบคัดลอก MT5 รุ่นปัจจุบันหรือลงชื่อรอ VPS ให้เข้าหน้าสมาชิก' : 'This guide explains the demo results and the older Gemini starter kit. For the current MT5 copier and VPS waitlist, use the member portal.'}</p>
+<div class="cta"><a class="btn gold" href="${homeDemo}" data-cta="guide">${th ? 'เข้าสู่หน้าสมาชิก' : 'Open member portal'}</a><a class="btn ghost" href="${youtube.liveUrl}" target="_blank" rel="noopener">${th ? 'ดูไลฟ์สดบน YouTube' : 'Watch live on YouTube'}</a><a class="btn ghost" href="${routePath('replay', lang)}">${th ? 'ทดลองดูตัวอย่าง Replay แบบโต้ตอบ' : 'Explore the interactive Replay preview'}</a></div>
 <p class="note">${th ? 'เพื่อการศึกษาและวิจัยเท่านั้น ผลจากบัญชีจำลองไม่รับประกันผลตอบแทน การเทรด CFD ด้วยเลเวอเรจมีความเสี่ยงสูง' : 'Research and education only. Simulated results do not predict returns. Trading leveraged CFDs carries high risk.'}</p>
 </section>
 

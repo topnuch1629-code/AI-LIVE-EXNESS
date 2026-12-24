@@ -359,5 +359,14 @@ export default {
   "Already registered with Exness? Sign in here to link your MT5 number. Never share your trading password.": "Exness에 이미 가입하셨나요? 여기에서 로그인해 MT5 번호를 연결하세요. 거래 비밀번호를 공유하지 마세요.",
   "Exness opens in a new tab. Open a Cent account through our referral link, then return here to link MT5.": "새 탭에서 Exness가 열립니다. 추천 링크로 센트 계좌를 개설한 후 여기로 돌아와 MT5를 연결하세요.",
   "Already registered? Link MT5": "이미 가입했다면 MT5 연결",
-  "Equity includes open positions. The chart covers only the times shown. Your results can differ.": "순자산은 열린 포지션의 손익을 포함합니다. 차트는 표시된 시간 범위만 보여 줍니다. 개인별 결과는 다를 수 있습니다."
+  "Equity includes open positions. The chart covers only the times shown. Your results can differ.": "순자산은 열린 포지션의 손익을 포함합니다. 차트는 표시된 시간 범위만 보여 줍니다. 개인별 결과는 다를 수 있습니다.",
+  "Create account": "회원가입",
+  "Member sign-in": "회원 로그인",
+  "Create an AI Arena account": "AI Arena 계정 만들기",
+  "Enter your AI Arena email. Use the link or 6-digit code we send you to sign in.": "AI Arena에 가입한 이메일 주소를 입력하세요. 이메일로 받은 링크나 6자리 코드로 로그인할 수 있습니다.",
+  "Verify your email to join for free. You can link an Exness account later.": "이메일을 인증하면 무료로 가입할 수 있습니다. Exness 계정은 나중에 연결해도 됩니다.",
+  "Email me a link and code": "이메일로 링크와 코드 받기",
+  "No account was found for this email. Create a free account to continue.": "이 이메일로 가입된 계정이 없습니다. 계속하려면 무료로 가입하세요.",
+  "Check access in Exness ↗": "Exness에서 이용 권한 확인 ↗",
+  "You can join AI Arena. This site has no Exness strategy available for new connections. No deposit is needed to check access.": "AI Arena에는 가입할 수 있습니다. 현재 이 사이트에서 새로 연결할 수 있는 Exness 전략은 없습니다. 입금 없이 이용 권한을 확인할 수 있습니다."
 }

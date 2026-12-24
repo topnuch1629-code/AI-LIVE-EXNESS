@@ -523,3 +523,53 @@ html:root .hero .resultsLead{max-width:43%;font-size:clamp(15px,1.2vw,18px);line
 .capitalHypothetical dt{color:#dfcaff}
 @media(max-width:1000px){.exampleCapital{grid-template-columns:1fr;gap:20px;padding:22px}.exampleCapital p{max-width:none}}
 @media(max-width:600px){.exampleCapital{padding:18px;gap:15px;margin-bottom:30px}.exampleCapital dl{grid-template-columns:1fr}.exampleCapital dl>div{padding:13px 15px;gap:4px}}
+
+/* Keep the portal reachable when the desktop navigation collapses. */
+.mobileLogin{display:none}
+@media(max-width:1250px){
+  html:not([lang=en],[lang=th]) .mobileLogin{display:inline-flex}
+}
+@media(max-width:1030px){.mobileLogin{display:inline-flex}}
+.mobileLogin{align-items:center;justify-content:center;min-height:40px;padding:5px 11px;border:1px solid #826735;border-radius:9px;font-size:14px;font-weight:800;color:var(--gold);text-align:center;line-height:1.35}
+.mobileLogin:hover{background:#322819}
+@media(max-width:590px){
+  .nav:has(.mobileLogin) .topWatch{flex:none;width:34px;padding:0}
+  .mobileLogin{padding-inline:9px;font-size:13px}
+  .nav:has(.mobileLogin) .tools{gap:7px}
+  .nav:has(.mobileLogin) #languageSelect{max-width:23vw}
+}
+@media(max-width:430px){
+  .nav:has(.mobileLogin) .logo img{display:none}
+  .nav:has(.mobileLogin) .logo{font-size:20px}
+  .mobileLogin{font-size:13px;padding-inline:8px}
+}
+@media(max-width:380px){
+  .nav:has(.mobileLogin) .logo{font-size:17px}
+  .nav:has(.mobileLogin) .tools{gap:5px}
+  .mobileLogin{font-size:12px;padding-inline:5px}
+}
+.entryMode{display:inline-flex;width:100%;max-width:405px;margin-bottom:17px;padding:5px;gap:4px;background:#080f1beb;border:1px solid #364f69;border-radius:12px}
+.entryMode button{flex:1;min-width:0;padding:8px 6px;min-height:44px;border-radius:8px;font-size:15px;font-weight:800;color:#c4d2e6;line-height:1.4}
+.entryMode button[aria-pressed=true]{background:#213e55;color:var(--sky);box-shadow:inset 0 0 0 1px #45798d}
+.entryMode button[aria-pressed=false]:hover{color:white;background:#192838}
+#portalAuth .portalHeader h3{margin-top:0}
+#portalAuth .portalHeader p{font-size:16px;line-height:1.65}
+#portalAuth .portalHeader p:empty{display:none}
+#portalAuth .authSteps{min-width:0}
+#portalAuth .portalForm{margin-top:0}
+@media(max-width:740px){
+  .entryMode{display:flex;margin-bottom:14px;max-width:none}
+  #portalAuth .portalHeader p{font-size:14px}
+}
+
+/* Older technical guides still link here from search results. */
+.guideMain{overflow-wrap:anywhere;padding-block:32px}
+.guideMain :is(.guideSection,.guideHero){margin-bottom:34px}
+.guideMain :is(h1,h2,p,.cta,pre){margin-block:14px}
+.guideMain .cta{flex-wrap:wrap}
+.guideMain .cta .btn{max-width:100%;padding-block:10px}
+.guideMain :is(.guideTableWrap,pre){overflow:auto;max-width:100%}
+.guideMain pre{padding:14px;background:#0f1928;white-space:pre-wrap}
+.guideTable{border-collapse:collapse;width:100%}
+.guideTable :is(th,td){padding:12px;text-align:left;border-bottom:1px solid var(--line)}
+.guideMain .panel{padding:15px}
