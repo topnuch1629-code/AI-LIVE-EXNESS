@@ -1069,3 +1069,58 @@ test('Late confirmation cannot revive stale or closed opens. Existing exits are 
   await ingest(4, {event:'CLOSE',demo_position_id:432})
   assert.deepEqual(await poll(), [2,4])
 })
+
+for (const channel of ['code', 'link']) {
+  test(`Member sign-in by ${channel} requires email proof, never registers, and preserves opt-ins`, async () => {
+    const repo = createMemoryRepo()
+    const { env, publicKey } = makeEnv()
+    const { send } = makeMockSend(publicKey)
+    const ctx = { ip: '198.51.100.5' }
+    const deps = { repo, env, send, now: NOW }
+    const email = 'returning@example.invalid'
+    const post = (path, data) => handleAuth(new Request(BASE + '/api/auth/' + path, {
+      method: 'POST', headers: { origin: BASE, 'content-type': 'application/json' },
+      body: JSON.stringify({ email, ...data }),
+    }), ctx, deps)
+    const request = (intent) => post('request', { intent, terms_accepted: true,
+      newsletter_opt_in: intent === 'join', marketing_opt_in: intent !== 'join', lang: 'th' })
+    const redeem = proof => channel === 'code'
+      ? post('verify', { code: proof.test_otp, intent: 'join' })
+      : handleAuth(new Request(proof.test_magic_url), ctx, deps)
+    assert.equal((await post('request', { intent: 'sign_in' })).status, 400)
+    assert.equal((await request('unsupported')).status, 400)
+    const unknown = await (await request('sign_in')).json()
+    assert.equal(unknown.sent, true)
+    assert.equal(repo._debug.members.length, 0)
+    const result = await redeem(unknown)
+    if (channel === 'code') {
+      assert.equal(result.status, 409)
+      assert.equal((await result.json()).error, 'member_missing')
+    } else {
+      assert.equal(result.status, 303)
+      assert.equal(result.headers.get('location'), '/?auth=member_missing&lang=th#portal')
+    }
+    assert.equal(result.headers.has('set-cookie'), false)
+    assert.equal(repo._debug.members.length, 0)
+    assert.equal(repo._debug.consentEvents.length, 0)
+    const registration = await (await request('join')).json()
+    assert.ok((await redeem(registration)).headers.has('set-cookie'))
+    const id = repo._debug.members[0].id
+    const existing = await (await request('sign_in')).json()
+    assert.equal(existing.sent, unknown.sent)
+    assert.deepEqual(Object.keys(existing), Object.keys(unknown))
+    const [one, two] = await Promise.all([redeem(existing), redeem(existing)])
+    assert.equal([one, two].filter(r => r.headers.has('set-cookie')).length, 1)
+    assert.equal(repo._debug.members.length, 1)
+    assert.equal(repo._debug.members[0].id, id)
+    for (const row of [repo._debug.members[0], repo._debug.consentEvents.at(-1)]) {
+      assert.equal(row.newsletter_opt_in, true)
+      assert.equal(row.marketing_opt_in, false)
+    }
+    assert.equal(repo._debug.consentEvents.length, 2)
+    const pending = await (await request('sign_in')).json()
+    await repo.deleteMember(id)
+    assert.equal((await redeem(pending)).headers.has('set-cookie'), false)
+    assert.equal(repo._debug.members.length, 0)
+  })
+}

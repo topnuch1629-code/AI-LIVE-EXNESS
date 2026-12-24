@@ -359,5 +359,14 @@ export default {
   "Already registered with Exness? Sign in here to link your MT5 number. Never share your trading password.": "สมัคร Exness แล้วใช่ไหม เข้าสู่ระบบที่นี่เพื่อผูกเลขบัญชี MT5 เก็บรหัสผ่านเทรดไว้กับตัวคุณเท่านั้น",
   "Exness opens in a new tab. Open a Cent account through our referral link, then return here to link MT5.": "Exness จะเปิดในแท็บใหม่ เมื่อเปิดบัญชี Cent ผ่านลิงก์แนะนำแล้ว ให้กลับมาผูก MT5 ที่นี่",
   "Already registered? Link MT5": "สมัครแล้ว ผูกบัญชี MT5 ที่นี่",
-  "Equity includes open positions. The chart covers only the times shown. Your results can differ.": "มูลค่าสุทธิรวมกำไรขาดทุนของออร์เดอร์ที่ยังเปิดอยู่ กราฟแสดงเฉพาะช่วงเวลาที่ระบุ ผลในบัญชีของคุณอาจต่างออกไป"
+  "Equity includes open positions. The chart covers only the times shown. Your results can differ.": "มูลค่าสุทธิรวมกำไรขาดทุนของออร์เดอร์ที่ยังเปิดอยู่ กราฟแสดงเฉพาะช่วงเวลาที่ระบุ ผลในบัญชีของคุณอาจต่างออกไป",
+  "Create account": "สร้างบัญชี",
+  "Member sign-in": "เข้าสู่ระบบสมาชิก",
+  "Create an AI Arena account": "สร้างบัญชี AI Arena",
+  "Enter your AI Arena email. Use the link or 6-digit code we send you to sign in.": "กรอกอีเมลที่ใช้สมัคร AI Arena แล้วใช้ลิงก์หรือรหัส 6 หลักที่เราส่งให้ทางอีเมลเพื่อเข้าสู่ระบบ",
+  "Verify your email to join for free. You can link an Exness account later.": "ยืนยันอีเมลเพื่อสมัครสมาชิกฟรี คุณผูกบัญชี Exness ภายหลังได้",
+  "Email me a link and code": "ส่งลิงก์และรหัสทางอีเมล",
+  "No account was found for this email. Create a free account to continue.": "ยังไม่มีบัญชีสำหรับอีเมลนี้ สร้างบัญชีฟรีเพื่อดำเนินการต่อ",
+  "Check access in Exness ↗": "ตรวจสิทธิ์ใน Exness ↗",
+  "You can join AI Arena. This site has no Exness strategy available for new connections. No deposit is needed to check access.": "AI Arena ยังเปิดรับสมาชิก แต่ยังไม่มีกลยุทธ์ Exness ให้เชื่อมต่อใหม่ผ่านเว็บนี้ ตรวจสิทธิ์ได้โดยไม่ต้องฝากเงิน"
 }

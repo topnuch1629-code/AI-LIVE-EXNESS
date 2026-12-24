@@ -11,8 +11,8 @@
 <meta property="og:image" content="https://ai-arena.live/assets/arena.webp">
 <link rel="icon" href="/assets/mark.svg">
 <link rel="preload" href="/assets/type/display.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/styles.css?v=2.6.1">
-<script type="module" src="/js/app.mjs?v=2.6.1"></script>
+<link rel="stylesheet" href="/styles.css?v=2.7.0">
+<script type="module" src="/js/app.mjs?v=2.7.0"></script>
 </head>
 <body>
 <svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" width="0" height="0" class="sprite"><defs>
@@ -30,7 +30,7 @@
   <a href="#live-feed">See Live Results</a>
   <a href="#standings">Standings</a>
   <a href="#systems">Copy methods</a>
-  <a href="#portal">Member Portal</a>
+  <a data-member-entry href="#portal">Sign in</a>
   <a href="#faq">FAQ</a>
 </nav>
 <div class="tools">
@@ -38,6 +38,7 @@
     <button type="button" data-lang="th" lang="th">ไทย</button>
     <button type="button" data-lang="en" lang="en">EN</button>
   </div>
+  <a class="mobileLogin" data-member-entry href="#portal">Sign in</a>
   <button class="btn topWatch watch" aria-label="Watch Live (YouTube)"><svg><use href="#play"/></svg> <span>Watch Live</span></button>
 </div></div></header>
 
@@ -71,7 +72,7 @@
     </section>
     <div class="cta" id="register-exness">
       <button type="button" class="btn gold" id="heroRegister" aria-haspopup="dialog" aria-describedby="heroRisk" disabled>Register with Exness <svg><use href="#out"/></svg></button>
-      <a class="btn ghost" id="heroMember" href="#portal"><span>Link MT5</span> <svg><use href="#right"/></svg></a>
+      <a class="btn ghost" id="heroMember" href="#portal"><span>Sign in</span> <svg><use href="#right"/></svg></a>
     </div>
     <div class="fine" id="heroRisk">18+ · We may earn a referral commission. You can lose money. Past results do not guarantee profits.</div>
     <p id="registrationNotice" hidden>Registration link is being configured.</p>
@@ -196,7 +197,7 @@
         <li>A website account does not activate copying</li>
       </ul>
       <div class="optionActions">
-        <a id="copyStrategyBtn" class="btn ghost" aria-disabled="true">Exness Copy Trade</a>
+        <a id="copyStrategyBtn" class="btn gold" href="https://my.exness.com/pa/" target="_blank" rel="noopener noreferrer">Check access in Exness ↗</a>
         <p class="tiny" id="copyStrategyNote">Checking strategy availability…</p>
       </div>
     </article>
@@ -255,21 +256,24 @@
   </div>
   <div class="panel portalCard" id="portalAuth">
     <div class="portalHeader">
-      <span class="badge goldBadge">Exness Cent · MT5</span>
-      <h3>Join or sign in with email</h3>
-      <p>Already registered with Exness? Sign in here to link your MT5 number. Never share your trading password.</p>
+      <div class="entryMode" role="group" aria-label="Member Portal">
+        <button type="button" id="memberLogin" aria-pressed="true" aria-controls="otpRequestForm">Sign in</button>
+        <button type="button" id="memberJoin" aria-pressed="false" aria-controls="otpRequestForm">Create account</button>
+      </div>
+      <h3 id="entryTitle">Member sign-in</h3>
+      <p id="entryHelp">Enter your AI Arena email. Use the link or 6-digit code we send you to sign in.</p>
       <p id="otpRequestMsg" role="status"></p>
     </div>
     <div class="authSteps">
-      <form id="otpRequestForm" class="portalForm">
+      <form id="otpRequestForm" class="portalForm" aria-labelledby="entryTitle">
         <label class="field">Email address
           <input type="email" name="email" autocomplete="email" placeholder="you@example.com" required>
         </label>
         <a id="termsLink" class="termsLink" href="/terms.html#en" target="_blank" rel="noopener">Terms &amp; risks</a>
         <label class="checkRow"><input type="checkbox" name="terms" required> <span>I accept the Terms, Risk Warning &amp; IB Disclosure (v2026-12-v1).</span></label>
-        <label class="checkRow"><input type="checkbox" name="newsletter"> <span>Receive arena updates (optional).</span></label>
-        <label class="checkRow"><input type="checkbox" name="marketing"> <span>Receive promotions &amp; new offers (optional).</span></label>
-        <button type="submit" class="btn gold" id="otpSendBtn">Send Magic Link &amp; OTP <svg><use href="#right"/></svg></button>
+        <label class="checkRow" data-join-only hidden><input type="checkbox" name="newsletter" disabled> <span>Receive arena updates (optional).</span></label>
+        <label class="checkRow" data-join-only hidden><input type="checkbox" name="marketing" disabled> <span>Receive promotions &amp; new offers (optional).</span></label>
+        <button type="submit" class="btn gold" id="otpSendBtn">Email me a link and code <svg><use href="#right"/></svg></button>
         <button type="button" class="authSwitch" id="haveCode" aria-controls="otpVerifyForm">I already have a code</button>
       </form>
 
@@ -429,7 +433,7 @@
       <button class="btn gold" id="registerBtn" disabled>Open Exness <svg><use href="#out"/></svg></button>
     </form>
   </div>
-  <a class="footlink" id="registeredLink" href="#portal">Already registered? Link MT5</a>
+  <a class="footlink" id="registeredLink" href="#portal">Member Portal</a>
   <div id="accessError" hidden><p id="reason" role="status">Registration link is being configured.</p></div>
 </dialog>
 

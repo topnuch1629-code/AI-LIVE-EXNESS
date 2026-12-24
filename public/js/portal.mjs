@@ -1,5 +1,5 @@
 import { escapeHtml } from './core.mjs'
-import { t, currentLang } from './language.mjs?v=2.6.1'
+import { t, currentLang } from './language.mjs?v=2.7.0'
 
 const $ = selector => document.querySelector(selector)
 
@@ -81,13 +81,13 @@ export function renderConnection(cfg, accounts) {
   select.querySelector('[value="exness_copy"]').disabled = !available
   if (!available) select.value = 'mt5_vps_ea'
   const copy = $('#copyStrategyBtn')
-  copy.setAttribute('aria-disabled', String(!available))
-  if (available) copy.href = '#portal'
-  else copy.removeAttribute('href')
-  copy.textContent = available ? t('Select Exness Copy Trade', 'เลือก Exness Copy Trade') : t('Closed to new members', 'ปิดรับสมาชิกใหม่')
+  // Checking the broker's Personal Area does not grant access to a strategy.
+  copy.href = available ? '#portal' : 'https://my.exness.com/pa/'
+  copy.target = available ? '_self' : '_blank'
+  copy.textContent = available ? t('Select Exness Copy Trade') : t('Check access in Exness ↗')
   $('#copyStrategyNote').textContent = available
     ? t('Approved members can open the strategy in their portal.', 'สมาชิกที่ยืนยันสิทธิ์แล้วเปิดลิงก์กลยุทธ์ได้ในหน้าสมาชิก')
-    : t('Do not register or deposit for this option.', 'ไม่ต้องสมัครหรือฝากเงินสำหรับตัวเลือกนี้')
+    : t('You can join AI Arena. This site has no Exness strategy available for new connections. No deposit is needed to check access.')
   const useEa = accounts.some(a => a.ea_allowed)
   const useStrategy = !!cfg.copyStrategyUrl && accounts.some(a => a.approved && a.service_path === 'exness_copy')
   const strategy = $('#openStrategy')

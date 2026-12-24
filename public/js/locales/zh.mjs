@@ -359,5 +359,14 @@ export default {
   "Already registered with Exness? Sign in here to link your MT5 number. Never share your trading password.": "已在 Exness 注册？请登录并绑定 MT5 账号。切勿透露交易密码。",
   "Exness opens in a new tab. Open a Cent account through our referral link, then return here to link MT5.": "Exness 将在新标签页中打开。通过我们的推荐链接开设美分账户后，返回此处关联 MT5。",
   "Already registered? Link MT5": "已注册？绑定 MT5",
-  "Equity includes open positions. The chart covers only the times shown. Your results can differ.": "净值包含未平仓盈亏。图表仅显示标注的时段。您的结果可能不同。"
+  "Equity includes open positions. The chart covers only the times shown. Your results can differ.": "净值包含未平仓盈亏。图表仅显示标注的时段。您的结果可能不同。",
+  "Create account": "创建账号",
+  "Member sign-in": "会员登录",
+  "Create an AI Arena account": "创建 AI Arena 账号",
+  "Enter your AI Arena email. Use the link or 6-digit code we send you to sign in.": "请输入注册 AI Arena 时使用的邮箱，使用我们发送的链接或 6 位验证码登录。",
+  "Verify your email to join for free. You can link an Exness account later.": "验证邮箱即可免费注册，之后可以绑定 Exness 账户。",
+  "Email me a link and code": "发送登录链接和验证码",
+  "No account was found for this email. Create a free account to continue.": "该邮箱尚未注册。请免费创建账号后继续。",
+  "Check access in Exness ↗": "前往 Exness 查看权限 ↗",
+  "You can join AI Arena. This site has no Exness strategy available for new connections. No deposit is needed to check access.": "AI Arena 仍可注册。本站目前没有可供新用户连接的 Exness 策略。查看权限无需入金。"
 }

@@ -46,6 +46,19 @@ async function createMemberSession({ repo, cfg, member, urlObj, now }) {
   return buildSessionCookie(urlObj, rawSid, SESSION_DAYS * 86400)
 }
 
+// The request fixes the intent. Reveal membership only after single-use proof of email ownership.
+async function verifiedMember(repo, otp, method, nowIso) {
+  const acceptance = { email: otp.email, termsVersion: otp.terms_version, nowIso }
+  if (otp.signup_method === 'member_login') return repo.acceptMemberLogin(acceptance)
+  return repo.upsertMember({
+    ...acceptance,
+    signupMethod: method,
+    termsAccepted: true,
+    newsletterOptIn: otp.newsletter_opt_in,
+    marketingOptIn: otp.marketing_opt_in,
+  })
+}
+
 export async function handleAuth(req, ctx = {}, { repo = getRepo(), env, send = fetch, now = Date.now() } = {}) {
   const cfg = getConfig(env)
   if (!cfg.sessionReady) return errJson('Session key not configured', 503, 'not_configured')
@@ -116,14 +129,9 @@ export async function handleAuth(req, ctx = {}, { repo = getRepo(), env, send = 
     if (!await repo.consumeOtp(otpRow.id, nowIso)) {
       return new Response(null, { status: 303, headers: { ...PRIVATE_HEADERS, Location: portal('expired') } })
     }
-    const member = await repo.upsertMember({
-      email: otpRow.email,
-      signupMethod: 'magic_link',
-      termsAccepted: true,
-      newsletterOptIn: otpRow.newsletter_opt_in,
-      marketingOptIn: otpRow.marketing_opt_in,
-      termsVersion: otpRow.terms_version,
-      nowIso,
+    const member = await verifiedMember(repo, otpRow, 'magic_link', nowIso)
+    if (!member) return new Response(null, {
+      status: 303, headers: { ...PRIVATE_HEADERS, Location: portal('member_missing') },
     })
     await repo.recordConsentEvent({
       memberId: member.id,
@@ -160,6 +168,9 @@ export async function handleAuth(req, ctx = {}, { repo = getRepo(), env, send = 
 
   if (path === '/api/auth/request') {
     const email = normalizeEmail(body.email)
+    if (body.intent !== undefined && !['sign_in', 'join'].includes(body.intent)) {
+      return errJson('Invalid sign-in intent', 400, 'invalid_intent')
+    }
     const termsAccepted = body.terms_accepted === true
     const newsletterOptIn = body.newsletter_opt_in === true
     const marketingOptIn = body.marketing_opt_in === true
@@ -190,7 +201,7 @@ export async function handleAuth(req, ctx = {}, { repo = getRepo(), env, send = 
       email,
       codeHash,
       tokenHash,
-      signupMethod: 'email_otp',
+      signupMethod: body.intent === 'sign_in' ? 'member_login' : 'email_otp',
       newsletterOptIn,
       marketingOptIn,
       termsVersion: cfg.termsVersion,
@@ -233,15 +244,8 @@ export async function handleAuth(req, ctx = {}, { repo = getRepo(), env, send = 
     }
 
     if (!await repo.consumeOtp(otpRow.id, nowIso)) return errJson('Code already used or expired', 401, 'otp_invalid')
-    const member = await repo.upsertMember({
-      email,
-      signupMethod: 'email_otp',
-      termsAccepted: true,
-      newsletterOptIn: otpRow.newsletter_opt_in,
-      marketingOptIn: otpRow.marketing_opt_in,
-      termsVersion: otpRow.terms_version,
-      nowIso,
-    })
+    const member = await verifiedMember(repo, otpRow, 'email_otp', nowIso)
+    if (!member) return errJson('No membership for this email', 409, 'member_missing')
     await repo.recordConsentEvent({
       memberId: member.id,
       email: member.email,
