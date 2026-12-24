@@ -34,6 +34,14 @@ The page clears the callback URL, keeps the session token in memory, and locks a
 
 ## Conversion metrics
 
+### Website campaigns
+
+Use the [seven site-first links](promotion-links.md). Only a known source selects a campaign. An untagged new tab, an unknown source or repeated source fields default to Website. Within a tab the last explicit channel survives language switches, internal guide/replay links and reloads when session storage is available. Older yt-desc links map to YouTube Live. The email login flow carries a validated source to the portal even in a new tab.
+
+The registration handler validates the existing EXNESS_PARTNER_URL, reads its partner code and builds the campaign URL on the fixed Exness host one.exnessonelink.com. It adds the selected campaign and a fresh clickid. Never use campaign metadata as eligibility evidence. Check the Exness campaign report for real conversions separately. No new database column or environment setting is required.
+
+### Historical metrics for the previous release
+
 The partner function records privacy-safe daily aggregate counters in a dedicated Netlify Blobs store named `arena-metrics-v1` (strong consistency). Each UTC day uses a single blob keyed as `daily/YYYY-MM-DD`, updated with a bounded 3-attempt conditional write (`onlyIfNew` / `onlyIfMatch`) loop. Metrics writes and reads fail open so storage errors or contention never block visitor registration, verification, or kit downloads.
 
 - **Zero PII**: `arena-metrics-v1` stores only aggregate integer counts. It never stores IP addresses, trading account numbers, session IDs, emails, request identifiers, or raw query parameter strings.

@@ -1,5 +1,7 @@
 # AI LIVE EXNESS
 
+**ลิงก์สำหรับทีมคอนเทนต์และ AI Agent** เลือก[ลิงก์เข้าเว็บตามช่องทางเผยแพร่ทั้ง 7 ช่องทาง](docs/promotion-links.md) สำหรับทุกโพสต์ โฆษณา คลิป และ QR Code · [CSV สำหรับระบบอัตโนมัติ](docs/promotion-links.csv)
+
 **เริ่มต้นสำหรับ AI Agent** อ่าน [Master Prompt ฉบับเต็ม](MASTER_PROMPT.md) และ [แนวทางร่วมพัฒนา](AGENTS.md) ก่อนเริ่มงาน ใช้โจทย์จากเจ้าของโครงการหรือ GitHub Issue ที่ได้รับมอบหมาย
 
 **AI contributors** Read the [Master Prompt in Thai](MASTER_PROMPT.md) and [contributor notes](AGENTS.md) before working on an issue.

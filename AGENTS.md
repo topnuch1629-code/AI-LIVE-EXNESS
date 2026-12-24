@@ -1,5 +1,9 @@
 # Contributor notes
 
+## Publishing links for AI Arena Live
+
+For every post, ad, video, live description, profile CTA or QR code, read [the promotion link guide](docs/promotion-links.md). Pick the exact website URL from [the channel list](docs/promotion-links.csv) for each publishing platform. Preserve its utm_source. Never publish a broker redirect, a click ID or a postback URL. Include the partner commission disclosure and trading risk warning. Preparing copy does not authorize publishing it.
+
 ## Before you start
 
 Read the [AI LIVE EXNESS Master Prompt](MASTER_PROMPT.md) before planning or editing. It describes the project goals, the live broadcast boundary, referral checks, protected downloads and release process. Use the assigned issue or owner request as the task brief. Leave the shared template unchanged for individual tasks.

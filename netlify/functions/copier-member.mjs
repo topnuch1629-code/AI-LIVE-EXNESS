@@ -1,3 +1,4 @@
+import { campaignIds, campaignSource } from '../../public/js/campaigns.mjs'
 import { sourceReady } from '../lib/member-signals.mjs'
 import { canUseEa, serializeAccount, serviceBlock } from '../lib/access.mjs'
 import { notifyAdminTelegram } from '../lib/telegram.mjs'
@@ -33,15 +34,19 @@ export async function handleCopierMember(req, ctx = {}, { repo = getRepo(), env,
   // Public IB handoff (records click_id linked to member if signed in)
   if (path === '/api/register') {
     if (!cfg.partnerConfigured) return errJson('Partner link not configured', 503, 'not_configured')
+    let source
     let eligible = ''
     let servicePath = 'mt5_vps_ea'
     const ct = (req.headers.get('content-type') || '').toLowerCase()
     if (ct.includes('application/json')) {
       const b = await readJsonLimited(req, 4096)
-      eligible = b.eligible === true || b.eligible === 'yes' ? 'yes' : ''
-      if (b.service_path === 'exness_copy') servicePath = 'exness_copy'
+      source = campaignSource(b?.utm_source)
+      eligible = b?.eligible === true || b?.eligible === 'yes' ? 'yes' : ''
+      if (b?.service_path === 'exness_copy') servicePath = 'exness_copy'
     } else {
       const form = await req.formData()
+      const tags = form.getAll('utm_source')
+      if (tags.length === 1) source = campaignSource(tags[0])
       eligible = String(form.get('eligible') || '')
       if (form.get('service_path') === 'exness_copy') servicePath = 'exness_copy'
     }
@@ -60,7 +65,10 @@ export async function handleCopierMember(req, ctx = {}, { repo = getRepo(), env,
       nowIso,
     })
 
-    const target = new URL(cfg.partnerUrl)
+    // Use the exact campaign link format issued by Exness. partnerConfigured
+    // already validated the IB code. Never forward a client URL, ID or extra parameters.
+    const target = new URL(`https://one.exnessonelink.com/a/${cfg.partnerCode}/`)
+    target.searchParams.set('campaign', campaignIds[source || 'website'])
     target.searchParams.set('clickid', clickId)
 
     return new Response(null, {
