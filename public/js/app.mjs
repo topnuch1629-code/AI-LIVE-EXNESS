@@ -1,3 +1,4 @@
+import { landingSource } from './campaigns.mjs?v=2.9.0'
 import { cash, current, escapeHtml, teams } from './core.mjs'
 import { currentLang, startLanguage, t } from './language.mjs?v=2.7.0'
 import { renderJourney, renderConnection, accountCard, friendlyError } from './portal.mjs?v=2.7.0'
@@ -6,6 +7,8 @@ import { liveResult, equityWindow, plotEquity, freshnessMs, capitalExample, capi
 
 const $ = (s) => document.querySelector(s)
 const $$ = (s) => document.querySelectorAll(s)
+const referralSource = landingSource(location.search, window)
+$('#handoffSource').value = referralSource
 const mark = (name) => `<img alt="" width="32" height="32" src="/assets/team-${encodeURIComponent(name)}.png">`
 
 $('#hosts').innerHTML = Object.keys(teams)
@@ -745,6 +748,7 @@ $('#otpRequestForm').onsubmit = async (e) => {
       body: JSON.stringify({
         email,
         intent: entryMode,
+        utm_source: referralSource,
         terms_accepted: f.get('terms') === 'on',
         newsletter_opt_in: f.get('newsletter') === 'on',
         marketing_opt_in: f.get('marketing') === 'on',

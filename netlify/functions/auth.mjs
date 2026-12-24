@@ -1,3 +1,4 @@
+import { campaignSource } from '../../public/js/campaigns.mjs'
 import { supported } from '../../public/js/locale-config.mjs'
 import { isApproved, serializeAccount } from '../lib/access.mjs'
 import { getRepo } from '../lib/db.mjs'
@@ -115,6 +116,9 @@ export async function handleAuth(req, ctx = {}, { repo = getRepo(), env, send = 
       const params = new URLSearchParams()
       if (reason) params.set('auth', reason)
       if (lang) params.set('lang', lang)
+      const tags = url.searchParams.getAll('utm_source')
+      const source = tags.length === 1 && campaignSource(tags[0])
+      if (source) params.set('utm_source', source)
       return '/' + (params.size ? '?' + params.toString() : '') + '#portal'
     }
     const rawTok = (url.searchParams.get('token') || '').trim()
@@ -195,7 +199,10 @@ export async function handleAuth(req, ctx = {}, { repo = getRepo(), env, send = 
     const rawMagic = randomToken(28)
     const codeHash = hmacHex(cfg.sessionKey, `code:${email}:${otpCode}`)
     const tokenHash = sha256Hex(rawMagic)
-    const magicUrl = `${url.origin}/api/auth/magic?token=${encodeURIComponent(rawMagic)}&lang=${lang}`
+    const params = new URLSearchParams({ token: rawMagic, lang })
+    const source = campaignSource(body.utm_source)
+    if (source) params.set('utm_source', source)
+    const magicUrl = `${url.origin}/api/auth/magic?${params}`
 
     await repo.createOtp({
       email,

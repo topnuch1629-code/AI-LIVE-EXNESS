@@ -4,12 +4,13 @@ Channel [AI Trading Arena](https://www.youtube.com/channel/UC7IaMxOwBeU3-cH1epua
 
 The YouTube channel name is AI Trading Arena. AI Arena Trades is the program and website name. The website uses a click-to-load YouTube player in public/js/app.mjs and a direct fallback link in public/index.html. Keep both video IDs in sync when the broadcast changes. Never place a stream key or YouTube OAuth token in these files. The broadcast source bundle is stored separately with the project owner.
 
-Profile link title — Gemini MT5 Starter Kit
+## Links for new material
 
-Profile destination — https://ai-arena.live/?utm_source=yt-desc
+Use [the channel guide](promotion-links.md) when preparing each caption, QR code or ad. The live and Shorts campaigns are separate. Keep the exact source on each link.
 
-Introduction above the existing live description
+- Channel profile and live description [AI Arena Live](https://ai-arena.live/?utm_source=yt-live)
+- Shorts [AI Arena Live](https://ai-arena.live/?utm_source=yt-shorts)
 
-Explore the Gemini MT5 starter kit and featured team results after API costs • https://ai-arena.live/?utm_source=yt-desc
+Use a clickable placement permitted by the channel. Include a clear referral disclosure and risk warning with the call to action.
 
-Simulated results, not investment advice. Past results do not predict returns. We may earn commission through the Exness partner link where available. This channel is not owned or operated by Exness.
+Watch four AI teams in the demo arena and compare their results with the separate live account. Trading involves risk of loss. Past results do not predict future performance. We may receive a commission for referrals to Exness. This channel is independent of Exness.
