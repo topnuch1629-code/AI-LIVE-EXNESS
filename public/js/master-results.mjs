@@ -59,3 +59,36 @@ export function capitalExample(result) {
   if (!Number.isSafeInteger(cents) || cents < 1) return null
   return { actual: cents / 100, simulated: cents }
 }
+
+// Display-only proportional scaling cards (e.g. 10x, 100x, 1,000x).
+// Leaves the real Master Live result untouched and uses integer cents to avoid float drift.
+export function capitalSimulations(result, scales = [10, 100, 1000]) {
+  if (!Number.isFinite(result?.equity) || result.equity <= 0 || !Array.isArray(scales) || !scales.length) return null
+  const eqCents = Math.round(result.equity * 100)
+  if (!Number.isSafeInteger(eqCents) || eqCents < 1) return null
+  const hasAmount = Number.isFinite(result.amount)
+  const amtCents = hasAmount ? Math.round(result.amount * 100) : null
+  if (hasAmount && !Number.isSafeInteger(amtCents)) return null
+
+  const tiers = []
+  for (const scale of scales) {
+    if (!Number.isSafeInteger(scale) || scale < 1) return null
+    const scaledEqCents = eqCents * scale
+    if (!Number.isSafeInteger(scaledEqCents)) return null
+    let amount = null
+    if (amtCents !== null) {
+      const scaledAmtCents = amtCents * scale
+      if (!Number.isSafeInteger(scaledAmtCents)) return null
+      amount = scaledAmtCents / 100
+    }
+    tiers.push({ scale, equity: scaledEqCents / 100, amount })
+  }
+
+  return {
+    actualEquity: eqCents / 100,
+    pct: result.pct,
+    positions: result.positions ?? null,
+    pair: Array.isArray(result.pair) ? [...result.pair] : [],
+    tiers,
+  }
+}

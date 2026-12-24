@@ -2,7 +2,7 @@ import { cash, current, escapeHtml, teams } from './core.mjs'
 import { currentLang, startLanguage, t } from './language.mjs?v=2.7.0'
 import { renderJourney, renderConnection, accountCard, friendlyError } from './portal.mjs?v=2.7.0'
 import { createTrial } from './trial.mjs?v=2.7.0'
-import { liveResult, equityWindow, plotEquity, freshnessMs, capitalExample } from './master-results.mjs?v=2.7.0'
+import { liveResult, equityWindow, plotEquity, freshnessMs, capitalExample, capitalSimulations } from './master-results.mjs?v=2.8.0'
 
 const $ = (s) => document.querySelector(s)
 const $$ = (s) => document.querySelectorAll(s)
@@ -128,6 +128,7 @@ function renderMaster() {
   $('#capitalExample').hidden = !example
   $('#capitalActual').textContent = example ? cash(example.actual, false) : ''
   $('#capitalSimulation').textContent = example ? cash(example.simulated, false) : ''
+  renderCapitalSimulator(result)
   const stats = telData?.stats
   const hasEvent = Number.isFinite(Date.parse(stats?.last_signal_utc))
   $('#relayNote').textContent = !stats ? t('Relay data unavailable')
@@ -168,6 +169,51 @@ function renderMaster() {
   $('#realOpen').textContent = String(positions ?? '—')
   $('#masterTop2').innerHTML = pair.length ? pair.map(id => `<span>${mark(id)}${id}</span>`).join('') : '—'
   $('#spark').innerHTML = equityChart(equityWindow(telData.history, result), true)
+}
+
+function renderCapitalSimulator(result) {
+  const section = $('#capitalSimulator')
+  const grid = $('#simCards')
+  if (!section || !grid) return
+  const sim = capitalSimulations(result)
+  section.hidden = !sim
+  if (!sim) {
+    $('#simBaselineEquity').textContent = ''
+    grid.replaceChildren()
+    return
+  }
+  $('#simBaselineEquity').textContent = cash(sim.actualEquity, false)
+  const percent = (sim.pct > 0 ? '+' : '') + sim.pct.toFixed(2) + '%'
+  const direction = sim.pct > 0 ? ' up' : sim.pct < 0 ? ' down' : ''
+  const pairHtml = sim.pair.length ? sim.pair.map(id => `<span translate="no" class="notranslate">${mark(id)}${escapeHtml(id)}</span>`).join('') : '—'
+  const posText = String(sim.positions ?? '—')
+  const labelMap = {
+    10: 'Simulated 10×',
+    100: 'Simulated 100×',
+    1000: 'Simulated 1,000×',
+  }
+  grid.innerHTML = sim.tiers.map(tier => {
+    const title = t(labelMap[tier.scale] || `Simulated ${tier.scale}×`)
+    const pnlMain = tier.amount === null ? percent : cash(tier.amount)
+    const pnlSub = tier.amount === null ? '' : percent
+    return `<article class="simCard" data-scale="${tier.scale}">
+      <div class="proofHead">
+        <strong class="simCardTitle">${escapeHtml(title)}</strong>
+        <span class="badge simBadge">${escapeHtml(t('Simulation'))}</span>
+      </div>
+      <div class="dailyResult">
+        <div>
+          <small>${escapeHtml(t('Simulated P&L (same %)'))}</small>
+          <div class="dailyNumbers${direction}"><strong>${escapeHtml(pnlMain)}</strong><span>${escapeHtml(pnlSub)}</span></div>
+        </div>
+      </div>
+      <div class="accountLine">
+        <div><small>${escapeHtml(t('Simulated equity (USD)'))}</small><strong>${escapeHtml(cash(tier.equity, false))}</strong></div>
+        <div><small>${escapeHtml(t('Open Trades'))}</small><strong>${escapeHtml(posText)}</strong></div>
+        <div><small>${escapeHtml(t('Teams followed'))}</small><strong class="simTop2">${pairHtml}</strong></div>
+      </div>
+    </article>`
+  }).join('')
 }
 
 function renderFeed() {
