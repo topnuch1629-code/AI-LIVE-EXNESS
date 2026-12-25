@@ -5,6 +5,7 @@ import { handleAuth } from '../netlify/functions/auth.mjs'
 import { handleIngest } from '../netlify/functions/copier-ingest.mjs'
 import { handleCopierMember } from '../netlify/functions/copier-member.mjs'
 import { handleSignals } from '../netlify/functions/copier-signals.mjs'
+import { handlePerformance } from '../netlify/functions/copier-master-performance.mjs'
 import { handleTelemetry } from '../netlify/functions/copier-telemetry.mjs'
 import { handlePostback } from '../netlify/functions/exness-postback.mjs'
 import { handleReview } from '../netlify/functions/review.mjs'
@@ -50,6 +51,8 @@ createServer(async (req, res) => {
         out = scoresCache.clone()
       } else if (p === '/api/copier/ingest') {
         out = await handleIngest(input, { repo })
+      } else if (p === '/api/copier/master-performance') {
+        out = await handlePerformance(input, { repo })
       } else if (p === '/api/copier/master-telemetry') {
         out = await handleTelemetry(input, { repo })
       } else if (p === '/api/copier/signals') {

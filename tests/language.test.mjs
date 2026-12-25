@@ -29,7 +29,7 @@ test('Language priority is manual, localized device, then optional regional fall
 test('All seven packs cover the same source strings, labels and dynamic portal states', async () => {
   const keys = Object.keys(th).sort()
   assert.ok(keys.length >= 310)
-  for (const file of ['app','portal','language','trial']) {
+  for (const file of ['app','portal','language','trial','master-chart']) {
     const src = readFileSync('public/js/' + file + '.mjs', 'utf8')
     for (const [, key] of src.matchAll(/\bt\(\s*'([^']+)'/g)) {
       assert.ok(Object.hasOwn(th, key.trim()), 'untranslated: ' + key.trim())

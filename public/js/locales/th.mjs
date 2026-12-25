@@ -1,4 +1,9 @@
 export default {
+  "P&L chart": "กราฟสะสม",
+  "Performance & AI Rationale": "กราฟผลงานและเหตุผลของ AI",
+  "Master Live cumulative P&L (Real Cent \u00b7 USD)": "กำไรขาดทุนสะสมของ Master Live (บัญชี Cent จริง · USD)",
+  "Realized P&L": "ผลสะสมที่รับรู้แล้ว",
+  "The line shows realized P&L since the first trade, excluding deposits and withdrawals. The latest dot includes open P&L.": "เส้นกราฟแสดงกำไรขาดทุนที่รับรู้แล้วตั้งแต่เทรดครั้งแรก โดยแยกยอดฝากถอนออก จุดล่าสุดรวมกำไรขาดทุนลอยตัวด้วย",
   "Cumulative P&L": "กำไรขาดทุนสะสม",
   "Simulated cumulative P&L": "กำไรขาดทุนสะสมจำลอง",
   "Since": "ตั้งแต่",

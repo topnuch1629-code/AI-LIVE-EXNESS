@@ -1,4 +1,9 @@
 export default {
+  "P&L chart": "लाभ-हानि चार्ट",
+  "Performance & AI Rationale": "प्रदर्शन और AI के निर्णय",
+  "Master Live cumulative P&L (Real Cent \u00b7 USD)": "Master Live का कुल लाभ या हानि (वास्तविक सेंट खाता · USD)",
+  "Realized P&L": "दर्ज लाभ या हानि",
+  "The line shows realized P&L since the first trade, excluding deposits and withdrawals. The latest dot includes open P&L.": "रेखा पहले ट्रेड से अब तक दर्ज लाभ या हानि दिखाती है। इसमें जमा और निकासी शामिल नहीं हैं। अंतिम बिंदु में खुले ट्रेड का लाभ या हानि भी शामिल है।",
   "Cumulative P&L": "कुल लाभ या हानि",
   "Simulated cumulative P&L": "सिमुलेशन का कुल लाभ या हानि",
   "Since": "आरंभ तिथि",

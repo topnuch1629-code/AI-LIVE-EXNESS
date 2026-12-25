@@ -98,3 +98,66 @@ test('Wrong account basis, unavailable readings or inconsistent flat equity with
     assert.equal(Boolean((await get(repo)).performance),open_positions_count===0)
   }
 })
+
+const curveReport = {
+  ...report, first_fill_ms:report.checked_ms-2.5*3600000, booked_cents:[-1,-50,1234,2000],
+}
+function pushCurve(repo, data, version = '2', signed = '2') {
+  const raw = JSON.stringify(data)
+  return handlePerformance(new Request(url, { method:'POST',body:raw,headers:{
+    'x-master-performance-version':version,
+    'x-master-performance-signature':hmacHex(env.INGEST_SECRET,'arena-master-performance-v'+signed+'\n'+raw),
+  }}), {repo,env,now})
+}
+
+test('Complete series starts with the actual first execution cost, ending at the matching mark', async () => {
+  const { masterCurve } = await import('../public/js/master-curve.mjs')
+  const repo = createMemoryRepo()
+  await send(repo,account)
+  assert.equal((await pushCurve(repo,curveReport)).status,200)
+  const data = await get(repo)
+  const result = liveResult(data, now)
+  const { booked,latest } = masterCurve(data.performance,result)
+  assert.deepEqual(booked.map(p=>p.time - result.cumulative.since),[0,3600000,7200000,9000000])
+  assert.deepEqual(booked.map(p=>p.value),[-0.01,-0.5,12.34,20])
+  assert.deepEqual(latest,{ time:result.cumulative.checked, value:18.01 })
+  assert.equal(latest.value, result.cumulative.amount)
+  assert.equal(result.amount,-0.83)
+  assert.equal(masterCurve({...data.performance,booked_cents:[100]},result),null)
+  assert.equal(masterCurve({...data.performance,checked_utc:account.updated_utc},result),null)
+  assert.equal(masterCurve(data.performance,liveResult(data,now+116000)),null)
+  assert.equal((await get(repo,now+116000)).performance,null)
+  assert.doesNotMatch(JSON.stringify(data),/curve_ref|net_pnl_cents|equity_cents|balance_cents/)
+  // A rollback to a fresh v1 summary must not reuse a previously stored graph.
+  await push(repo,{...report,checked_ms:now-1000})
+  const older = await get(repo)
+  assert.equal(masterCurve(older.performance,liveResult(older,now)),null)
+  assert.equal(older.performance.cumulative_pnl_usd,18.01)
+})
+
+test('Curve cannot come from a v1 signature, arbitrary extra fields or incomplete and inconsistent data',async()=>{
+  const repo=createMemoryRepo()
+  assert.equal((await pushCurve(repo,curveReport,'2','1')).status,401)
+  assert.equal((await pushCurve(repo,curveReport,'3')).status,400)
+  assert.equal((await pushCurve(repo,report)).status,400)
+  assert.equal((await push(repo,curveReport)).status,400)
+  assert.equal((await pushCurve(repo,{...curveReport,notes:'x'.repeat(8192)})).status,413)
+  for (const change of [{login:1},{first_fill_ms:report.checked_ms},
+    {open_count:0,equity_cents:12000}, {open_count:0,equity_cents:12000,net_pnl_cents:1999},
+    ...[[],null,[0,0,2000],[0,1,2,3,2000],[1,2,null,2000],[1,'2',3,2000],
+      [1,2,0.1,2000],[1,2,1e14,2000],[1,2,3,2005]].map(booked_cents=>({booked_cents}))]) {
+    assert.equal((await pushCurve(repo,{...curveReport,...change})).status,400)
+  }
+  assert.equal(await repo.getPerformanceBasis(),null)
+})
+
+test('Bounded samples always retain the first and last point for short and long accounts',async()=>{
+  const { checkpointStep,validCheckpoints } = await import('../public/js/master-curve.mjs')
+  for (const duration of [1,3600000,3600001,360*3600000,360*3600000+1,3650*86400000]) {
+    const n = Math.ceil(duration/checkpointStep(duration))+1
+    assert.ok(n<=361 && n>=2)
+    assert.ok(validCheckpoints(Array(n).fill(0),duration))
+    assert.equal(validCheckpoints(Array(n-1).fill(0),duration),false)
+    assert.equal(validCheckpoints(Array(n),duration),false)
+  }
+})

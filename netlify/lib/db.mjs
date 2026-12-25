@@ -417,19 +417,46 @@ export function createPostgresRepo(db = getDatabase()) {
 
     // A read-only performance report must never refresh the trading heartbeat.
     async savePerformanceBasis(b, nowIso) {
+      const { booked_cents, ...summary } = b
+      const checked = new Date(b.checked_ms).toISOString()
+      // Store one copy per change, never a full history every 30 seconds.
+      // A summary references its exact curve within the same SQL statement.
+      const curve = booked_cents ? JSON.stringify({ first_fill_ms: b.first_fill_ms, booked_cents }) : null
       await sql`
-        INSERT INTO telemetry_snapshots (source, payload_json, updated_at, created_at)
-        SELECT 'master_performance', ${JSON.stringify(b)}::jsonb, ${new Date(b.checked_ms).toISOString()}, ${nowIso}
-        WHERE NOT EXISTS (
-          SELECT 1 FROM telemetry_snapshots WHERE source = 'master_performance'
-          AND updated_at >= ${new Date(b.checked_ms).toISOString()}
+        WITH fresh AS (
+          SELECT ${checked}::timestamptz AS stamp, ${curve}::jsonb AS series
+          WHERE NOT EXISTS (
+            SELECT 1 FROM telemetry_snapshots WHERE source = 'master_performance'
+            AND updated_at >= ${checked}
+          )
+        ), prior AS (
+          SELECT id, payload_json FROM telemetry_snapshots WHERE source = 'master_pnl_curve'
+          ORDER BY updated_at DESC, id DESC LIMIT 1
+        ), added AS (
+          INSERT INTO telemetry_snapshots (source, payload_json, updated_at, created_at)
+          SELECT 'master_pnl_curve', series, stamp, ${nowIso} FROM fresh
+          WHERE series IS NOT NULL AND series IS DISTINCT FROM (SELECT payload_json FROM prior)
+          RETURNING id
         )
+        INSERT INTO telemetry_snapshots (source, payload_json, updated_at, created_at)
+        SELECT 'master_performance', ${JSON.stringify(summary)}::jsonb ||
+          CASE WHEN series IS NULL THEN '{}'::jsonb ELSE
+            jsonb_build_object('curve_ref', COALESCE((SELECT id FROM added), (SELECT id FROM prior))) END,
+          stamp, ${nowIso} FROM fresh
       `
     },
     async getPerformanceBasis() {
       const [row] = await sql`
-        SELECT payload_json FROM telemetry_snapshots
-        WHERE source = 'master_performance' ORDER BY updated_at DESC, id DESC LIMIT 1
+        SELECT (p.payload_json - 'curve_ref') ||
+          CASE WHEN c.id IS NULL THEN '{}'::jsonb ELSE
+            jsonb_build_object('booked_cents', c.payload_json->'booked_cents') END AS payload_json
+        FROM (
+          SELECT payload_json FROM telemetry_snapshots WHERE source = 'master_performance'
+          ORDER BY updated_at DESC, id DESC LIMIT 1
+        ) p
+        LEFT JOIN telemetry_snapshots c ON c.id = (p.payload_json->>'curve_ref')::bigint
+          AND c.source = 'master_pnl_curve'
+          AND c.payload_json->'first_fill_ms' = p.payload_json->'first_fill_ms'
       `
       const data = row?.payload_json
       return typeof data === 'string' ? JSON.parse(data) : data ?? null

@@ -1,9 +1,11 @@
+import { masterCurve } from './master-curve.mjs?v=2.11.0'
+import { renderCurve, sparkline } from './master-chart.mjs?v=2.11.0'
 import { landingSource } from './campaigns.mjs?v=2.9.0'
 import { cash, current, escapeHtml, teams } from './core.mjs'
-import { currentLang, startLanguage, t } from './language.mjs?v=2.10.0'
-import { renderJourney, renderConnection, accountCard, friendlyError } from './portal.mjs?v=2.10.0'
-import { createTrial } from './trial.mjs?v=2.10.0'
-import { liveResult, equityWindow, plotEquity, freshnessMs, capitalSimulations } from './master-results.mjs?v=2.10.0'
+import { currentLang, startLanguage, t } from './language.mjs?v=2.11.0'
+import { renderJourney, renderConnection, accountCard, friendlyError } from './portal.mjs?v=2.11.0'
+import { createTrial } from './trial.mjs?v=2.11.0'
+import { liveResult, freshnessMs, capitalSimulations } from './master-results.mjs?v=2.11.0'
 
 const $ = (s) => document.querySelector(s)
 const $$ = (s) => document.querySelectorAll(s)
@@ -97,34 +99,6 @@ function renderStandings() {
   }
 }
 
-function equityChart(points, mini = false) {
-  if (points.length < 2) return mini ? '' : `<p class="tiny mutedChart">${t('Waiting for enough history points to plot.')}</p>`
-  const [w, h] = mini ? [162, 44] : [526, 154]
-  const id = mini ? 'sparkFill' : 'equityFill'
-  const line = plotEquity(points, w, h)
-  const last = line.slice(line.lastIndexOf(',') + 1)
-  const utc = stamp => new Date(stamp).toISOString().slice(11, 16)
-  const values = points.map(p => p.value)
-  const high = Math.max(...values)
-  const low = Math.min(...values)
-  const pad = Math.max(0, (0.1 - (high - low)) / 2)
-  const label = `${t('Equity (USD)')} · ${utc(points[0].time)} UTC ${cash(values[0], false)} → ${utc(points.at(-1).time)} UTC ${cash(values.at(-1), false)}`
-  return `<svg viewBox="${mini ? '-4 -5 172 55' : '-78 -17 620 205'}" class="masterSvg" role="img" aria-label="${escapeHtml(label)}">
-    <defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1">
-      <stop stop-color="currentColor" stop-opacity=".32"/><stop offset="1" stop-color="currentColor" stop-opacity="0"/>
-    </linearGradient></defs>
-    ${mini ? '' : `<g fill="#bdcce1" stroke="none" font-size="14">
-      <text x="-10" y="5" text-anchor="end">${cash(high+pad, false)}</text>
-      <text x="-10" y="${h}" text-anchor="end">${cash(low-pad, false)}</text>
-      <text x="0" y="${h+28}">${utc(points[0].time)} UTC</text>
-      <text x="${w}" y="${h+28}" text-anchor="end">${utc(points.at(-1).time)} UTC</text></g>`}
-    <path d="M0 0H${w} M0 ${h/2}H${w} M0 ${h}H${w}" stroke="#324760" stroke-width="1" stroke-dasharray="3 5"/>
-    <polygon points="0,${h} ${line} ${w},${h}" fill="url(#${id})" stroke="none"/>
-    <polyline points="${line}" stroke-width="${mini ? 1.7 : 2.5}" />
-    <circle cx="${w}" cy="${last}" r="3.5" fill="currentColor" stroke="none"/>
-  </svg>`
-}
-
 function pnlBlock({ cumulative, amount, pct }, simulated = false) {
   const sign = n => n > 0 ? ' up' : n < 0 ? ' down' : ''
   const label = simulated ? t('Simulated cumulative P&L') : t('Cumulative P&L')
@@ -183,7 +157,7 @@ function renderMaster() {
   $('#realEquity').textContent = cash(equity, false)
   $('#realOpen').textContent = String(positions ?? '—')
   $('#masterTop2').innerHTML = pair.length ? pair.map(id => `<span>${mark(id)}${id}</span>`).join('') : '—'
-  $('#spark').innerHTML = equityChart(equityWindow(telData.history, result), true)
+  $('#spark').innerHTML = sparkline(masterCurve(telData.performance, result))
 }
 
 function renderCapitalSimulator(result) {
@@ -231,12 +205,14 @@ function renderFeed() {
   $('.statsStrip').hidden = activeFeed !== 'master'
   if (activeFeed === 'master') {
     const result = liveResult(telData)
-    $('#chartCaption').textContent = result ? t('Master Live Equity (Real Cent · USD)') : t('Equity (USD)')
+    const curve = masterCurve(telData?.performance, result)
+    $('#chartCaption').textContent = t('Master Live cumulative P&L (Real Cent · USD)')
     $('#feedCaption').textContent = t('Master Live Relay Summary')
-    $('#equityChart').innerHTML = equityChart(equityWindow(telData?.history, result))
-    $('#killFeedBody').textContent = result
-      ? t('Equity includes open positions. The chart covers only the times shown. Your results can differ.')
-      : t('Waiting for fresh results')
+    if (curve) renderCurve($('#equityChart'), curve)
+    else $('#equityChart').textContent = result ? t('Awaiting verified history') : t('Waiting for fresh results')
+    $('#killFeedBody').textContent = curve
+      ? t('The line shows realized P&L since the first trade, excluding deposits and withdrawals. The latest dot includes open P&L.')
+      : result ? t('Awaiting verified history') : t('Waiting for fresh results')
     return
   }
 
