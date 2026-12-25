@@ -3,7 +3,7 @@
   X-Frame-Options: DENY
   Referrer-Policy: strict-origin-when-cross-origin
   Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()
-  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://ticks.ex2archive.com/ticks/; worker-src 'self'; frame-src https://www.youtube-nocookie.com; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self' https:
+  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://ticks.ex2archive.com/ticks/; worker-src 'self'; frame-src https://www.youtube.com/embed/; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self' https:
 /
   Cache-Control: public, max-age=0, must-revalidate
 /index.html
