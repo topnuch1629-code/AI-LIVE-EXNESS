@@ -110,6 +110,8 @@ export function sanitizeTelemetryPayload(raw, now = Date.now()) {
   return {
     ok: true,
     telemetry: {
+      performance_basis_ready: Number.isFinite(raw.balance_usd) && Number.isSafeInteger(raw.open_positions_count) &&
+        raw.open_positions_count >= 0 && Number.isFinite(raw.equity_usd),
       account_label: 'Master Live (Real Cent)',
       account_type: 'cent',
       currency: ['USC', 'CNT', 'USD'].includes(raw.currency) ? raw.currency : null,

@@ -1,4 +1,10 @@
 export default {
+  "Cumulative P&L": "Lãi/lỗ lũy kế",
+  "Simulated cumulative P&L": "Lãi/lỗ lũy kế mô phỏng",
+  "Since": "Từ",
+  "Includes open P&L": "Gồm lãi/lỗ của lệnh đang mở",
+  "Awaiting verified history": "Chờ xác minh lịch sử giao dịch",
+  "Recent equity": "Vốn chủ sở hữu gần đây",
   "Capital Simulator": "Mô phỏng quy mô vốn",
   "Simulation · Not actual": "Mô phỏng · Không phải thực tế",
   "Illustration only. Scales actual Master Live figures by 10×, 100×, and 1,000× to compare account sizes. Not real capital, not leverage, and not a prediction of returns.": "Chỉ để minh họa. Nhân số liệu thực của Master Live lên 10×, 100× và 1,000× để so sánh quy mô tài khoản. Không phải vốn thật, không phải đòn bẩy và không dự báo lợi nhuận.",

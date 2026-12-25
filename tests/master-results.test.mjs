@@ -161,3 +161,52 @@ test('Capital Simulator cards scale 10x, 100x and 1,000x accurately with clear l
   assert.equal(capitalSimulations({ equity: 1e14 }), null)
   assert.equal(capitalSimulations(result, [0]), null)
 })
+
+function verifiedPerformance(overrides = {}) {
+  return {
+    source: 'mt5_history', history_complete: true, cash_flows_reconciled: true,
+    first_fill_utc: stamp(86400 * 8), checked_utc: stamp(5), cumulative_pnl_usd: 12.34,
+    ...overrides,
+  }
+}
+
+test('A positive lifetime result and a losing day remain separate at every simulated size', async () => {
+  const { capitalSimulations } = await import('../public/js/master-results.mjs')
+  const data = sample({daily_pnl_usd:-0.83, daily_pnl_pct:-0.73})
+  data.performance = verifiedPerformance()
+  const m = liveResult(data, now)
+  Object.freeze(m.cumulative)
+  assert.equal(m.cumulative.amount, 12.34)
+  assert.equal(m.amount, -0.83)
+  const tiers = capitalSimulations(m).tiers
+  assert.deepEqual(tiers.map(t => t.cumulative.amount), [123.4,1234,12340])
+  assert.deepEqual(tiers.map(t => t.amount), [-8.3,-83,-830])
+  for (const tier of tiers) assert.equal(tier.cumulative.since, m.cumulative.since)
+  for (const pnl of [0, -0.01, -150.35]) {
+    const dayUp = liveResult({...sample(), performance:verifiedPerformance({cumulative_pnl_usd:pnl})},now)
+    assert.equal(dayUp.cumulative.amount,pnl)
+    assert.equal(dayUp.amount,2)
+    assert.equal(capitalSimulations(dayUp).tiers.at(-1).cumulative.amount,Math.round(pnl*100)*10)
+  }
+})
+
+test('Only a complete, fresh, reconciled Master MT5 report can supply cumulative P&L', async () => {
+  const { capitalSimulations } = await import('../public/js/master-results.mjs')
+  const bad = [
+    {source:'partner'}, {source:'mt5'}, {history_complete:false}, {cash_flows_reconciled:false},
+    {first_fill_utc:stamp(-1)}, {first_fill_utc:stamp(2)}, {first_fill_utc:'2026-02-30T00:00:00.000Z'},
+    {checked_utc:stamp(-1)}, {checked_utc:stamp(120)}, {checked_utc:'bad'},
+    ...[null,undefined,NaN,Infinity,1e14,0.123,'24'].map(cumulative_pnl_usd=>({cumulative_pnl_usd})),
+  ]
+  for (const performance of [null, undefined, {}, ...bad.map(verifiedPerformance)]) {
+    const m = liveResult({...sample({ balance_usd: 30 }), performance, history:[{ equity_usd: 1 }]}, now)
+    assert.equal(m.cumulative,null)
+    assert.equal(m.amount,2)
+    assert.ok(capitalSimulations(m).tiers.every(t => !t.cumulative))
+  }
+  const data = {...sample(), performance:verifiedPerformance()}
+  assert.ok(liveResult(data, now+114999).cumulative)
+  assert.equal(liveResult(data, now+115000).cumulative, null)
+  assert.equal(liveResult(data, now+120000),null)
+  assert.equal(liveResult({...sample({copier_mode:'DRY_RUN'}), performance:data.performance},now),null)
+})

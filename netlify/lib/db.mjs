@@ -415,6 +415,26 @@ export function createPostgresRepo(db = getDatabase()) {
         master_filled: r.master_filled === true }))
     },
 
+    // A read-only performance report must never refresh the trading heartbeat.
+    async savePerformanceBasis(b, nowIso) {
+      await sql`
+        INSERT INTO telemetry_snapshots (source, payload_json, updated_at, created_at)
+        SELECT 'master_performance', ${JSON.stringify(b)}::jsonb, ${new Date(b.checked_ms).toISOString()}, ${nowIso}
+        WHERE NOT EXISTS (
+          SELECT 1 FROM telemetry_snapshots WHERE source = 'master_performance'
+          AND updated_at >= ${new Date(b.checked_ms).toISOString()}
+        )
+      `
+    },
+    async getPerformanceBasis() {
+      const [row] = await sql`
+        SELECT payload_json FROM telemetry_snapshots
+        WHERE source = 'master_performance' ORDER BY updated_at DESC, id DESC LIMIT 1
+      `
+      const data = row?.payload_json
+      return typeof data === 'string' ? JSON.parse(data) : data ?? null
+    },
+
     async saveTelemetry(tel, nowIso) {
       await sql`
         INSERT INTO telemetry_snapshots (source, payload_json, equity_usd, balance_usd, daily_pnl_pct, open_positions_count, updated_at, created_at)
@@ -512,6 +532,7 @@ export function createMemoryRepo() {
   const signals = new Map()
   const fills = new Map()
   const claimed = new Set()
+  let performanceBasis = null
   const telemetry = []
   const rates = new Map()
 
@@ -820,6 +841,10 @@ export function createMemoryRepo() {
         .slice(0, limit)
         .map(s => ({ ...s, master_filled: fills.has(s.seq_id) }))
     },
+    async savePerformanceBasis(b) {
+      if (!performanceBasis || b.checked_ms > performanceBasis.checked_ms) performanceBasis = { ...b }
+    },
+    async getPerformanceBasis() { return performanceBasis },
     async saveTelemetry(tel, nowIso) {
       telemetry.push({ id: seqTel++, payload_json: tel, equity_usd: tel.equity_usd, daily_pnl_pct: tel.daily_pnl_pct, updated_at: tel.updated_utc, created_at: nowIso })
     },

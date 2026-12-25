@@ -1,9 +1,9 @@
 import { landingSource } from './campaigns.mjs?v=2.9.0'
 import { cash, current, escapeHtml, teams } from './core.mjs'
-import { currentLang, startLanguage, t } from './language.mjs?v=2.9.1'
-import { renderJourney, renderConnection, accountCard, friendlyError } from './portal.mjs?v=2.9.1'
-import { createTrial } from './trial.mjs?v=2.9.1'
-import { liveResult, equityWindow, plotEquity, freshnessMs, capitalSimulations } from './master-results.mjs?v=2.9.1'
+import { currentLang, startLanguage, t } from './language.mjs?v=2.10.0'
+import { renderJourney, renderConnection, accountCard, friendlyError } from './portal.mjs?v=2.10.0'
+import { createTrial } from './trial.mjs?v=2.10.0'
+import { liveResult, equityWindow, plotEquity, freshnessMs, capitalSimulations } from './master-results.mjs?v=2.10.0'
 
 const $ = (s) => document.querySelector(s)
 const $$ = (s) => document.querySelectorAll(s)
@@ -125,6 +125,25 @@ function equityChart(points, mini = false) {
   </svg>`
 }
 
+function pnlBlock({ cumulative, amount, pct }, simulated = false) {
+  const sign = n => n > 0 ? ' up' : n < 0 ? ' down' : ''
+  const label = simulated ? t('Simulated cumulative P&L') : t('Cumulative P&L')
+  const percent = (pct > 0 ? '+' : '') + pct.toFixed(2) + '%'
+  const daily = amount === null ? percent : cash(amount) + ' · ' + percent
+  let total = `<div class="pnlPending">${escapeHtml(t('Awaiting verified history'))}</div>`
+  if (cumulative) {
+    const date = new Intl.DateTimeFormat(currentLang(), {
+      day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC', calendar: 'gregory',
+    }).format(cumulative.since)
+    total = `<strong class="totalPnl${sign(cumulative.amount)}">${cash(cumulative.amount)}</strong>
+      <small class="pnlSince">${escapeHtml(t('Since'))} <time datetime="${new Date(cumulative.since).toISOString()}">${escapeHtml(date)}</time>
+      · ${escapeHtml(t('Includes open P&L'))}</small>`
+  }
+  return `<small class="pnlTitle">${escapeHtml(label)}</small>${total}
+    <div class="dailyLine"><small>${escapeHtml(t('Today’s P&L'))}</small>
+    <strong class="dailyValue${sign(amount ?? pct)}">${escapeHtml(daily)}</strong></div>`
+}
+
 function renderMaster() {
   const result = liveResult(telData)
   renderCapitalSimulator(result)
@@ -150,20 +169,17 @@ function renderMaster() {
   $('#masterStatus').classList.toggle('current', !!result)
   if (!result) {
     $('#masterStatus').textContent = t('Feed paused')
-    for (const el of $$('#dailyPnl,#dailyPct,#realEquity,#realOpen,#masterTop2,#spark')) el.replaceChildren()
+    for (const el of $$('#masterPnl,#realEquity,#realOpen,#masterTop2,#spark')) el.replaceChildren()
     return
   }
-  const { stamp, pct, amount, equity, positions, pair } = result
+  const { stamp, cumulative, equity, positions, pair } = result
   masterExpiry = setTimeout(() => {
     renderMaster()
     if (activeFeed === 'master') renderFeed()
-  }, Math.max(1, stamp + freshnessMs - Date.now() + 1))
-  $('#masterStatus').textContent = new Date(stamp).toISOString().slice(11, 19) + ' UTC'
-  const percent = (pct > 0 ? '+' : '') + pct.toFixed(2) + '%'
-  $('#dailyPnl').textContent = amount === null ? percent : cash(amount)
-  $('#dailyPct').textContent = amount === null ? '' : percent
-  const direction = amount ?? pct
-  $('.dailyNumbers').className = 'dailyNumbers' + (direction > 0 ? ' up' : direction < 0 ? ' down' : '')
+  }, Math.max(1, Math.min(stamp, cumulative?.checked ?? stamp) + freshnessMs - Date.now() + 1))
+  // The performance reader and the ordinary account updates tick independently.
+  $('#masterStatus').textContent = new Date(cumulative?.checked ?? stamp).toISOString().slice(11, 19) + ' UTC'
+  $('#masterPnl').innerHTML = pnlBlock(result)
   $('#realEquity').textContent = cash(equity, false)
   $('#realOpen').textContent = String(positions ?? '—')
   $('#masterTop2').innerHTML = pair.length ? pair.map(id => `<span>${mark(id)}${id}</span>`).join('') : '—'
@@ -182,8 +198,6 @@ function renderCapitalSimulator(result) {
     return
   }
   $('#simBaselineEquity').textContent = cash(sim.actualEquity, false)
-  const percent = (sim.pct > 0 ? '+' : '') + sim.pct.toFixed(2) + '%'
-  const direction = sim.pct > 0 ? ' up' : sim.pct < 0 ? ' down' : ''
   const pairHtml = sim.pair.length ? sim.pair.map(id => `<span translate="no" class="notranslate">${mark(id)}${escapeHtml(id)}</span>`).join('') : '—'
   const posText = String(sim.positions ?? '—')
   const labelMap = {
@@ -193,19 +207,12 @@ function renderCapitalSimulator(result) {
   }
   grid.innerHTML = sim.tiers.map(tier => {
     const title = t(labelMap[tier.scale] || `Simulated ${tier.scale}×`)
-    const pnlMain = tier.amount === null ? percent : cash(tier.amount)
-    const pnlSub = tier.amount === null ? '' : percent
     return `<article class="simCard" data-scale="${tier.scale}">
       <div class="proofHead">
         <strong class="simCardTitle">${escapeHtml(title)}</strong>
         <span class="badge simBadge">${escapeHtml(t('Simulation'))}</span>
       </div>
-      <div class="dailyResult">
-        <div>
-          <small>${escapeHtml(t('Simulated P&L (same %)'))}</small>
-          <div class="dailyNumbers${direction}"><strong>${escapeHtml(pnlMain)}</strong><span>${escapeHtml(pnlSub)}</span></div>
-        </div>
-      </div>
+      <div class="pnlResult"><div>${pnlBlock({ ...tier, pct: sim.pct }, true)}</div></div>
       <div class="accountLine">
         <div><small>${escapeHtml(t('Simulated equity (USD)'))}</small><strong>${escapeHtml(cash(tier.equity, false))}</strong></div>
         <div><small>${escapeHtml(t('Open Trades'))}</small><strong>${escapeHtml(posText)}</strong></div>

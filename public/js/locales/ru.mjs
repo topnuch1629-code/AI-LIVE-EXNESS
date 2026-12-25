@@ -1,4 +1,10 @@
 export default {
+  "Cumulative P&L": "Общий результат",
+  "Simulated cumulative P&L": "Общий результат модели",
+  "Since": "С",
+  "Includes open P&L": "С учётом открытых позиций",
+  "Awaiting verified history": "Ожидается проверка истории сделок",
+  "Recent equity": "Динамика средств",
   "Capital Simulator": "Симулятор капитала",
   "Simulation · Not actual": "Симуляция · не реальный счёт",
   "Illustration only. Scales actual Master Live figures by 10×, 100×, and 1,000× to compare account sizes. Not real capital, not leverage, and not a prediction of returns.": "Только для иллюстрации. Масштабирует реальные показатели Master Live в 10, 100 и 1 000 раз для сравнения размеров счёта. Это не реальный капитал, не кредитное плечо и не прогноз доходности.",

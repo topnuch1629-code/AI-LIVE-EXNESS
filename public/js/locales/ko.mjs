@@ -1,4 +1,10 @@
 export default {
+  "Cumulative P&L": "누적 손익",
+  "Simulated cumulative P&L": "모의 누적 손익",
+  "Since": "시작일",
+  "Includes open P&L": "미실현 손익 포함",
+  "Awaiting verified history": "거래 내역 확인 대기 중",
+  "Recent equity": "최근 평가금액",
   "Capital Simulator": "투자금 규모 시뮬레이터",
   "Simulation · Not actual": "시뮬레이션 · 실제 금액 아님",
   "Illustration only. Scales actual Master Live figures by 10×, 100×, and 1,000× to compare account sizes. Not real capital, not leverage, and not a prediction of returns.": "계좌 규모 비교용 예시입니다. 실제 Master Live 수치를 10배, 100배, 1,000배로 환산합니다. 실제 자본이나 레버리지가 아니며 수익률을 예측하지 않습니다.",
