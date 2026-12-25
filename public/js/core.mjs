@@ -1,4 +1,8 @@
-export const youtube = { liveUrl: 'https://www.youtube.com/watch?v=4cNRzbFPfe4' }
+const channelId = 'UC7IaMxOwBeU3-cH1epua3oQ'
+export const youtube = {
+  channelId,
+  liveUrl: `https://www.youtube.com/channel/${channelId}/live`,
+}
 export function normalizeSource(raw) {
   const name = String(raw || '').trim().toLowerCase()
   return ['yt-live','yt-desc','google','guide','replay','direct'].includes(name) ? name : name ? 'other' : 'direct'

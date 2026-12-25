@@ -167,6 +167,8 @@ export default {
   "Safety highlights": "ข้อควรรู้ด้านความปลอดภัย",
   "Watch in a larger player": "ดูไลฟ์จอใหญ่",
   "Close player": "ปิดวิดีโอ",
+  "Waiting for a live stream. We’ll check again automatically.": "กำลังรอไลฟ์ ระบบจะตรวจอีกครั้งอัตโนมัติ",
+  "Check now": "ตรวจตอนนี้",
   "Close": "ปิด",
   "Waiting for enough history points to plot.": "กำลังรอข้อมูลย้อนหลังเพิ่มเติมเพื่อสร้างกราฟ",
   "UTC · DEMO": " UTC · บัญชีแข่งขัน",

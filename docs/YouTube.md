@@ -1,12 +1,24 @@
 # YouTube connection
 
-Channel [AI Trading Arena](https://www.youtube.com/channel/UC7IaMxOwBeU3-cH1epua3oQ) · [current broadcast](https://www.youtube.com/watch?v=4cNRzbFPfe4)
+Channel [AI Trading Arena](https://www.youtube.com/channel/UC7IaMxOwBeU3-cH1epua3oQ) · [current broadcast](https://www.youtube.com/channel/UC7IaMxOwBeU3-cH1epua3oQ/live)
 
-The YouTube channel name is AI Trading Arena. AI Arena Trades is the program and website name. The Master Live card reuses the homepage cover and highlights its play button once for five seconds when half the card comes into view. Reduced motion disables the effect. The current broadcast has Allow embedding enabled. The card starts the standard YouTube player beside the graph only on click. The header, standings and expand controls open a larger player in a dialog. Closing a player removes it. Switching away from Master Live stops inline playback. The page makes no YouTube requests until the viewer clicks. The standard player can use the viewer’s YouTube session, subject to browser cookie settings. Both layouts include a direct YouTube link if the embedded player prompts for sign-in or cannot play.
+## Starting a broadcast
 
-A new broadcast may have different embedding permissions. Check Allow embedding in Studio for that video and verify actual playback on the site. Do not assume this setting applies to future streams.
+Start a public stream on the same channel with **Allow embedding** enabled in YouTube Studio. Check this setting for each broadcast. No website edit or deploy is required for a new video ID. Test both the card beside the Master Live graph and the larger dialog on the public site. Compare the player’s title and watch link with the live broadcast and confirm that playback advances. If several broadcasts are live at once, YouTube controls which one appears.
 
-When a broadcast changes, update `youtube.liveUrl` in `public/js/core.mjs`, every watch link in `public/index.html` and the current broadcast link in this file. Verify the public watch page and run the live card tests. Never place a stream key or YouTube OAuth token in these files. The broadcast source bundle is stored separately with the project owner.
+## How playback works
+
+The card uses the homepage cover and highlights its play button once for five seconds when half the card comes into view. Reduced motion disables the effect. The page makes no YouTube requests until the viewer clicks. The header, standings and expand controls open a larger player. Both layouts keep a direct link to the channel’s live page. The standard YouTube player may use the viewer’s YouTube session, subject to browser cookie settings.
+
+The player resolves the channel ID in `public/js/core.mjs` via `/embed/live_stream?channel=…` each time it opens. The website makes zero YouTube Data API requests. No quota allocation, API key, OAuth token or scheduled server lookup is needed. Keep stream keys and broadcast files outside the website.
+
+When the active player reports that the broadcast has ended or is unavailable (errors 100, 101 or 150), `public/js/live-player.mjs` displays a waiting notice. It reloads the channel after 30 seconds, then 60 seconds, then every 120 seconds while the player continues to report unavailability. A due retry waits until the tab is visible. Viewers can also choose **Check now**. Playing, pausing or buffering cancels a scheduled reload. Closing the player or leaving the Master Live chart during inline playback removes the frame and its listeners.
+
+## Troubleshooting
+
+YouTube controls availability and discovery time. The channel embed route and the underlying frame message format are subject to change. A player that never sends an end or error event cannot trigger a timed retry. Reopen the player to resolve the channel again, or use **Open on YouTube** if sign-in, autoplay or embedding restrictions prevent playback. See the [YouTube player events](https://developers.google.com/youtube/iframe_api_reference#Events) and [YouTube Data API quota limits](https://developers.google.com/youtube/data/determine_quota_cost).
+
+Run `node --test tests/live-card.test.mjs` to check handoff, pause and cleanup without interrupting a live broadcast. For the next natural broadcast change, verify that the new watch link appears on the same open page and in a freshly opened player.
 
 ## Links for new material
 
