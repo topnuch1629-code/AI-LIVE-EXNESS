@@ -34,11 +34,15 @@ export function performanceFor(m, b, now) {
   if (!Number.isFinite(stamp) || stamp < b.first_fill_ms || stamp > now || now - stamp >= maxAgeMs) return null
   // Keep the result from the reconciled MT5 snapshot, including floating P&L.
   // The chart endpoint and headline come from this exact snapshot.
+  // Deposits less withdrawals, at report precision. Keep both parts of
+  // the calculation on the same signed snapshot, even while equity moves.
+  const funding = withCurve ? b.balance_cents - b.booked_cents.at(-1) : b.equity_cents - b.net_pnl_cents
   return {
     source: 'mt5_history', history_complete: true, cash_flows_reconciled: true,
     first_fill_utc: new Date(b.first_fill_ms).toISOString(),
     checked_utc: new Date(b.checked_ms).toISOString(),
     cumulative_pnl_usd: b.net_pnl_cents / 100,
+    ...(funding > 0 ? { cumulative_pnl_pct: b.net_pnl_cents * 100 / funding } : {}),
     ...(withCurve ? { booked_cents: b.booked_cents } : {}),
   }
 }

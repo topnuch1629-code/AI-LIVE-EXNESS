@@ -1,6 +1,8 @@
 # Master Live cumulative results
 
-Master Live displays signed net P&L since the first verified execution. The smaller figure retains the existing daily P&L. The two figures can have opposite signs. Open P&L changes with market prices. The card and the larger chart use the same realized checkpoints and the same current mark. The Capital Simulator multiplies the displayed USD cents for both amounts by 10, 100 and 1,000. Daily percentages stay constant. There is no inferred lifetime percentage.
+Master Live displays signed net P&L since the first verified execution. The smaller figure retains the existing daily P&L. The two figures can have opposite signs. Open P&L changes with market prices. The card and the larger chart use the same realized checkpoints and the same current mark. The Capital Simulator multiplies the displayed USD cents for both amounts by 10, 100 and 1,000. Both the cumulative percentage and the separate daily percentage remain unchanged across these scales.
+
+The right-hand percentage is cumulative net P&L including open positions divided by net deposits (deposits less withdrawals), multiplied by 100. A transfer can change the ratio without changing the dollar result. This simple comparison does not weight returns by time. The server derives net deposits in USD cents from the same signed report, using balance less the final booked P&L for v2 and equity less cumulative P&L for v1. Report components are rounded independently to cents. If net deposits are zero or negative, the server omits `cumulative_pnl_pct` and the cards still show the verified dollar result. Older responses without the field also leave the percentage blank.
 
 ## Source and boundary
 

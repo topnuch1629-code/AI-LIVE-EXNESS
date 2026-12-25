@@ -150,7 +150,7 @@ function siteFooter(lang, activeRoute) {
   const methodology = routePath('methodology', lang)
   const terms = termsHref(lang)
   return `<footer><div class="wrap"><div class="footbar"><a href="${home}" class="logo"><img alt="" src="/assets/mark.svg" width="35" height="30">AI Arena <em>Trades</em></a><div class="footLinks" style="display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center"><a class="footlink" href="${guide}">${th ? 'คู่มือตั้งค่า' : 'Setup guide'}</a><a class="footlink" href="${replay}">${th ? 'ตัวอย่างรีเพลย์' : 'Replay preview'}</a><a class="footlink" href="${methodology}">${th ? 'กติกาและวิธีคำนวณ' : 'Methodology'}</a><a class="footlink" href="${terms}">${th ? 'เงื่อนไขและความเป็นส่วนตัว' : 'Terms &amp; privacy'}</a><a class="footlink" href="${youtube.liveUrl}" target="_blank" rel="noopener">${th ? 'ช่อง YouTube' : 'YouTube channel'} <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></a></div></div>
-<p>${th ? 'เนื้อหาเพื่อการวิจัยและการศึกษาเท่านั้น ไม่ใช่คำแนะนำการลงทุนหรือสัญญาณซื้อขาย การเทรด CFD ด้วยเลเวอเรจมีความเสี่ยงสูง บัญชีทดลองอาจไม่สะท้อนต้นทุนและความเสี่ยงทั้งหมดในการเทรดจริง' : 'Research and education only. Nothing here is investment advice or a signal to trade. Trading leveraged CFDs involves a high risk of losing money. Simulations do not capture every cost or risk of live trading.'}</p>
+<p>${th ? 'เนื้อหาเพื่อการวิจัยและการศึกษาเท่านั้น ไม่ใช่คำแนะนำการลงทุนหรือสัญญาณซื้อขาย การเทรด CFD ด้วยเลเวอเรจมีความเสี่ยงสูง ผลจากบัญชีแข่งขันที่ใช้เงินจำลองอาจไม่สะท้อนต้นทุนและความเสี่ยงทั้งหมดในการเทรดจริง' : 'Research and education only. Nothing here is investment advice or a signal to trade. Trading leveraged CFDs involves a high risk of losing money. Simulations do not capture every cost or risk of live trading.'}</p>
 <p>${th ? 'เรามีโอกาสได้รับค่าคอมมิชชั่นเมื่อการแนะนำเข้าเงื่อนไข สำหรับผู้มีอายุ 18 ปีขึ้นไป' : 'Partner link · We may earn commission on qualifying referrals. 18+ only.'}</p>
 <p>${th ? 'Exness ไม่ได้เป็นเจ้าของหรือผู้ดำเนินการช่องนี้' : 'This channel is not owned or operated by Exness.'}</p><p>${th ? '© 2026 AI Arena Trades · โครงการอิสระ' : '© 2026 AI Arena Trades · Independent project'}</p></div></footer>`
 }
@@ -232,9 +232,9 @@ function buildIndex(lang) {
   ).join('')
 
   const faqItems = th ? [
-    ['ผลการแข่งขันใช้เงินจริงหรือไม่', 'ทั้ง 4 ทีมแข่งด้วยบัญชีทดลองเพื่อการศึกษา ผลการแข่งขันเปลี่ยนแปลงได้ และผลที่ผ่านมาไม่ได้รับประกันผลตอบแทนในอนาคต'],
+    ['ผลการแข่งขันใช้เงินจริงหรือไม่', 'ทั้ง 4 ทีมใช้เงินจำลองในบัญชีแข่งขันเพื่อการศึกษา ผลการแข่งขันเปลี่ยนแปลงได้ และผลที่ผ่านมาไม่ได้รับประกันผลตอบแทนในอนาคต'],
     ['ตอนนี้เชื่อมต่อกับ AI ตัวไหนได้บ้าง', 'ชุดเริ่มต้นรุ่นนี้รองรับ Gemini ส่วน OpenAI, Claude และ Grok ยังมีเฉพาะในการแข่งขันที่ถ่ายทอดสด'],
-    ['โปรแกรมส่งคำสั่งอัตโนมัติไหม', 'ไม่ โหมด 1 วิเคราะห์กราฟเท่านั้น โหมด 2 ให้ตรวจคำสั่งบัญชีทดลองทีละรายการ โหมด 3 ส่งคำสั่งเงินจริงได้เมื่อคุณระบุฝั่งซื้อหรือขาย วงเงินขาดทุนโดยประมาณ และยืนยันบัญชีสำหรับคำสั่งนั้น จุดหยุดขาดทุนไม่รับประกันราคาปิด ชุดนี้ผ่านการทดสอบด้วยข้อมูลจำลองเท่านั้น ควรเริ่มจากเครื่องที่เปิดเฉพาะบัญชีทดลอง'],
+    ['โปรแกรมส่งคำสั่งอัตโนมัติไหม', 'ไม่ โหมด 1 วิเคราะห์กราฟเท่านั้น โหมด 2 ให้ตรวจคำสั่งในบัญชี Demo ทีละรายการ โหมด 3 ส่งคำสั่งเงินจริงได้เมื่อคุณระบุฝั่งซื้อหรือขาย วงเงินขาดทุนโดยประมาณ และยืนยันบัญชีสำหรับคำสั่งนั้น จุดหยุดขาดทุนไม่รับประกันราคาปิด ชุดนี้ผ่านการทดสอบด้วยข้อมูลจำลองเท่านั้น ควรเริ่มจากเครื่องที่เปิดเฉพาะบัญชี Demo'],
     ['ใช้สิทธิ์ทดลองเดียวกันบนมือถือและคอมพิวเตอร์ได้ไหม', 'ได้ เข้าด้วยบัญชี Google เดียวกันทุกเครื่อง สมาชิกเดิมยังใช้รหัสผ่านเดิมได้ เริ่มนับ 30 วันเมื่อกดติดตามทีม การพัก ล้างคุกกี้ หรือเปลี่ยนรหัสผ่านไม่เปลี่ยนวันหมดอายุ สิทธิ์นี้แยกจากการสมัคร Exness และการดาวน์โหลดชุด Gemini'],
     ['สมัครแล้วปลดล็อกอย่างไร', 'ใช้เลขบัญชีเทรด Exness ที่ผูกกับลิงก์แนะนำของเรา เมื่อพบเลขตรงกับรายงาน คุณจะดาวน์โหลดชุดเริ่มต้นได้ในเบราว์เซอร์นี้ หากเพิ่งสมัครแล้วข้อมูลยังไม่เข้า ให้ลองอีกครั้งภายหลังหรือส่งคำขอให้ผู้ดูแลตรวจสอบ การตรวจเลขบัญชีไม่สามารถยืนยันตัวเจ้าของบัญชีได้'],
     ['เว็บไซต์จัดการข้อมูล Exness ของฉันอย่างไร', 'เซิร์ฟเวอร์เทียบเลขบัญชีกับรายงาน Exness หรือรายการที่ผู้ดูแลตรวจแล้ว โดยไม่บันทึกเลขเต็ม คุกกี้เก็บสิทธิ์ของเบราว์เซอร์นี้ได้นานสูงสุด 30 วัน กรณีขอตรวจด้วยตนเอง ระบบจะเก็บวันที่สมัครและเลขท้าย 6 หลักจนกว่าจะตรวจเสร็จหรือหมดอายุ คุณลบคำขอหรือสิทธิ์ได้เอง ห้ามกรอกรหัสผ่าน MT5 หรือ API key ที่นี่'],
@@ -310,7 +310,7 @@ ${headerNav(lang, 'index', true)}
 <p id="handoffNote">${th ? 'หน้าสมัคร Exness เปิดในแท็บใหม่แล้ว หลังสมัครเสร็จให้กลับมาหน้านี้และกด "กรอกเลขบัญชี" เพื่อระบุเลขล็อกอิน MT5 ของคุณ' : 'Exness opened in a new tab. After completing registration, return here and tap "Enter account number" to enter your MT5 login ID.'}</p>
 <form id="handoffFallback" method="post" action="/api/register"><input type="hidden" name="eligible" value="yes"><input type="hidden" name="source" value="direct"><button type="submit" class="btn ghost">${th ? 'หน้าต่างไม่เปิด? เปิด Exness ในแท็บนี้' : "Didn't open? Open Exness in this tab"}</button></form>
 </div></article>
-<article><small>03</small><h3>${th ? 'ใช้งานบนเครื่องของคุณ' : 'Run it locally'}</h3><p>${th ? 'เริ่มจากโหมดวิเคราะห์บน Windows เลือกบัญชีทดลองหรือบัญชีจริงของ Exness MT5 แล้วใช้ Gemini API key ของคุณเอง' : 'Start in analysis mode on Windows. Choose an Exness MT5 demo or real account and use your own Gemini API key.'}</p>
+<article><small>03</small><h3>${th ? 'ใช้งานบนเครื่องของคุณ' : 'Run it locally'}</h3><p>${th ? 'เริ่มจากโหมดวิเคราะห์บน Windows เลือกบัญชี Demo หรือบัญชีจริงของ Exness MT5 แล้วใช้ Gemini API key ของคุณเอง' : 'Start in analysis mode on Windows. Choose an Exness MT5 demo or real account and use your own Gemini API key.'}</p>
 <form action="/api/kit" method="post" id="download"><input type="hidden" name="source" value="direct"><button class="btn ghost" id="getKit" disabled>${th ? 'ตรวจสอบก่อนดาวน์โหลด' : 'Verify to download'}</button></form>
 <p class="micro">Windows x64 · Python 3.11</p></article></div>
 <div class="panel kitDetails" id="kitDetails">
@@ -324,7 +324,7 @@ ${headerNav(lang, 'index', true)}
 <div class="micro">${th ? 'รายการตรวจความพร้อมก่อนใช้งาน' : 'Pre-flight checklist'}</div>
 <ul class="kitCheck">
 <li>${th ? 'คอมพิวเตอร์ Windows x64 ที่ติดตั้ง Python 3.11' : 'Windows x64 PC with Python 3.11 installed'}</li>
-<li>${th ? 'โปรแกรม Exness MT5 ที่ล็อกอินบัญชีทดลองหรือบัญชีจริงไว้แล้ว' : 'Exness MT5 terminal logged into a demo or real account'}</li>
+<li>${th ? 'โปรแกรม Exness MT5 ที่ล็อกอินบัญชี Demo หรือบัญชีจริงไว้แล้ว' : 'Exness MT5 terminal logged into a demo or real account'}</li>
 <li>${th ? 'ใช้ Gemini API key ของคุณเองบนเครื่องส่วนตัว (ผู้ให้บริการอาจคิดค่าบริการ)' : 'Your own Gemini API key running locally on your PC (provider fees may apply)'}</li>
 <li>${th ? 'เริ่มด้วยโหมดวิเคราะห์ Mode 1 เป็นค่าเริ่มต้น (อ่านแท่งเทียน M5 ที่ปิดแล้ว 30 แท่งโดยไม่ส่งคำสั่ง)' : 'Starts in analysis-first Mode 1 (reads 30 closed M5 candles and sends no orders)'}</li>
 </ul>
@@ -336,7 +336,7 @@ ${headerNav(lang, 'index', true)}
 <div class="sectionTitle"><h2><span class="slashes">//</span> ${th ? 'เชื่อมต่อ AI ของคุณ' : 'Connect your AI'}</h2></div>
 <div class="panel integration"><div class="provider"><div class="micro">${th ? 'รองรับการเชื่อมต่อ' : 'Available integration'}</div>
 <h3><img src="/assets/team-Gemini.png" alt="" width="40" height="40"> Gemini <span>MT5</span></h3>
-<p>${th ? 'โปรแกรมอ่านแท่งเทียน 5 นาทีที่ปิดแล้ว 30 แท่งล่าสุด แล้วให้ Gemini วิเคราะห์ทิศทาง ค่าเริ่มต้นคือวิเคราะห์อย่างเดียว หากต้องการส่งคำสั่งในบัญชีทดลองหรือบัญชีจริง คุณต้องตรวจและยืนยันเองทุกครั้ง การเทรดเงินจริงอาจขาดทุนได้' : 'The local script reads 30 closed five-minute candles and asks Gemini for one direction. Analysis is the default. For a demo or real order, you must review and confirm the details yourself. Real trading can lose money.'}</p>
+<p>${th ? 'โปรแกรมอ่านแท่งเทียน 5 นาทีที่ปิดแล้ว 30 แท่งล่าสุด แล้วให้ Gemini วิเคราะห์ทิศทาง ค่าเริ่มต้นคือวิเคราะห์อย่างเดียว หากต้องการส่งคำสั่งในบัญชี Demo หรือบัญชีจริง คุณต้องตรวจและยืนยันเองทุกครั้ง การเทรดเงินจริงอาจขาดทุนได้' : 'The local script reads 30 closed five-minute candles and asks Gemini for one direction. Analysis is the default. For a demo or real order, you must review and confirm the details yourself. Real trading can lose money.'}</p>
 <p>${th ? 'ใช้ API key ของคุณบนคอมพิวเตอร์ส่วนตัว ผู้ให้บริการอาจคิดค่าบริการ โค้ดตัวอย่างนี้ใช้กลยุทธ์ต่างจากระบบแข่งขัน จึงไม่ควรคาดหวังผลลัพธ์เดียวกัน' : 'Use your own API key on your PC. Provider fees may apply. This starter example runs separately from the competition strategy and cannot reproduce its results.'}</p>
 <a href="#demo" class="footlink">${th ? 'เริ่มต้น' : 'Get started'} <svg><use href="#right"/></svg></a>
 <a href="${routePath('guide', lang)}#mode1" class="footlink">${th ? 'ดูตัวอย่างผลลัพธ์ Mode 1' : 'See Mode 1 example output'} <svg><use href="#right"/></svg></a></div>
@@ -471,7 +471,7 @@ ${headerNav(lang, 'guide', false)}
 
 <section class="guideSection" id="rules">
 <h2><span class="slashes">//</span> ${th ? 'กติกาการแข่งขัน 4 ทีม AI' : 'How the 4-AI Arena Works'}</h2>
-<p>${th ? 'ทีม AI ทั้ง 4 ค่ายเริ่มต้นด้วยเงินจำลอง 10,000 ดอลลาร์สหรัฐบนบัญชีทดลอง Exness MT5 ภายใต้กติกาเดียวกันและเพดานงบ API ต่อวัน อันดับวัดจากกำไรขาดทุนสุทธิหลังหักค่า API สะสมเท่านั้น' : 'Four independent AI teams start with $10,000 in virtual Exness MT5 demo funds and compete under identical execution rules and a daily API budget cap. Rankings strictly measure Net P&amp;L after cumulative API token costs.'}</p>
+<p>${th ? 'AI ทั้ง 4 ทีมใช้บัญชีแข่งขันบน Exness MT5 โดยเริ่มด้วยเงินจำลองทีมละ 10,000 ดอลลาร์สหรัฐ ภายใต้กติกาเดียวกันและเพดานงบ API ต่อวัน อันดับวัดจากกำไรขาดทุนสุทธิหลังหักค่า API สะสมเท่านั้น' : 'Four independent AI teams start with $10,000 in virtual Exness MT5 demo funds and compete under identical execution rules and a daily API budget cap. Rankings strictly measure Net P&amp;L after cumulative API token costs.'}</p>
 <div class="panel guideTableWrap">
 <table class="guideTable">
 <thead><tr><th>${th ? 'ทีม' : 'Team'}</th><th>${th ? 'พิธีกร' : 'Presenter'}</th><th>${th ? 'ทุนเริ่มต้น' : 'Starting Capital'}</th><th>${th ? 'รวมในชุดเริ่มต้นหรือไม่' : 'Included in Starter Kit'}</th></tr></thead>
@@ -493,7 +493,7 @@ ${headerNav(lang, 'guide', false)}
 <section class="guideSection" id="setup">
 <h2><span class="slashes">//</span> ${th ? 'วิธีตั้งค่าชุดเริ่มต้น Gemini MT5' : 'Gemini MT5 Starter Kit Setup'}</h2>
 <div class="path guideSteps">
-<article><small>01</small><h3>${th ? 'เตรียมคอมพิวเตอร์' : 'Prepare your PC'}</h3><p>${th ? 'ใช้คอมพิวเตอร์ Windows x64 ที่มี Python 3.11 และเปิด Exness MT5 ล็อกอินบัญชีทดลองไว้ก่อน พร้อมเตรียม Gemini API key ของคุณเองไว้ใช้บนเครื่อง' : 'Use a Windows x64 computer with Python 3.11 and the Exness MT5 terminal logged into a demo account first. Keep your own Gemini API key ready for local use.'}</p></article>
+<article><small>01</small><h3>${th ? 'เตรียมคอมพิวเตอร์' : 'Prepare your PC'}</h3><p>${th ? 'ใช้คอมพิวเตอร์ Windows x64 ที่มี Python 3.11 และเปิด Exness MT5 ล็อกอินบัญชี Demo ของคุณไว้ก่อน พร้อมเตรียม Gemini API key ของคุณเองไว้ใช้บนเครื่อง' : 'Use a Windows x64 computer with Python 3.11 and the Exness MT5 terminal logged into a demo account first. Keep your own Gemini API key ready for local use.'}</p></article>
 <article><small>02</small><h3>${th ? 'ปลดล็อกและดาวน์โหลด' : 'Unlock and download'}</h3><p>${th ? 'สมัครผ่านลิงก์พาร์ทเนอร์ Exness (อายุ 18 ปีขึ้นไป) แล้วกรอกเลขล็อกอิน MT5 ที่หน้าแรก ระบบตรวจอัตโนมัติใช้ได้ทุกเบราว์เซอร์โดยไม่เก็บเลขบัญชีเต็ม' : 'Register through our Exness partner link (18+ only) and verify your MT5 login number on the arena homepage. Automatic verification works in any browser without storing the full account number.'}</p></article>
 <article><small>03</small><h3>${th ? 'เริ่มจาก Mode 1 ก่อน' : 'Run Mode 1 first'}</h3><p>${th ? 'แตกไฟล์ทั้ง 6 ไฟล์ (Start.cmd, agent.py, requirements.txt, README.md, test_agent.py, LICENSE) แล้วเริ่มที่ Mode 1 เพื่อวิเคราะห์แท่งเทียน M5 ที่ปิดแล้ว 30 แท่งโดยไม่ส่งคำสั่งเทรด' : 'Extract all 6 starter files (Start.cmd, agent.py, requirements.txt, README.md, test_agent.py, LICENSE) and start in analysis-first Mode 1 to read 30 closed M5 candles without placing orders.'}</p></article>
 </div>
@@ -501,7 +501,7 @@ ${headerNav(lang, 'guide', false)}
 <h3>${th ? 'โหมดการทำงานภายในชุดเริ่มต้น' : 'Execution Modes Inside the Starter Kit'}</h3>
 <ul>
 <li><strong>${th ? 'Mode 1 — วิเคราะห์อย่างเดียว (ค่าเริ่มต้น):' : 'Mode 1 — Analysis only (default):'}</strong> ${th ? 'อ่านแท่งเทียน 5 นาทีที่ปิดแล้ว 30 แท่งแล้วสรุปเป็น BUY, SELL หรือ HOLD โดยไม่ส่งคำสั่งเข้า MT5' : 'Reads 30 closed five-minute candles and outputs BUY, SELL, or HOLD. Sends no orders to MT5.'}</li>
-<li><strong>${th ? 'Mode 2 — ตรวจสอบคำสั่งทดลอง:' : 'Mode 2 — Demo order review:'}</strong> ${th ? 'ให้คุณตรวจสอบคำสั่งบัญชีทดลองทีละรายการก่อนส่งบนโปรแกรม MT5 บัญชีทดลอง' : 'Lets you manually review a single demo order before submission on a dedicated demo terminal.'}</li>
+<li><strong>${th ? 'Mode 2 — ตรวจสอบคำสั่งทดลอง:' : 'Mode 2 — Demo order review:'}</strong> ${th ? 'ตรวจสอบคำสั่งทีละรายการก่อนส่งในบัญชี Demo ของคุณบน MT5' : 'Lets you manually review a single demo order before submission on a dedicated demo terminal.'}</li>
 <li><strong>${th ? 'Mode 3 — ยืนยันคำสั่งบัญชีจริง:' : 'Mode 3 — Real order confirmation:'}</strong> ${th ? 'ต้องระบุฝั่งซื้อขาย วงเงินขาดทุนโดยประมาณ และยืนยันเลขบัญชีด้วยตนเองทุกครั้ง จุดหยุดขาดทุนไม่รับประกันราคาปิด' : 'Requires manual entry of trade direction, estimated loss limit, and account-specific confirmation for each single order. Stop orders cannot guarantee exit price.'}</li>
 </ul>
 <p class="note">${th ? 'ชุดเริ่มต้นนี้แยกจากกลยุทธ์แข่งขัน 24 ชม. และไม่สามารถทำซ้ำผลไลฟ์ได้ ผู้ให้บริการ API อาจคิดค่าบริการ' : 'This starter kit runs separately from the 24/7 competition strategy and cannot reproduce live benchmark results. Provider API fees may apply.'}</p>
@@ -776,7 +776,7 @@ ${headerNav(lang, 'methodology', false)}
 
 <section class="methodSection" id="about">
 <h2><span class="slashes">//</span> ${th ? 'เกี่ยวกับโครงการ' : 'About the Project'}</h2>
-<p>${th ? 'AI Arena Trades เป็นโครงการอิสระเพื่อการศึกษาและความบันเทิงที่เปรียบเทียบการทำงานของระบบ AI 4 ค่ายบนบัญชีทดลอง Exness MT5 ด้วยเงินจำลอง' : 'AI Arena Trades is an independent educational and entertainment research project comparing four autonomous AI trading setups on virtual Exness MT5 demo accounts.'}</p>
+<p>${th ? 'AI Arena Trades เป็นโครงการอิสระเพื่อการศึกษาและความบันเทิงที่เปรียบเทียบผลงานของ AI 4 ค่าย แต่ละทีมใช้บัญชีแข่งขันบน Exness MT5 ด้วยเงินจำลอง' : 'AI Arena Trades is an independent educational and entertainment research project comparing four autonomous AI trading setups on virtual Exness MT5 demo accounts.'}</p>
 <p>${th ? 'พิธีกรทั้งสี่คน (โคล, มิลเลอร์, คิน และเจน) สร้างขึ้นด้วย AI ชื่อบริษัทและโมเดลใช้ระบุสถาปัตยกรรมของแต่ละทีมเท่านั้น ไม่ได้หมายความว่า Anthropic, OpenAI, Google, xAI หรือ Exness ให้การรับรอง' : 'The four presenters (Cole, Miller, Kin, and Jane) are AI-generated hosts. Model and company names identify the competing architectures and do not imply endorsement by Anthropic, OpenAI, Google, xAI, or Exness.'}</p>
 </section>
 

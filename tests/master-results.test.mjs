@@ -210,3 +210,13 @@ test('Only a complete, fresh, reconciled Master MT5 report can supply cumulative
   assert.equal(liveResult(data, now+120000),null)
   assert.equal(liveResult({...sample({copier_mode:'DRY_RUN'}), performance:data.performance},now),null)
 })
+
+test('Legacy reports and invalid cumulative percentages never substitute the daily percentage', () => {
+  for (const pct of [undefined, null, NaN, Infinity, '15.5', -12, 0]) {
+    const data = {...sample(), performance: verifiedPerformance({cumulative_pnl_pct:pct})}
+    const result = liveResult(data, now)
+    assert.equal(result.cumulative.amount, 12.34)
+    assert.equal(result.cumulative.pct, undefined)
+    assert.equal(result.pct, 1)
+  }
+})
