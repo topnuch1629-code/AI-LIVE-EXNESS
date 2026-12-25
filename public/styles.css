@@ -74,7 +74,7 @@ dialog{width:min(92%,540px);border:1px solid #385270;padding:25px;border-radius:
 .resultcard .team{display:flex;align-items:center;gap:15px;border:0}.team img{width:46px;height:46px;object-fit:contain}
 .resultcard small,.path small{display:block;font:500 12px/1.5 Plex,monospace;letter-spacing:.08em;text-transform:uppercase;color:#b1c3db}
 .team small{margin-top:6px;color:var(--c)}.resultcard strong{font:500 clamp(22px,2.2vw,33px) Plex;display:block;letter-spacing:-.04em;margin-top:6px}
-.total strong,.total small{color:var(--mint)}.reportfoot{display:flex;justify-content:space-between;gap:15px;margin:16px 0;align-items:center}.reportfoot p{margin:0}.reportfoot button{color:var(--sky);white-space:nowrap}.muted{padding:26px;color:var(--muted)}
+.reportfoot{display:flex;justify-content:space-between;gap:15px;margin:16px 0;align-items:center}.reportfoot p{margin:0}.reportfoot button{color:var(--sky);white-space:nowrap}.muted{padding:26px;color:var(--muted)}
 .math summary{font-size:14px;padding:13px 0;color:#b9c9dd;justify-content:flex-start;align-items:center}.math p{max-width:860px;font-size:14px}.math{border:none}
 .path{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}.path article{padding:clamp(20px,2.4vw,40px);background:#101a29;border-radius:14px;border:1px solid var(--line)}.path small{color:var(--gold);font-size:18px;letter-spacing:-.04em;margin-bottom:16px}.path h3{font-size:23px}
 .path p,.provider p{font-size:15px;margin:14px 0 22px;line-height:1.65}
@@ -511,19 +511,6 @@ html:root .hero .resultsLead{max-width:43%;font-size:clamp(15px,1.2vw,18px);line
   #register-exness{margin-block:10px 6px}
 }
 
-/* Capital illustration. Keep each figure beside its own label at every width. */
-.exampleCapital{display:grid;grid-template-columns:1fr 1.3fr;align-items:center;gap:32px;padding:28px 32px;margin:0 auto 50px;border:1px solid #33485d;border-radius:16px;background:linear-gradient(112deg,#102135,#0d1725)}
-.exampleCapital h3{font-size:clamp(20px,2.1vw,26px);line-height:1.35;letter-spacing:normal}
-.exampleCapital p{margin-top:8px;font-size:15px;max-width:55ch}
-.exampleCapital dl{display:grid;grid-template-columns:1fr 1fr;margin:0;gap:12px}
-.exampleCapital dl>div{display:flex;flex-direction:column;justify-content:space-between;gap:8px;padding:16px 18px;background:#09131f;border:1px solid #293d52;border-radius:12px}
-.exampleCapital dt{font-size:15px;color:var(--sky);font-weight:800}
-.exampleCapital dd{margin:0;font:500 clamp(20px,2.1vw,28px)/1.3 Plex,monospace;overflow-wrap:anywhere}
-.exampleCapital .capitalHypothetical{background:#18192a;border:1px dashed #8272a4}
-.capitalHypothetical dt{color:#dfcaff}
-@media(max-width:1000px){.exampleCapital{grid-template-columns:1fr;gap:20px;padding:22px}.exampleCapital p{max-width:none}}
-@media(max-width:600px){.exampleCapital{padding:18px;gap:15px;margin-bottom:30px}.exampleCapital dl{grid-template-columns:1fr}.exampleCapital dl>div{padding:13px 15px;gap:4px}}
-
 /* Dedicated Capital Simulator deck (10x / 100x / 1,000x). Distinct from actual Master Live. */
 .simJumpRow{margin-top:10px;padding-top:9px;border-top:1px dashed #324a61}
 .simJumpLink{display:inline-flex;align-items:center;gap:6px;font:700 13px/1.35 Manrope,ArenaThai,sans-serif;color:#dfcaff}
@@ -549,29 +536,45 @@ html:root .hero .resultsLead{max-width:43%;font-size:clamp(15px,1.2vw,18px);line
 @media(max-width:1050px){.simGrid{grid-template-columns:1fr}}
 @media(max-width:600px){.simCard{padding:14px 15px}.simBaseline{width:100%;justify-content:space-between}}
 
-/* Keep the portal reachable when the desktop navigation collapses. */
-.mobileLogin{display:none}
+/* The demo and member actions stay in the same navigation at every width. */
+.nav nav:has(#demoEntry){display:flex;gap:clamp(12px,1.55vw,24px);font-size:14px;line-height:1.4}
+.nav nav:has(#demoEntry) a{text-align:center;padding-block:12px 9px}
+#demoEntry{flex:none;padding:8px 13px;min-height:41px;border:1px solid #987b3e;border-radius:9px;background:#262217;color:var(--gold);font-weight:800}
+#demoEntry:hover{background:#3c311b;border-color:var(--gold)}
+#demoEntry:disabled{opacity:.55;cursor:not-allowed}
+.nav:has(#demoEntry) .tools{flex-shrink:0}
 @media(max-width:1250px){
-  html:not([lang=en],[lang=th]) .mobileLogin{display:inline-flex}
+  html:not([lang=en],[lang=th]) .nav nav:has(#demoEntry) a:not([data-member-entry]){display:none}
 }
-@media(max-width:1030px){.mobileLogin{display:inline-flex}}
-.mobileLogin{align-items:center;justify-content:center;min-height:40px;padding:5px 11px;border:1px solid #826735;border-radius:9px;font-size:14px;font-weight:800;color:var(--gold);text-align:center;line-height:1.35}
-.mobileLogin:hover{background:#322819}
-@media(max-width:590px){
-  .nav:has(.mobileLogin) .topWatch{flex:none;width:34px;padding:0}
-  .mobileLogin{padding-inline:9px;font-size:13px}
-  .nav:has(.mobileLogin) .tools{gap:7px}
-  .nav:has(.mobileLogin) #languageSelect{max-width:23vw}
+@media(max-width:1080px){
+  .nav nav:has(#demoEntry) a:not([data-member-entry]){display:none}
+  .nav nav:has(#demoEntry){margin-left:auto}
 }
-@media(max-width:430px){
-  .nav:has(.mobileLogin) .logo img{display:none}
-  .nav:has(.mobileLogin) .logo{font-size:20px}
-  .mobileLogin{font-size:13px;padding-inline:8px}
+@media(max-width:740px){
+  .nav:has(#demoEntry){display:grid;grid-template-columns:1fr auto;height:auto;gap:8px 10px;padding-block:10px}
+  .nav nav:has(#demoEntry){grid-row:2;grid-column:1/-1;margin:0;gap:10px}
+  .nav nav:has(#demoEntry)>*{flex:1 1 0;min-width:0}
+  .nav nav:has(#demoEntry) [data-member-entry]{display:flex;align-items:center;justify-content:center;min-height:42px;padding:7px 6px;border-radius:9px;border:1px solid #826735;color:var(--gold);font-weight:800}
+  .nav nav:has(#demoEntry) [data-member-entry]:hover{background:#322819}
+  #demoEntry{min-height:42px;padding:7px 6px}
 }
 @media(max-width:380px){
-  .nav:has(.mobileLogin) .logo{font-size:17px}
-  .nav:has(.mobileLogin) .tools{gap:5px}
-  .mobileLogin{font-size:12px;padding-inline:5px}
+  .nav:has(#demoEntry) .logo img{display:none}
+  .nav nav:has(#demoEntry){font-size:13px}
+}
+/* Demo balance belongs to the Exness practice account, outside the live result. */
+.demoBand{background:linear-gradient(100deg,#142335,#163541 50%,#142335);border-bottom:1px solid #305261}
+#demoOpen{width:100%;display:flex;justify-content:center;align-items:center;gap:14px;min-height:64px;padding:9px var(--gutter);color:#ffda7c;font-size:19px;font-weight:800;line-height:1.4;text-wrap:balance}
+#demoOpen strong,#demoOpen small{display:block}
+#demoOpen small{color:#e3f5f9;font-size:15px;font-weight:600}
+#demoOpen svg{background:var(--gold);color:#0a101b;border-radius:50%;width:25px;height:25px;padding:4px}
+#demoOpen:hover{background:#ffffff08;color:#ffe8ad}
+#demoOpen:focus-visible{outline-offset:-3px}
+#demoOpen:disabled{opacity:.6;cursor:not-allowed}
+@media(max-width:740px){
+  #demoOpen{font-size:17px;gap:9px;padding-inline:12px}
+  #demoOpen small{font-size:14px}
+  #demoOpen svg{width:21px;height:21px;padding:3px}
 }
 .entryMode{display:inline-flex;width:100%;max-width:405px;margin-bottom:17px;padding:5px;gap:4px;background:#080f1beb;border:1px solid #364f69;border-radius:12px}
 .entryMode button{flex:1;min-width:0;padding:8px 6px;min-height:44px;border-radius:8px;font-size:15px;font-weight:800;color:#c4d2e6;line-height:1.4}

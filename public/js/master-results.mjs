@@ -52,14 +52,6 @@ export function plotEquity(points, width, height) {
   }).join(' ')
 }
 
-// A display-only comparison below the FAQ. Live equity is reported in USD cents precision.
-export function capitalExample(result) {
-  if (!Number.isFinite(result?.equity) || result.equity <= 0) return null
-  const cents = Math.round(result.equity * 100)
-  if (!Number.isSafeInteger(cents) || cents < 1) return null
-  return { actual: cents / 100, simulated: cents }
-}
-
 // Display-only proportional scaling cards (e.g. 10x, 100x, 1,000x).
 // Leaves the real Master Live result untouched and uses integer cents to avoid float drift.
 export function capitalSimulations(result, scales = [10, 100, 1000]) {

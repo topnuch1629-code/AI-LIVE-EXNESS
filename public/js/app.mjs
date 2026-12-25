@@ -1,9 +1,9 @@
 import { landingSource } from './campaigns.mjs?v=2.9.0'
 import { cash, current, escapeHtml, teams } from './core.mjs'
-import { currentLang, startLanguage, t } from './language.mjs?v=2.7.0'
-import { renderJourney, renderConnection, accountCard, friendlyError } from './portal.mjs?v=2.7.0'
-import { createTrial } from './trial.mjs?v=2.7.0'
-import { liveResult, equityWindow, plotEquity, freshnessMs, capitalExample, capitalSimulations } from './master-results.mjs?v=2.8.0'
+import { currentLang, startLanguage, t } from './language.mjs?v=2.9.1'
+import { renderJourney, renderConnection, accountCard, friendlyError } from './portal.mjs?v=2.9.1'
+import { createTrial } from './trial.mjs?v=2.9.1'
+import { liveResult, equityWindow, plotEquity, freshnessMs, capitalSimulations } from './master-results.mjs?v=2.9.1'
 
 const $ = (s) => document.querySelector(s)
 const $$ = (s) => document.querySelectorAll(s)
@@ -127,10 +127,6 @@ function equityChart(points, mini = false) {
 
 function renderMaster() {
   const result = liveResult(telData)
-  const example = capitalExample(result)
-  $('#capitalExample').hidden = !example
-  $('#capitalActual').textContent = example ? cash(example.actual, false) : ''
-  $('#capitalSimulation').textContent = example ? cash(example.simulated, false) : ''
   renderCapitalSimulator(result)
   const stats = telData?.stats
   const hasEvent = Number.isFinite(Date.parse(stats?.last_signal_utc))
@@ -403,6 +399,7 @@ function renderPortal() {
   $('#allowed').hidden = !partnerReady
   $('#accessError').hidden = partnerReady
   $('#partnerOpen').disabled = $('#heroRegister').disabled = !partnerReady
+  $('#demoEntry').disabled = $('#demoOpen').disabled = !partnerReady
   $('#registrationNotice').hidden = !meState || partnerReady || accounts.length > 0
   $('#heroRegister').hidden = accounts.length > 0
   $('#heroMember').classList.toggle('gold', accounts.length > 0)
@@ -658,11 +655,15 @@ $('#video').addEventListener('close', () => {
 $('#eligibility').onchange = () => { $('#registerBtn').disabled = !$('#eligibility').checked }
 function openRegistration(path) {
   if (meState?.config?.partnerConfigured !== true) return
+  const demo = path === 'exness_demo'
+  $('#demoTitle').hidden = $('#demoInstructions').hidden = !demo
+  $('#realTitle').hidden = $('#realInstructions').hidden = $('#registeredLink').hidden = demo
   $('#eligibility').checked = false
   $('#registerBtn').disabled = true
   $('#handoffPath').value = path
   $('#access').showModal()
 }
+$('#demoEntry').onclick = $('#demoOpen').onclick = () => openRegistration('exness_demo')
 $('#heroRegister').onclick = () => openRegistration('mt5_vps_ea')
 $('#partnerOpen').onclick = () => openRegistration($('#verifyAccountForm').elements.service_path.value)
 $('#registeredLink').onclick = () => $('#access').close()
@@ -673,8 +674,8 @@ $('#masterTrend').onclick = () => {
 $('a[href="#trialTitle"]').onclick = () => { $('#trialDetails').open = true }
 $('#handoff').onsubmit = () => {
   $('#access').close()
-  // The partner opens in another tab. Keep this tab ready for the next step.
-  location.hash = 'portal'
+  // Only live applicants need to return to the portal to link MT5.
+  if ($('#handoffPath').value !== 'exness_demo') location.hash = 'portal'
 }
 
 $('#downloadEaForm').onsubmit = async e => {
