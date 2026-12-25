@@ -29,6 +29,8 @@ export default {
   "Why $100?": "Почему $100?",
   "Member Portal": "Личный кабинет",
   "FAQ": "Вопросы",
+  "YouTube": "YouTube",
+  "AI Trading Arena": "AI Trading Arena",
   "Watch Live": "Смотреть эфир",
   "4 Flagship AIs · 24/7 Live Arena": "4 ведущих ИИ · Эфир 24/7",
   "Follow the Top 2": "Следите за",

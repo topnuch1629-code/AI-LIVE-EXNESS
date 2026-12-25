@@ -1,7 +1,7 @@
 import { masterCurve } from './master-curve.mjs?v=2.12.0'
 import { renderCurve, sparkline } from './master-chart.mjs?v=2.12.0'
 import { landingSource } from './campaigns.mjs?v=2.9.0'
-import { cash, current, escapeHtml, teams } from './core.mjs'
+import { cash, current, escapeHtml, teams, youtube } from './core.mjs'
 import { currentLang, startLanguage, t } from './language.mjs?v=2.12.0'
 import { renderJourney, renderConnection, accountCard, friendlyError } from './portal.mjs?v=2.12.0'
 import { createTrial } from './trial.mjs?v=2.12.0'
@@ -220,22 +220,22 @@ function renderFeed() {
     b.classList.toggle('active', on)
     b.setAttribute('aria-selected', String(on))
   })
-  $('.statsStrip').hidden = activeFeed !== 'master'
-  if (activeFeed === 'master') {
+  const master = activeFeed === 'master'
+  $('.liveCard').hidden = $('.masterDetails').hidden = !master
+  $('.killFeed').hidden = master
+  if (master) {
     const result = liveResult(telData)
     const curve = masterCurve(telData?.performance, result)
     $('#chartCaption').textContent = t('Master Live cumulative P&L (Real Cent · USD)')
-    $('#feedCaption').textContent = t('Master Live Relay Summary')
     if (curve) renderCurve($('#equityChart'), curve)
     else $('#equityChart').textContent = result ? t('Awaiting verified history') : t('Waiting for fresh results')
-    $('#killFeedBody').textContent = curve
+    $('#masterChartNote').textContent = curve
       ? t('The line shows realized P&L since the first trade, excluding deposits and withdrawals. The latest dot includes open P&L.')
       : result ? t('Awaiting verified history') : t('Waiting for fresh results')
     return
   }
 
   $('#chartCaption').textContent = t('Demo Arena Equity (USD · $10,000 start)', 'มูลค่าสุทธิของบัญชีแข่งขัน (USD · เงินจำลองเริ่มต้น $10,000)')
-  $('#feedCaption').textContent = t('Latest AI Decisions & Trades', 'การตัดสินใจ AI และไม้ล่าสุด')
   if (!scores?.rows?.length) {
     $('#equityChart').innerHTML = `<p class="tiny mutedChart">${t('Waiting for feed…', 'กำลังรอข้อมูลสด…')}</p>`
     $('#killFeedBody').innerHTML = ''
@@ -638,10 +638,22 @@ $$('.tabBtn').forEach((btn) => {
 })
 
 $$('[data-close]').forEach((b) => (b.onclick = () => b.closest('dialog').close()))
+// One brief cue on first view. No player or preview video until a click.
+const liveCover = $('.liveCover')
+if ('IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  const cue = new IntersectionObserver(([entry]) => {
+    if (entry.intersectionRatio < 0.5) return
+    cue.disconnect()
+    liveCover.classList.add('showCue')
+  }, { threshold: 0.5 })
+  cue.observe(liveCover)
+}
+
 $$('.watch').forEach((btn) => {
   btn.onclick = () => {
     const frame = document.createElement('iframe')
-    frame.src = 'https://www.youtube-nocookie.com/embed/4cNRzbFPfe4?autoplay=1&playsinline=1&rel=0'
+    const videoId = new URL(youtube.liveUrl).searchParams.get('v')
+    frame.src = `https://www.youtube-nocookie.com/embed/${videoId}?autoplay=1&playsinline=1&rel=0`
     frame.title = t('Watch Live (YouTube)')
     frame.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen'
     frame.allowFullscreen = true

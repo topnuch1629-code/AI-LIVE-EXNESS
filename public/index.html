@@ -39,7 +39,7 @@
     <button type="button" data-lang="th" lang="th">ไทย</button>
     <button type="button" data-lang="en" lang="en">EN</button>
   </div>
-  <button class="btn topWatch watch" aria-label="Watch Live (YouTube)"><svg><use href="#play"/></svg> <span>Watch Live</span></button>
+  <button class="btn topWatch watch" type="button" aria-haspopup="dialog" aria-controls="video" aria-label="Watch Live (YouTube)"><svg><use href="#play"/></svg> <span>Watch Live</span></button>
 </div></div></header>
 
 <main id="arena">
@@ -129,9 +129,26 @@
       <div class="tiny" id="chartCaption">Cumulative P&amp;L</div>
       <div id="equityChart" class="svgHost"></div>
     </div>
-    <div class="killFeed">
-      <div class="tiny" id="feedCaption">Master Live</div>
+    <div class="liveCard">
+      <button type="button" class="liveCover watch" aria-haspopup="dialog" aria-controls="video" aria-label="Watch Live (YouTube)">
+        <img src="/assets/arena.webp" width="1536" height="1024" loading="lazy" decoding="async" alt="">
+        <span class="liveBrand" translate="no">YouTube</span>
+        <svg class="livePlay" aria-hidden="true"><use href="#play"/></svg>
+        <strong>Watch Live</strong>
+        <svg class="liveExpand" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6M9 21H3v-6"/></svg>
+      </button>
+      <div class="liveLinks">
+        <strong translate="no">AI Trading Arena</strong>
+        <a class="footlink" href="https://www.youtube.com/watch?v=4cNRzbFPfe4" target="_blank" rel="noopener">Open on YouTube <svg aria-hidden="true"><use href="#out"/></svg></a>
+      </div>
+    </div>
+    <div class="killFeed" hidden>
+      <div class="tiny" id="feedCaption">Latest AI Decisions &amp; Trades</div>
       <div id="killFeedBody"></div>
+    </div>
+    <details class="masterDetails">
+      <summary>Master Live Relay Summary</summary>
+      <div id="masterChartNote"></div>
       <div class="statsStrip">
         <div class="proofHead">
           <span class="badge demoBadge">Relay Health</span>
@@ -144,7 +161,7 @@
         </div>
         <p class="tiny mutedLine" id="relayNote" role="status"></p>
       </div>
-    </div>
+    </details>
   </div>
 </section>
 

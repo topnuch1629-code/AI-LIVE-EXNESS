@@ -29,6 +29,8 @@ export default {
   "Why $100?": "Vì sao 100 USD?",
   "Member Portal": "Thành viên",
   "FAQ": "Hỏi đáp",
+  "YouTube": "YouTube",
+  "AI Trading Arena": "AI Trading Arena",
   "Watch Live": "Xem trực tiếp",
   "4 Flagship AIs · 24/7 Live Arena": "4 AI hàng đầu · Trực tiếp 24/7",
   "Follow the Top 2": "Theo dõi hai",

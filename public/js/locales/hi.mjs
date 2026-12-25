@@ -29,6 +29,8 @@ export default {
   "Why $100?": "$100 क्यों?",
   "Member Portal": "सदस्य पोर्टल",
   "FAQ": "आम सवाल",
+  "YouTube": "YouTube",
+  "AI Trading Arena": "AI Trading Arena",
   "Watch Live": "लाइव देखें",
   "4 Flagship AIs · 24/7 Live Arena": "4 प्रमुख AI · 24/7 लाइव",
   "Follow the Top 2": "शीर्ष दो",

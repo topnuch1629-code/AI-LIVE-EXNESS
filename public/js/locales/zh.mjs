@@ -29,6 +29,8 @@ export default {
   "Why $100?": "为什么是 100 美元？",
   "Member Portal": "会员中心",
   "FAQ": "常见问题",
+  "YouTube": "YouTube",
+  "AI Trading Arena": "AI Trading Arena",
   "Watch Live": "观看直播",
   "4 Flagship AIs · 24/7 Live Arena": "四大 AI · 全天直播",
   "Follow the Top 2": "关注前两名",

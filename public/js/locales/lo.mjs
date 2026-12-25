@@ -29,6 +29,8 @@ export default {
   "Why $100?": "ເປັນຫຍັງ $100?",
   "Member Portal": "ສະມາຊິກ",
   "FAQ": "ຄຳຖາມ",
+  "YouTube": "YouTube",
+  "AI Trading Arena": "AI Trading Arena",
   "Watch Live": "ເບິ່ງສົດ",
   "4 Flagship AIs · 24/7 Live Arena": "4 AI ຊັ້ນນຳ · ຖ່າຍທອດສົດ 24/7",
   "Follow the Top 2": "ຕິດຕາມ 2 ທີມ",
