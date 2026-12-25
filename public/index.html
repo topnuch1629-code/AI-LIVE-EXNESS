@@ -11,8 +11,8 @@
 <meta property="og:image" content="https://ai-arena.live/assets/arena.webp">
 <link rel="icon" href="/assets/mark.svg">
 <link rel="preload" href="/assets/type/display.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/styles.css?v=2.12.0">
-<script type="module" src="/js/app.mjs?v=2.12.0"></script>
+<link rel="stylesheet" href="/styles.css?v=2.12.1">
+<script type="module" src="/js/app.mjs?v=2.12.1"></script>
 </head>
 <body>
 <svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" width="0" height="0" class="sprite"><defs>
@@ -39,7 +39,7 @@
     <button type="button" data-lang="th" lang="th">ไทย</button>
     <button type="button" data-lang="en" lang="en">EN</button>
   </div>
-  <button class="btn topWatch watch" type="button" aria-haspopup="dialog" aria-controls="video" aria-label="Watch Live (YouTube)"><svg><use href="#play"/></svg> <span>Watch Live</span></button>
+  <a class="btn topWatch watch" href="https://www.youtube.com/watch?v=4cNRzbFPfe4" target="_blank" rel="noopener" aria-label="Watch Live (YouTube)"><svg aria-hidden="true"><use href="#play"/></svg> <span>Watch Live</span></a>
 </div></div></header>
 
 <main id="arena">
@@ -130,13 +130,17 @@
       <div id="equityChart" class="svgHost"></div>
     </div>
     <div class="liveCard">
-      <button type="button" class="liveCover watch" aria-haspopup="dialog" aria-controls="video" aria-label="Watch Live (YouTube)">
-        <img src="/assets/arena.webp" width="1536" height="1024" loading="lazy" decoding="async" alt="">
-        <span class="liveBrand" translate="no">YouTube</span>
-        <svg class="livePlay" aria-hidden="true"><use href="#play"/></svg>
-        <strong>Watch Live</strong>
-        <svg class="liveExpand" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6M9 21H3v-6"/></svg>
-      </button>
+      <div class="livePreview">
+        <a class="liveCover watch" href="https://www.youtube.com/watch?v=4cNRzbFPfe4" target="_blank" rel="noopener" aria-label="Watch Live (YouTube)">
+          <img src="/assets/arena.webp" width="1536" height="1024" loading="lazy" decoding="async" alt="">
+          <span class="liveBrand" translate="no">YouTube</span>
+          <svg class="livePlay" aria-hidden="true"><use href="#play"/></svg>
+          <strong>Watch Live</strong>
+        </a>
+        <button type="button" class="liveExpand" aria-haspopup="dialog" aria-controls="video" aria-label="Expand live preview">
+          <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6M9 21H3v-6"/></svg>
+        </button>
+      </div>
       <div class="liveLinks">
         <strong translate="no">AI Trading Arena</strong>
         <a class="footlink" href="https://www.youtube.com/watch?v=4cNRzbFPfe4" target="_blank" rel="noopener">Open on YouTube <svg aria-hidden="true"><use href="#out"/></svg></a>
@@ -174,7 +178,7 @@
   <div id="teams" class="standingsList"></div>
   <div class="reportfoot">
     <p class="note" id="basis">Each team starts with $10,000 in demo funds. Rankings use net results after API costs. Master Live may switch teams later.</p>
-    <button class="footlink watch">Watch all 4 on YouTube <svg><use href="#out"/></svg></button>
+    <a class="footlink watch" href="https://www.youtube.com/watch?v=4cNRzbFPfe4" target="_blank" rel="noopener">Watch all 4 on YouTube <svg aria-hidden="true"><use href="#out"/></svg></a>
   </div>
   <details id="trialDetails" class="panel">
     <summary id="trialTitle">Compare teams with a virtual $100</summary>
@@ -446,8 +450,17 @@
   <p>© 2026 AI Arena Live · Independent project</p>
 </div></footer>
 
-<dialog id="video" aria-labelledby="videoTitle"><div class="dialogTop"><h3 id="videoTitle">AI Arena Live</h3><button class="x" aria-label="Close video" data-close><svg><use href="#close"/></svg></button></div>
-<div id="player"></div><a class="footlink" href="https://www.youtube.com/watch?v=4cNRzbFPfe4" target="_blank" rel="noopener">Open on YouTube <svg><use href="#out"/></svg></a></dialog>
+<dialog id="video" aria-labelledby="videoTitle">
+  <div class="dialogTop">
+    <h3 id="videoTitle" translate="no">AI Trading Arena</h3>
+    <button class="x" aria-label="Close preview" data-close><svg aria-hidden="true"><use href="#close"/></svg></button>
+  </div>
+  <a class="liveCover watch" href="https://www.youtube.com/watch?v=4cNRzbFPfe4" target="_blank" rel="noopener" aria-label="Open on YouTube">
+    <img src="/assets/arena.webp" width="1536" height="1024" alt="" loading="lazy" decoding="async">
+    <svg class="livePlay" aria-hidden="true"><use href="#play"/></svg>
+    <strong>Open on YouTube <svg aria-hidden="true"><use href="#out"/></svg></strong>
+  </a>
+</dialog>
 
 <dialog id="access" aria-labelledby="accessTitle"><div class="dialogTop"><h3 id="accessTitle"><span id="realTitle">Continue to Exness</span><span id="demoTitle" hidden>Exness demo account</span></h3><button class="x" aria-label="Close" data-close><svg><use href="#close"/></svg></button></div>
   <div id="allowed" hidden>
