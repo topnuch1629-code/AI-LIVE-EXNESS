@@ -1,4 +1,4 @@
-import thai from './locales/th.mjs?v=2.9.1'
+import thai from './locales/th.mjs?v=2.10.0'
 import { languages, preferred, supported } from './locale-config.mjs'
 export { preferred }
 
@@ -119,7 +119,7 @@ export function startLanguage(onChange) {
     }
     if (!Object.hasOwn(available, value)) value = 'en'
     if (!packs[value]) {
-      try { packs[value] = (await import(`./locales/${value}.mjs?v=2.9.1`)).default }
+      try { packs[value] = (await import(`./locales/${value}.mjs?v=2.10.0`)).default }
       catch { value = 'en' }
     }
     if (id === revision) paint(value)

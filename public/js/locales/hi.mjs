@@ -1,4 +1,10 @@
 export default {
+  "Cumulative P&L": "कुल लाभ या हानि",
+  "Simulated cumulative P&L": "सिमुलेशन का कुल लाभ या हानि",
+  "Since": "आरंभ तिथि",
+  "Includes open P&L": "खुली पोज़िशन का लाभ या हानि शामिल है",
+  "Awaiting verified history": "ट्रेड इतिहास के सत्यापन की प्रतीक्षा है",
+  "Recent equity": "हाल की इक्विटी",
   "Capital Simulator": "पूँजी आकार सिम्युलेटर",
   "Simulation · Not actual": "सिम्युलेशन · वास्तविक नहीं",
   "Illustration only. Scales actual Master Live figures by 10×, 100×, and 1,000× to compare account sizes. Not real capital, not leverage, and not a prediction of returns.": "केवल उदाहरण के लिए। खाते के आकार की तुलना करने के लिए वास्तविक Master Live आँकड़ों को 10×, 100× और 1,000× से गुणा करता है। यह वास्तविक पूँजी या लीवरेज नहीं है और रिटर्न की भविष्यवाणी नहीं करता।",

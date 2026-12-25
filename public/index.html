@@ -3,16 +3,16 @@
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>AI Arena Live — Follow the Top 2 AI Traders</title>
-<meta name="description" content="See today’s Master Live profit or loss, compare the four teams in the demo arena and learn how to link an Exness Cent account to MT5. Trading involves risk.">
+<meta name="description" content="See cumulative and daily Master Live results, compare the four teams in the demo arena and learn how to link an Exness Cent account to MT5. Trading involves risk.">
 <meta name="theme-color" content="#080e18">
 <meta property="og:title" content="AI Arena Live — Follow AI on MT5">
-<meta property="og:description" content="See today’s Master Live profit or loss, compare the four teams in the demo arena and learn how to link an Exness Cent account to MT5. Trading involves risk.">
+<meta property="og:description" content="See cumulative and daily Master Live results, compare the four teams in the demo arena and learn how to link an Exness Cent account to MT5. Trading involves risk.">
 <meta property="og:type" content="website">
 <meta property="og:image" content="https://ai-arena.live/assets/arena.webp">
 <link rel="icon" href="/assets/mark.svg">
 <link rel="preload" href="/assets/type/display.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/styles.css?v=2.9.1">
-<script type="module" src="/js/app.mjs?v=2.9.1"></script>
+<link rel="stylesheet" href="/styles.css?v=2.10.0">
+<script type="module" src="/js/app.mjs?v=2.10.0"></script>
 </head>
 <body>
 <svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" width="0" height="0" class="sprite"><defs>
@@ -64,9 +64,9 @@
         <span id="masterStatus">Checking feed</span>
       </div>
       <div id="masterFigures" hidden>
-        <div class="dailyResult">
-          <div><small>Today’s P&amp;L</small><div class="dailyNumbers"><strong id="dailyPnl"></strong><span id="dailyPct"></span></div></div>
-          <a href="#live-feed" id="masterTrend"><span aria-hidden="true" id="spark"></span><small>Equity curve <svg><use href="#right"/></svg></small></a>
+        <div class="pnlResult">
+          <div id="masterPnl"></div>
+          <a href="#live-feed" id="masterTrend"><span aria-hidden="true" id="spark"></span><small>Recent equity <svg><use href="#right"/></svg></small></a>
         </div>
         <div class="accountLine">
           <div><small>Equity (USD)</small><strong id="realEquity"></strong></div>

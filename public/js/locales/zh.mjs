@@ -1,4 +1,10 @@
 export default {
+  "Cumulative P&L": "累计盈亏",
+  "Simulated cumulative P&L": "模拟累计盈亏",
+  "Since": "起始日期",
+  "Includes open P&L": "含浮动盈亏",
+  "Awaiting verified history": "等待核实交易记录",
+  "Recent equity": "近期净值",
   "Capital Simulator": "资金规模模拟器",
   "Simulation · Not actual": "模拟 · 非实际资金",
   "Illustration only. Scales actual Master Live figures by 10×, 100×, and 1,000× to compare account sizes. Not real capital, not leverage, and not a prediction of returns.": "仅供说明。将 Master Live 实际数据按 10 倍、100 倍和 1,000 倍缩放以比较账户规模。非真实资金，非杠杆，不代表收益预测。",

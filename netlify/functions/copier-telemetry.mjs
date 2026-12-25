@@ -1,3 +1,4 @@
+import { performanceFor } from '../lib/master-performance.mjs'
 import { getConfig } from '../lib/env.mjs'
 import { getRepo } from '../lib/db.mjs'
 import { bearerToken, errJson, json, readJsonLimited, safeEqual } from '../lib/http.mjs'
@@ -7,17 +8,20 @@ export async function handleTelemetry(req, { repo = getRepo(), env, now = Date.n
   const cfg = getConfig(env)
 
   if (req.method === 'GET') {
-    const [latest, history, stats] = await Promise.all([
+    const [latest, history, stats, basis] = await Promise.all([
       repo.getLatestTelemetry(),
       repo.getTelemetryHistory(90),
       repo.getPublicStats(now),
+      // A performance feed outage must not take down the dashboard.
+      Promise.resolve().then(() => repo.getPerformanceBasis?.()).catch(() => null),
     ])
     const age = now - Date.parse(latest?.updated_utc)
     return Response.json(
       {
         ok: true,
         online: age >= -30_000 && age < 180_000,
-        telemetry: latest,
+        telemetry: latest && { ...latest, performance_basis_ready: undefined },
+        performance: performanceFor(latest, basis, now),
         history,
         stats,
       },

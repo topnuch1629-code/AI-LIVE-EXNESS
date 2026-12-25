@@ -4,6 +4,25 @@ import { teams } from './core.mjs'
 // Never turn either into a real-account performance claim.
 export const freshnessMs = 120_000
 
+function utcMillis(value) {
+  if (typeof value !== 'string') return NaN
+  const time = Date.parse(value)
+  return Number.isFinite(time) && new Date(time).toISOString() === value ? time : NaN
+}
+
+function inception(p, stamp, now) {
+  // Only a broker-reconciled, complete history may supply inception P&L.
+  // Never derive it from a daily change, equity alone or the recent graph.
+  if (p?.source !== 'mt5_history' || p.history_complete !== true || p.cash_flows_reconciled !== true) return null
+  const since = utcMillis(p.first_fill_utc)
+  const checked = utcMillis(p.checked_utc)
+  const amount = p.cumulative_pnl_usd
+  if (!(since > 0 && since <= stamp && since <= checked && checked <= now && now - checked < freshnessMs)
+      || !Number.isFinite(amount) || !Number.isSafeInteger(Math.round(amount * 100) * 1000)
+      || Math.round(amount * 100) / 100 !== amount) return null
+  return { amount, since, checked }
+}
+
 export function liveResult(payload, now = Date.now()) {
   const m = payload?.telemetry
   const stamp = Date.parse(m?.updated_utc)
@@ -17,6 +36,7 @@ export function liveResult(payload, now = Date.now()) {
   const pair = Array.isArray(m.active_top2) ? m.active_top2 : []
   return {
     stamp, pct, equity: m.equity_usd,
+    cumulative: inception(payload.performance, stamp, now),
     // The ingestion layer defaults missing amounts to zero. Do not infer a
     // dollar amount from a percentage or interpret a fallback as a gain.
     amount: Number.isFinite(usd) && usd !== 0 && (pct === 0 || Math.sign(usd) === Math.sign(pct)) ? usd : null,
@@ -73,7 +93,13 @@ export function capitalSimulations(result, scales = [10, 100, 1000]) {
       if (!Number.isSafeInteger(scaledAmtCents)) return null
       amount = scaledAmtCents / 100
     }
-    tiers.push({ scale, equity: scaledEqCents / 100, amount })
+    const tier = { scale, equity: scaledEqCents / 100, amount }
+    if (result.cumulative) {
+      const scaled = Math.round(result.cumulative.amount * 100) * scale
+      if (!Number.isSafeInteger(scaled)) return null
+      tier.cumulative = { ...result.cumulative, amount: scaled / 100 }
+    }
+    tiers.push(tier)
   }
 
   return {

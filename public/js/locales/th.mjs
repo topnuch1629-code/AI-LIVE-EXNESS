@@ -1,4 +1,10 @@
 export default {
+  "Cumulative P&L": "กำไรขาดทุนสะสม",
+  "Simulated cumulative P&L": "กำไรขาดทุนสะสมจำลอง",
+  "Since": "ตั้งแต่",
+  "Includes open P&L": "รวมกำไรขาดทุนลอยตัว",
+  "Awaiting verified history": "รอยืนยันประวัติการเทรด",
+  "Recent equity": "กราฟล่าสุด",
   "Capital Simulator": "จำลองขนาดเงินทุน (Capital Simulator)",
   "Simulation · Not actual": "จำลอง · ไม่ใช่ยอดจริง",
   "Illustration only. Scales actual Master Live figures by 10×, 100×, and 1,000× to compare account sizes. Not real capital, not leverage, and not a prediction of returns.": "เพื่อแสดงตัวอย่างเปรียบเทียบเท่านั้น โดยนำตัวเลขจริงของ Master Live มาคูณ 10 เท่า 100 เท่า และ 1,000 เท่า ไม่ใช่เงินทุนจริง ไม่ใช่เลเวอเรจ และไม่ใช่การคาดการณ์ผลตอบแทน",

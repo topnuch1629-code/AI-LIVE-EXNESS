@@ -1,4 +1,10 @@
 export default {
+  "Cumulative P&L": "ກຳໄລຂາດທຶນສະສົມ",
+  "Simulated cumulative P&L": "ກຳໄລຂາດທຶນສະສົມຈຳລອງ",
+  "Since": "ຕັ້ງແຕ່",
+  "Includes open P&L": "ລວມຜົນຂອງອໍເດີທີ່ຍັງເປີດຢູ່",
+  "Awaiting verified history": "ລໍຖ້າຢືນຢັນປະຫວັດການເທຣດ",
+  "Recent equity": "ມູນຄ່າບັນຊີຫຼ້າສຸດ",
   "Capital Simulator": "ຕົວຈຳລອງຂະໜາດເງິນທຶນ",
   "Simulation · Not actual": "ຈຳລອງ · ບໍ່ແມ່ນຍອດຈິງ",
   "Illustration only. Scales actual Master Live figures by 10×, 100×, and 1,000× to compare account sizes. Not real capital, not leverage, and not a prediction of returns.": "ເພື່ອປຽບທຽບຕົວຢ່າງເທົ່ານັ້ນ ໂດຍຄູນຕົວເລກຈິງຂອງ Master Live ດ້ວຍ 10 ເທົ່າ, 100 ເທົ່າ ແລະ 1,000 ເທົ່າ ບໍ່ແມ່ນເງິນທຶນຈິງ ບໍ່ແມ່ນເລເວີເຣດ ແລະ ບໍ່ແມ່ນການຄາດຄະເນຜົນຕອບແທນ",
