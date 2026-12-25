@@ -105,3 +105,46 @@ test('A verified Magic Link in a fresh tab keeps only the approved source and as
   const bad = await handleAuth(new Request(origin+'/api/auth/magic?utm_source=arbitrary'),{},ctx)
   assert.equal(bad.headers.get('location'),'/?auth=invalid#portal')
 })
+
+test('The Exness demo link requires consent and keeps each partner campaign for form and JSON clicks', async () => {
+  const ctx = mock()
+  const seen = []
+  ctx.repo.recordReferralClick = async click => seen.push(click)
+  const demo = {service_path:'exness_demo'}
+  assert.equal((await register(ctx, demo)).status, 400)
+  assert.equal(seen.length, 0)
+  for (const [source, id] of Object.entries(expected)) {
+    for (const json of [false, true]) {
+      const r = await register(ctx, {...demo, eligible:'yes', utm_source:source}, json)
+      assert.equal(r.status, 303)
+      const to = new URL(r.headers.get('location'))
+      assert.equal(to.origin + to.pathname, 'https://one.exnessonelink.com/a/mockib/')
+      assert.equal(to.searchParams.get('campaign'), id)
+      assert.equal(to.searchParams.get('clickid'), seen.at(-1).clickId)
+      assert.equal(seen.at(-1).servicePath, 'exness_demo')
+      assert.equal(seen.at(-1).memberId, null)
+    }
+  }
+  assert.equal(seen.length, 14)
+  assert.equal(ctx.repo._debug.accounts.length, 0)
+})
+
+test('A signed-in demo visit never becomes a real copier referral or account', async () => {
+  const ctx = mock()
+  const req = new Request(origin+'/api/auth/request', opts({email:'demo@example.invalid',terms_accepted:true,lang:'en'}, true))
+  const mail = await (await handleAuth(req, {}, ctx)).json()
+  const login = await handleAuth(new Request(mail.test_magic_url), {}, ctx)
+  const cookie = login.headers.get('set-cookie').split(';')[0]
+  const member = ctx.repo._debug.members[0].id
+  const click = service_path => register(ctx, {eligible:'yes', service_path}, false, cookie)
+  assert.equal((await click('exness_demo')).status, 303)
+  assert.equal(await ctx.repo.getLatestClickForMember(member), null)
+  const real = await click('mt5_vps_ea')
+  const realId = new URL(real.headers.get('location')).searchParams.get('clickid')
+  assert.equal((await click('exness_demo')).status, 303)
+  assert.equal((await ctx.repo.getLatestClickForMember(member)).click_id, realId)
+  const verify = new Request(origin+'/api/copier/verify', opts({service_path:'exness_demo', consent:true}, true, cookie))
+  const rejected = await handleCopierMember(verify, {}, ctx)
+  assert.equal(rejected.status, 422)
+  assert.equal(ctx.repo._debug.accounts.length, 0)
+})

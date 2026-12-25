@@ -36,22 +36,24 @@ export async function handleCopierMember(req, ctx = {}, { repo = getRepo(), env,
     if (!cfg.partnerConfigured) return errJson('Partner link not configured', 503, 'not_configured')
     let source
     let eligible = ''
-    let servicePath = 'mt5_vps_ea'
+    let requestedPath
     const ct = (req.headers.get('content-type') || '').toLowerCase()
     if (ct.includes('application/json')) {
       const b = await readJsonLimited(req, 4096)
       source = campaignSource(b?.utm_source)
       eligible = b?.eligible === true || b?.eligible === 'yes' ? 'yes' : ''
-      if (b?.service_path === 'exness_copy') servicePath = 'exness_copy'
+      requestedPath = b?.service_path
     } else {
       const form = await req.formData()
       const tags = form.getAll('utm_source')
       if (tags.length === 1) source = campaignSource(tags[0])
       eligible = String(form.get('eligible') || '')
-      if (form.get('service_path') === 'exness_copy') servicePath = 'exness_copy'
+      requestedPath = form.get('service_path')
     }
     if (eligible !== 'yes') return errJson('Eligibility confirmation required', 400, 'eligibility_required')
 
+    // A demo visit is a referral only, never a copier service or entitlement.
+    const servicePath = ['exness_demo', 'exness_copy'].includes(requestedPath) ? requestedPath : 'mt5_vps_ea'
     if (servicePath === 'exness_copy' && !cfg.copyEnrollmentOpen) {
       return errJson('Copy strategy not available', 409, 'strategy_unavailable')
     }

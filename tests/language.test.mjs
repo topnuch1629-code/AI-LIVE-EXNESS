@@ -73,7 +73,12 @@ test('Sign-in mail uses each selected language and keeps the one-time code out o
 
 test('Member entry is visible in both navigation layouts and covers sign-in, signup and broker access in every pack', async () => {
   const html = readFileSync('public/index.html', 'utf8')
-  assert.equal((html.match(/data-member-entry href="#portal"/g) || []).length, 2)
+  // A single link is shared across the desktop and compact header.
+  const css = readFileSync('public/styles.css', 'utf8')
+  assert.equal((html.match(/data-member-entry href="#portal"/g) || []).length, 1)
+  assert.match(css, /\.nav nav:has\(#demoEntry\)\{display:flex/)
+  assert.match(css, /\.nav nav:has\(#demoEntry\) a:not\(\[data-member-entry\]\)\{display:none/)
+  assert.match(css, /\.nav nav:has\(#demoEntry\) \[data-member-entry\]\{display:flex/)
   assert.match(html, /id="memberLogin" aria-pressed="true"/)
   assert.match(html, /id="memberJoin" aria-pressed="false"/)
   assert.match(html, /id="copyStrategyBtn" class="btn gold" href="https:\/\/my\.exness\.com\/pa\/" target="_blank" rel="noopener noreferrer"/)
@@ -88,4 +93,26 @@ test('Member entry is visible in both navigation layouts and covers sign-in, sig
     assert.doesNotMatch(content, /href="[^"]*#demo"/)
     assert.match(content, /href="[^"]*#portal"/)
   }
+})
+
+test('The header opens an Exness demo handoff and the live badge keeps its real USD context', () => {
+  const html = readFileSync('public/index.html','utf8')
+  const nav = html.slice(html.indexOf('<nav '), html.indexOf('</nav>'))
+  assert.match(nav, /Copy methods[\s\S]*id="demoEntry"[^>]*aria-haspopup="dialog"[^>]*disabled>Demo account<\/button>[\s\S]*Sign in[\s\S]*FAQ/)
+  assert.equal(th['Demo account'], 'บัญชีทดลอง')
+  const banner = html.slice(html.indexOf('<div class="demoBand">'), html.indexOf('<section class="hero">'))
+  assert.match(banner, /id="demoOpen"[^>]*aria-controls="access"[^>]*disabled>/)
+  assert.match(banner, /Register to get \$10,000<\/strong> <small>\(Virtual funds for trading practice\)<\/small>/)
+  assert.equal(th['Register to get $10,000'], 'ลงทะเบียนเพื่อรับ $10,000')
+  assert.equal(th['(Virtual funds for trading practice)'], '(เงินจำลอง ใช้ทดลองเทรด)')
+  assert.equal(th['Real account'], 'บัญชีจริง')
+  assert.match(html, /id="centLabel" hidden>Real account<\/span>/)
+  assert.match(html, /Equity \(USD\)<\/small><strong id="realEquity"/)
+  const demo = html.slice(html.indexOf('id="demoInstructions"'), html.indexOf('id="realInstructions"'))
+  assert.match(demo, /Standard MT5[\s\S]*virtual funds[\s\S]*No deposit/)
+  assert.doesNotMatch(demo, /Cent|\$100|handoffStatus/)
+  for (const [,text] of (nav + banner + demo).matchAll(/>([^<>]+)</g)) {
+    if (text.trim()) assert.ok(th[text.trim()], text.trim())
+  }
+  assert.ok(th['Exness demo account'])
 })

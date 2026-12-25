@@ -158,7 +158,9 @@ export function createPostgresRepo(db = getDatabase()) {
 
     async getLatestClickForMember(memberId) {
       const rows = await sql`
-        SELECT * FROM referral_clicks WHERE member_id = ${memberId} ORDER BY created_at DESC LIMIT 1
+        SELECT * FROM referral_clicks
+        WHERE member_id = ${memberId} AND service_path <> 'exness_demo'
+        ORDER BY created_at DESC LIMIT 1
       `
       return rows[0] || null
     },
@@ -647,7 +649,9 @@ export function createMemoryRepo() {
       clicks.push({ click_id: clickId, member_id: memberId ?? null, partner_code: partnerCode, service_path: servicePath, created_at: nowIso })
     },
     async getLatestClickForMember(memberId) {
-      for (let i = clicks.length - 1; i >= 0; i--) if (clicks[i].member_id === memberId) return clicks[i]
+      for (let i = clicks.length - 1; i >= 0; i--) {
+        if (clicks[i].member_id === memberId && clicks[i].service_path !== 'exness_demo') return clicks[i]
+      }
       return null
     },
     async insertPostbackEvent(ev, nowIso) {

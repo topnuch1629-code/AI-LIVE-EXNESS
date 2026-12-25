@@ -30,6 +30,7 @@
   <a href="#live-feed">See Live Results</a>
   <a href="#standings">Standings</a>
   <a href="#systems">Copy methods</a>
+  <button type="button" id="demoEntry" aria-haspopup="dialog" aria-controls="access" disabled>Demo account</button>
   <a data-member-entry href="#portal">Sign in</a>
   <a href="#faq">FAQ</a>
 </nav>
@@ -38,11 +39,16 @@
     <button type="button" data-lang="th" lang="th">ไทย</button>
     <button type="button" data-lang="en" lang="en">EN</button>
   </div>
-  <a class="mobileLogin" data-member-entry href="#portal">Sign in</a>
   <button class="btn topWatch watch" aria-label="Watch Live (YouTube)"><svg><use href="#play"/></svg> <span>Watch Live</span></button>
 </div></div></header>
 
 <main id="arena">
+<div class="demoBand">
+  <button type="button" id="demoOpen" aria-haspopup="dialog" aria-controls="access" disabled>
+    <span><strong>Register to get $10,000</strong> <small>(Virtual funds for trading practice)</small></span>
+    <svg aria-hidden="true"><use href="#right"/></svg>
+  </button>
+</div>
 <section class="hero">
   <div class="poster">
     <img class="cast" width="1536" height="1024" fetchpriority="high" src="/assets/arena.webp" alt="Cole, Miller, Kin and Jane, the AI presenters in the trading arena.">
@@ -51,10 +57,10 @@
   <div class="wrap pitch">
     <div class="kicker"><b></b> 4 Flagship AIs · 24/7 Live Arena</div>
     <h1 id="resultsTitle">Follow AI on MT5</h1>
-    <p class="resultsLead">Master Live follows two of the four AI teams on a real Cent account.</p>
+    <p class="resultsLead">Master Live follows two of the four AI teams.</p>
     <section id="masterProof" aria-labelledby="masterName">
       <div class="proofHead">
-        <strong id="masterName">Master Live <span id="centLabel" hidden>Real Cent</span></strong>
+        <strong id="masterName">Master Live <span id="centLabel" hidden>Real account</span></strong>
         <span id="masterStatus">Checking feed</span>
       </div>
       <div id="masterFigures" hidden>
@@ -423,13 +429,22 @@
 <dialog id="video" aria-labelledby="videoTitle"><div class="dialogTop"><h3 id="videoTitle">AI Arena Live</h3><button class="x" aria-label="Close video" data-close><svg><use href="#close"/></svg></button></div>
 <div id="player"></div><a class="footlink" href="https://www.youtube.com/watch?v=4cNRzbFPfe4" target="_blank" rel="noopener">Open on YouTube <svg><use href="#out"/></svg></a></dialog>
 
-<dialog id="access" aria-labelledby="accessTitle"><div class="dialogTop"><h3 id="accessTitle">Continue to Exness</h3><button class="x" aria-label="Close" data-close><svg><use href="#close"/></svg></button></div>
+<dialog id="access" aria-labelledby="accessTitle"><div class="dialogTop"><h3 id="accessTitle"><span id="realTitle">Continue to Exness</span><span id="demoTitle" hidden>Exness demo account</span></h3><button class="x" aria-label="Close" data-close><svg><use href="#close"/></svg></button></div>
   <div id="allowed" hidden>
-    <p>Exness opens in a new tab. Open a Cent account through our referral link, then return here to link MT5.</p>
-    <div class="copyInfo">
-      <strong>Copying AI trades on MT5</strong>
-      <p>Registration and deposits do not start copying automatically.</p>
-      <p id="handoffStatus" role="status"></p>
+    <div id="demoInstructions" hidden>
+      <p>Register through our referral link or sign in to Exness in a new tab.</p>
+      <div class="copyInfo">
+        <strong>My accounts → Demo → Standard MT5</strong>
+        <p>New demo accounts start with $10,000 in virtual funds. No deposit is required. These funds cannot be withdrawn. Demo trading does not activate live copy trading.</p>
+      </div>
+    </div>
+    <div id="realInstructions">
+      <p>Exness opens in a new tab. Open a Cent account through our referral link, then return here to link MT5.</p>
+      <div class="copyInfo">
+        <strong>Copying AI trades on MT5</strong>
+        <p>Registration and deposits do not start copying automatically.</p>
+        <p id="handoffStatus" role="status"></p>
+      </div>
     </div>
     <p>We may earn commission on qualifying IB referrals. Real CFD trading carries high risk of losing your entire deposit. <a href="https://www.exness.com/regulation/" target="_blank" rel="noopener noreferrer">Exness eligibility</a></p>
     <label class="checkRow"><input type="checkbox" id="eligibility" name="eligible" value="yes" required form="handoff"> <span>I am 18 or older and want to continue to Exness.</span></label>
