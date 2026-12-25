@@ -116,3 +116,27 @@ test('The header opens an Exness demo handoff and the live badge keeps its real 
   }
   assert.ok(th['Exness demo account'])
 })
+
+test('Thai competition labels stay distinct from the Exness demo registration flow', () => {
+  assert.equal(th['AI standings · Demo accounts'], 'อันดับ AI บนบัญชีแข่งขัน')
+  assert.equal(th['UTC · DEMO'].trim(), 'UTC · บัญชีแข่งขัน')
+  assert.equal(th['Demo Arena (4 AIs)'], 'สนามแข่งขัน (AI 4 ทีม)')
+  assert.match(th['Demo Arena Equity (USD · $10,000 start)'], /บัญชีแข่งขัน.*เงินจำลอง/)
+  assert.equal(th['Demo account'], 'บัญชีทดลอง')
+  assert.equal(th['Exness demo account'], 'บัญชีทดลอง Exness')
+  assert.match(th['My accounts → Demo → Standard MT5'], /บัญชีทดลอง → Standard MT5/)
+  for (const [key, text] of Object.entries(th)) {
+    if (text.includes('บัญชีทดลอง')) {
+      assert.match(key, /^(Demo account$|Exness demo account$|My accounts → Demo →|New demo accounts start)/)
+    }
+    if (key.startsWith('IB / Affiliate') || key.startsWith('Yes — leveraged')) {
+      assert.match(text, /เงินจำลองในบัญชีแข่งขัน/)
+    }
+  }
+  for (const file of ['th/guide.html','th/methodology.html','th/replay.html','th/terms.html','terms.html']) {
+    const page = readFileSync('public/' + file, 'utf8')
+    assert.match(page, /บัญชีแข่งขัน/)
+    assert.match(page, /เงินจำลอง/)
+    assert.doesNotMatch(page, /บัญชีทดลอง|สนามทดลอง/)
+  }
+})

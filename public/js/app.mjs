@@ -78,7 +78,7 @@ function renderStandings() {
   const fresh = current(scores?.stamp)
   $('#health').classList.toggle('on', fresh)
   $('#health').textContent = fresh
-    ? new Date(scores.stamp).toISOString().slice(11, 19) + t(' UTC · DEMO', ' UTC · บัญชีทดลอง')
+    ? new Date(scores.stamp).toISOString().slice(11, 19) + t(' UTC · DEMO', ' UTC · บัญชีแข่งขัน')
     : t('Feed paused', 'รอข้อมูลล่าสุด')
 
   if (!fresh || !scores?.rows?.length) {
@@ -234,7 +234,7 @@ function renderFeed() {
     return
   }
 
-  $('#chartCaption').textContent = t('Demo Arena Equity (USD · $10,000 start)', 'กราฟ Equity ทีม Demo (เริ่ม $10,000)')
+  $('#chartCaption').textContent = t('Demo Arena Equity (USD · $10,000 start)', 'มูลค่าสุทธิของบัญชีแข่งขัน (USD · เงินจำลองเริ่มต้น $10,000)')
   $('#feedCaption').textContent = t('Latest AI Decisions & Trades', 'การตัดสินใจ AI และไม้ล่าสุด')
   if (!scores?.rows?.length) {
     $('#equityChart').innerHTML = `<p class="tiny mutedChart">${t('Waiting for feed…', 'กำลังรอข้อมูลสด…')}</p>`

@@ -53,7 +53,7 @@
 
 <section class="guideSection" id="rules">
 <h2><span class="slashes">//</span> กติกาการแข่งขัน 4 ทีม AI</h2>
-<p>ทีม AI ทั้ง 4 ค่ายเริ่มต้นด้วยเงินจำลอง 10,000 ดอลลาร์สหรัฐบนบัญชีทดลอง Exness MT5 ภายใต้กติกาเดียวกันและเพดานงบ API ต่อวัน อันดับวัดจากกำไรขาดทุนสุทธิหลังหักค่า API สะสมเท่านั้น</p>
+<p>AI ทั้ง 4 ทีมใช้บัญชีแข่งขันบน Exness MT5 โดยเริ่มด้วยเงินจำลองทีมละ 10,000 ดอลลาร์สหรัฐ ภายใต้กติกาเดียวกันและเพดานงบ API ต่อวัน อันดับวัดจากกำไรขาดทุนสุทธิหลังหักค่า API สะสมเท่านั้น</p>
 <div class="panel guideTableWrap">
 <table class="guideTable">
 <thead><tr><th>ทีม</th><th>พิธีกร</th><th>ทุนเริ่มต้น</th><th>รวมในชุดเริ่มต้นหรือไม่</th></tr></thead>
@@ -75,7 +75,7 @@
 <section class="guideSection" id="setup">
 <h2><span class="slashes">//</span> วิธีตั้งค่าชุดเริ่มต้น Gemini MT5</h2>
 <div class="path guideSteps">
-<article><small>01</small><h3>เตรียมคอมพิวเตอร์</h3><p>ใช้คอมพิวเตอร์ Windows x64 ที่มี Python 3.11 และเปิด Exness MT5 ล็อกอินบัญชีทดลองไว้ก่อน พร้อมเตรียม Gemini API key ของคุณเองไว้ใช้บนเครื่อง</p></article>
+<article><small>01</small><h3>เตรียมคอมพิวเตอร์</h3><p>ใช้คอมพิวเตอร์ Windows x64 ที่มี Python 3.11 และเปิด Exness MT5 ล็อกอินบัญชี Demo ของคุณไว้ก่อน พร้อมเตรียม Gemini API key ของคุณเองไว้ใช้บนเครื่อง</p></article>
 <article><small>02</small><h3>ปลดล็อกและดาวน์โหลด</h3><p>สมัครผ่านลิงก์พาร์ทเนอร์ Exness (อายุ 18 ปีขึ้นไป) แล้วกรอกเลขล็อกอิน MT5 ที่หน้าแรก ระบบตรวจอัตโนมัติใช้ได้ทุกเบราว์เซอร์โดยไม่เก็บเลขบัญชีเต็ม</p></article>
 <article><small>03</small><h3>เริ่มจาก Mode 1 ก่อน</h3><p>แตกไฟล์ทั้ง 6 ไฟล์ (Start.cmd, agent.py, requirements.txt, README.md, test_agent.py, LICENSE) แล้วเริ่มที่ Mode 1 เพื่อวิเคราะห์แท่งเทียน M5 ที่ปิดแล้ว 30 แท่งโดยไม่ส่งคำสั่งเทรด</p></article>
 </div>
@@ -83,7 +83,7 @@
 <h3>โหมดการทำงานภายในชุดเริ่มต้น</h3>
 <ul>
 <li><strong>Mode 1 — วิเคราะห์อย่างเดียว (ค่าเริ่มต้น):</strong> อ่านแท่งเทียน 5 นาทีที่ปิดแล้ว 30 แท่งแล้วสรุปเป็น BUY, SELL หรือ HOLD โดยไม่ส่งคำสั่งเข้า MT5</li>
-<li><strong>Mode 2 — ตรวจสอบคำสั่งทดลอง:</strong> ให้คุณตรวจสอบคำสั่งบัญชีทดลองทีละรายการก่อนส่งบนโปรแกรม MT5 บัญชีทดลอง</li>
+<li><strong>Mode 2 — ตรวจสอบคำสั่งทดลอง:</strong> ตรวจสอบคำสั่งทีละรายการก่อนส่งในบัญชี Demo ของคุณบน MT5</li>
 <li><strong>Mode 3 — ยืนยันคำสั่งบัญชีจริง:</strong> ต้องระบุฝั่งซื้อขาย วงเงินขาดทุนโดยประมาณ และยืนยันเลขบัญชีด้วยตนเองทุกครั้ง จุดหยุดขาดทุนไม่รับประกันราคาปิด</li>
 </ul>
 <p class="note">ชุดเริ่มต้นนี้แยกจากกลยุทธ์แข่งขัน 24 ชม. และไม่สามารถทำซ้ำผลไลฟ์ได้ ผู้ให้บริการ API อาจคิดค่าบริการ</p>
@@ -114,7 +114,7 @@ Orders sent: 0 (Mode 1 read-only)</code></pre>
 </section>
 </main>
 <footer><div class="wrap"><div class="footbar"><a href="/th/" class="logo"><img alt="" src="/assets/mark.svg" width="35" height="30">AI Arena <em>Trades</em></a><div class="footLinks" style="display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center"><a class="footlink" href="/th/guide">คู่มือตั้งค่า</a><a class="footlink" href="/th/replay">ตัวอย่างรีเพลย์</a><a class="footlink" href="/th/methodology">กติกาและวิธีคำนวณ</a><a class="footlink" href="/th/terms.html">เงื่อนไขและความเป็นส่วนตัว</a><a class="footlink" href="https://www.youtube.com/channel/UC7IaMxOwBeU3-cH1epua3oQ/live" target="_blank" rel="noopener">ช่อง YouTube <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></a></div></div>
-<p>เนื้อหาเพื่อการวิจัยและการศึกษาเท่านั้น ไม่ใช่คำแนะนำการลงทุนหรือสัญญาณซื้อขาย การเทรด CFD ด้วยเลเวอเรจมีความเสี่ยงสูง บัญชีทดลองอาจไม่สะท้อนต้นทุนและความเสี่ยงทั้งหมดในการเทรดจริง</p>
+<p>เนื้อหาเพื่อการวิจัยและการศึกษาเท่านั้น ไม่ใช่คำแนะนำการลงทุนหรือสัญญาณซื้อขาย การเทรด CFD ด้วยเลเวอเรจมีความเสี่ยงสูง ผลจากบัญชีแข่งขันที่ใช้เงินจำลองอาจไม่สะท้อนต้นทุนและความเสี่ยงทั้งหมดในการเทรดจริง</p>
 <p>เรามีโอกาสได้รับค่าคอมมิชชั่นเมื่อการแนะนำเข้าเงื่อนไข สำหรับผู้มีอายุ 18 ปีขึ้นไป</p>
 <p>Exness ไม่ได้เป็นเจ้าของหรือผู้ดำเนินการช่องนี้</p><p>© 2026 AI Arena Trades · โครงการอิสระ</p></div></footer>
 </body>
