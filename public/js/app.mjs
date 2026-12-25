@@ -1,10 +1,10 @@
 import { masterCurve } from './master-curve.mjs?v=2.12.0'
-import { renderCurve, sparkline } from './master-chart.mjs?v=2.12.0'
+import { renderCurve, sparkline } from './master-chart.mjs?v=2.12.1'
 import { landingSource } from './campaigns.mjs?v=2.9.0'
-import { cash, current, escapeHtml, teams, youtube } from './core.mjs'
-import { currentLang, startLanguage, t } from './language.mjs?v=2.12.0'
-import { renderJourney, renderConnection, accountCard, friendlyError } from './portal.mjs?v=2.12.0'
-import { createTrial } from './trial.mjs?v=2.12.0'
+import { cash, current, escapeHtml, teams } from './core.mjs'
+import { currentLang, startLanguage, t } from './language.mjs?v=2.12.1'
+import { renderJourney, renderConnection, accountCard, friendlyError } from './portal.mjs?v=2.12.1'
+import { createTrial } from './trial.mjs?v=2.12.1'
 import { liveResult, freshnessMs, capitalSimulations } from './master-results.mjs?v=2.12.0'
 
 const $ = (s) => document.querySelector(s)
@@ -638,8 +638,8 @@ $$('.tabBtn').forEach((btn) => {
 })
 
 $$('[data-close]').forEach((b) => (b.onclick = () => b.closest('dialog').close()))
-// One brief cue on first view. No player or preview video until a click.
-const liveCover = $('.liveCover')
+// Animate only the inline cover once, without loading a YouTube player.
+const liveCover = $('.liveCard .liveCover')
 if ('IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
   const cue = new IntersectionObserver(([entry]) => {
     if (entry.intersectionRatio < 0.5) return
@@ -649,21 +649,8 @@ if ('IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: re
   cue.observe(liveCover)
 }
 
-$$('.watch').forEach((btn) => {
-  btn.onclick = () => {
-    const frame = document.createElement('iframe')
-    const videoId = new URL(youtube.liveUrl).searchParams.get('v')
-    frame.src = `https://www.youtube-nocookie.com/embed/${videoId}?autoplay=1&playsinline=1&rel=0`
-    frame.title = t('Watch Live (YouTube)')
-    frame.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen'
-    frame.allowFullscreen = true
-    $('#player').replaceChildren(frame)
-    $('#video').showModal()
-  }
-})
-$('#video').addEventListener('close', () => {
-  if (!$('#video').open) $('#player').replaceChildren()
-})
+// This broadcast disallows embedding. All watch links open the public stream directly.
+$('.liveExpand').onclick = () => $('#video').showModal()
 
 $('#eligibility').onchange = () => { $('#registerBtn').disabled = !$('#eligibility').checked }
 function openRegistration(path) {

@@ -2,7 +2,9 @@
 
 Channel [AI Trading Arena](https://www.youtube.com/channel/UC7IaMxOwBeU3-cH1epua3oQ) · [current broadcast](https://www.youtube.com/watch?v=4cNRzbFPfe4)
 
-The YouTube channel name is AI Trading Arena. AI Arena Trades is the program and website name. The Master Live card reuses the homepage cover and highlights its play button once for five seconds when half the card comes into view. Reduced motion disables the effect. Only a click loads the shared YouTube player in public/js/app.mjs. Closing the dialog removes the player. Keep youtube.liveUrl in public/js/core.mjs and all direct watch links in public/index.html in sync when the broadcast changes. The card links directly to the broadcast, as do the dialog and the no-script fallback. Never place a stream key or YouTube OAuth token in these files. The broadcast source bundle is stored separately with the project owner.
+The YouTube channel name is AI Trading Arena. AI Arena Trades is the program and website name. The Master Live card reuses the homepage cover and highlights its play button once for five seconds when half the card comes into view. Reduced motion disables the effect. The current stream blocks playback on other websites. All watch links open the public YouTube watch page directly, including the header and standings links. The expand button opens a larger local cover with a link to the same broadcast. No YouTube player loads on the site.
+
+When a broadcast changes, update `youtube.liveUrl` in `public/js/core.mjs`, every watch link in `public/index.html` and the current broadcast link in this file. Verify the public watch page and run the live card tests. Never place a stream key or YouTube OAuth token in these files. The broadcast source bundle is stored separately with the project owner.
 
 ## Links for new material
 
