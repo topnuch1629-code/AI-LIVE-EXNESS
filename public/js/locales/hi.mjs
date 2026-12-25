@@ -1,8 +1,4 @@
 export default {
-  "100× capital simulation": "100 गुना पूँजी का उदाहरण",
-  "For illustration only. We multiply current equity by 100. This example does not predict returns.": "तुलना के लिए मौजूदा इक्विटी को 100 से गुणा किया गया है। यह उदाहरण रिटर्न का अनुमान नहीं देता।",
-  "Actual Master Live equity": "Master Live की वास्तविक इक्विटी",
-  "Simulated capital (100×)": "काल्पनिक पूँजी (100 गुना)",
   "Capital Simulator": "पूँजी आकार सिम्युलेटर",
   "Simulation · Not actual": "सिम्युलेशन · वास्तविक नहीं",
   "Illustration only. Scales actual Master Live figures by 10×, 100×, and 1,000× to compare account sizes. Not real capital, not leverage, and not a prediction of returns.": "केवल उदाहरण के लिए। खाते के आकार की तुलना करने के लिए वास्तविक Master Live आँकड़ों को 10×, 100× और 1,000× से गुणा करता है। यह वास्तविक पूँजी या लीवरेज नहीं है और रिटर्न की भविष्यवाणी नहीं करता।",

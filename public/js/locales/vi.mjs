@@ -1,8 +1,4 @@
 export default {
-  "100× capital simulation": "Mô phỏng vốn gấp 100 lần",
-  "For illustration only. We multiply current equity by 100. This example does not predict returns.": "Ví dụ này nhân vốn chủ sở hữu hiện tại với 100 để so sánh quy mô vốn. Ví dụ không dự báo lợi nhuận.",
-  "Actual Master Live equity": "Vốn chủ sở hữu thực của Master Live",
-  "Simulated capital (100×)": "Vốn mô phỏng (gấp 100 lần)",
   "Capital Simulator": "Mô phỏng quy mô vốn",
   "Simulation · Not actual": "Mô phỏng · Không phải thực tế",
   "Illustration only. Scales actual Master Live figures by 10×, 100×, and 1,000× to compare account sizes. Not real capital, not leverage, and not a prediction of returns.": "Chỉ để minh họa. Nhân số liệu thực của Master Live lên 10×, 100× và 1,000× để so sánh quy mô tài khoản. Không phải vốn thật, không phải đòn bẩy và không dự báo lợi nhuận.",

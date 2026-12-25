@@ -1,8 +1,4 @@
 export default {
-  "100× capital simulation": "Модель капитала в 100 раз больше",
-  "For illustration only. We multiply current equity by 100. This example does not predict returns.": "Для сравнения умножаем текущие средства на счёте на 100. Пример не прогнозирует доходность.",
-  "Actual Master Live equity": "Реальные средства Master Live",
-  "Simulated capital (100×)": "Условный капитал (×100)",
   "Capital Simulator": "Симулятор капитала",
   "Simulation · Not actual": "Симуляция · не реальный счёт",
   "Illustration only. Scales actual Master Live figures by 10×, 100×, and 1,000× to compare account sizes. Not real capital, not leverage, and not a prediction of returns.": "Только для иллюстрации. Масштабирует реальные показатели Master Live в 10, 100 и 1 000 раз для сравнения размеров счёта. Это не реальный капитал, не кредитное плечо и не прогноз доходности.",

@@ -1,8 +1,4 @@
 export default {
-  "100× capital simulation": "ตัวอย่างจำลองเงินทุน 100 เท่า",
-  "For illustration only. We multiply current equity by 100. This example does not predict returns.": "ตัวอย่างนี้นำมูลค่าสุทธิของบัญชีจริงมาคูณ 100 เพื่อเปรียบเทียบขนาดเงินทุนเท่านั้น ไม่ใช่การคาดการณ์ผลตอบแทน",
-  "Actual Master Live equity": "มูลค่าสุทธิจริงของ Master Live",
-  "Simulated capital (100×)": "เงินทุนจำลอง (100 เท่า)",
   "Capital Simulator": "จำลองขนาดเงินทุน (Capital Simulator)",
   "Simulation · Not actual": "จำลอง · ไม่ใช่ยอดจริง",
   "Illustration only. Scales actual Master Live figures by 10×, 100×, and 1,000× to compare account sizes. Not real capital, not leverage, and not a prediction of returns.": "เพื่อแสดงตัวอย่างเปรียบเทียบเท่านั้น โดยนำตัวเลขจริงของ Master Live มาคูณ 10 เท่า 100 เท่า และ 1,000 เท่า ไม่ใช่เงินทุนจริง ไม่ใช่เลเวอเรจ และไม่ใช่การคาดการณ์ผลตอบแทน",

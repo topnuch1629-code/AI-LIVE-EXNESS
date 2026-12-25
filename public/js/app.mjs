@@ -3,7 +3,7 @@ import { cash, current, escapeHtml, teams } from './core.mjs'
 import { currentLang, startLanguage, t } from './language.mjs?v=2.7.0'
 import { renderJourney, renderConnection, accountCard, friendlyError } from './portal.mjs?v=2.7.0'
 import { createTrial } from './trial.mjs?v=2.7.0'
-import { liveResult, equityWindow, plotEquity, freshnessMs, capitalExample, capitalSimulations } from './master-results.mjs?v=2.8.0'
+import { liveResult, equityWindow, plotEquity, freshnessMs, capitalSimulations } from './master-results.mjs?v=2.9.1'
 
 const $ = (s) => document.querySelector(s)
 const $$ = (s) => document.querySelectorAll(s)
@@ -127,10 +127,6 @@ function equityChart(points, mini = false) {
 
 function renderMaster() {
   const result = liveResult(telData)
-  const example = capitalExample(result)
-  $('#capitalExample').hidden = !example
-  $('#capitalActual').textContent = example ? cash(example.actual, false) : ''
-  $('#capitalSimulation').textContent = example ? cash(example.simulated, false) : ''
   renderCapitalSimulator(result)
   const stats = telData?.stats
   const hasEvent = Number.isFinite(Date.parse(stats?.last_signal_utc))

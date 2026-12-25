@@ -1,8 +1,4 @@
 export default {
-  "100× capital simulation": "ຕົວຢ່າງຈຳລອງເງິນທຶນ 100 ເທົ່າ",
-  "For illustration only. We multiply current equity by 100. This example does not predict returns.": "ຕົວຢ່າງນີ້ນຳມູນຄ່າສຸດທິປັດຈຸບັນຄູນ 100 ເພື່ອປຽບທຽບຂະໜາດເງິນທຶນເທົ່ານັ້ນ ບໍ່ແມ່ນການຄາດຄະເນຜົນຕອບແທນ",
-  "Actual Master Live equity": "ມູນຄ່າສຸດທິຈິງຂອງ Master Live",
-  "Simulated capital (100×)": "ເງິນທຶນຈຳລອງ (100 ເທົ່າ)",
   "Capital Simulator": "ຕົວຈຳລອງຂະໜາດເງິນທຶນ",
   "Simulation · Not actual": "ຈຳລອງ · ບໍ່ແມ່ນຍອດຈິງ",
   "Illustration only. Scales actual Master Live figures by 10×, 100×, and 1,000× to compare account sizes. Not real capital, not leverage, and not a prediction of returns.": "ເພື່ອປຽບທຽບຕົວຢ່າງເທົ່ານັ້ນ ໂດຍຄູນຕົວເລກຈິງຂອງ Master Live ດ້ວຍ 10 ເທົ່າ, 100 ເທົ່າ ແລະ 1,000 ເທົ່າ ບໍ່ແມ່ນເງິນທຶນຈິງ ບໍ່ແມ່ນເລເວີເຣດ ແລະ ບໍ່ແມ່ນການຄາດຄະເນຜົນຕອບແທນ",

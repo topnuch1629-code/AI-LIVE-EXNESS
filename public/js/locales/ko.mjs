@@ -1,8 +1,4 @@
 export default {
-  "100× capital simulation": "투자금 100배 시뮬레이션",
-  "For illustration only. We multiply current equity by 100. This example does not predict returns.": "현재 계좌 순자산에 100을 곱해 투자금 규모를 비교한 예시입니다. 수익률을 예측하지 않습니다.",
-  "Actual Master Live equity": "Master Live 실제 순자산",
-  "Simulated capital (100×)": "모의 투자금 (100배)",
   "Capital Simulator": "투자금 규모 시뮬레이터",
   "Simulation · Not actual": "시뮬레이션 · 실제 금액 아님",
   "Illustration only. Scales actual Master Live figures by 10×, 100×, and 1,000× to compare account sizes. Not real capital, not leverage, and not a prediction of returns.": "계좌 규모 비교용 예시입니다. 실제 Master Live 수치를 10배, 100배, 1,000배로 환산합니다. 실제 자본이나 레버리지가 아니며 수익률을 예측하지 않습니다.",

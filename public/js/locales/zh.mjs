@@ -1,8 +1,4 @@
 export default {
-  "100× capital simulation": "100 倍资金模拟",
-  "For illustration only. We multiply current equity by 100. This example does not predict returns.": "仅供说明。将当前账户净值乘以 100，用于比较资金规模，不代表预期收益。",
-  "Actual Master Live equity": "Master Live 实际净值",
-  "Simulated capital (100×)": "模拟资金（100 倍）",
   "Capital Simulator": "资金规模模拟器",
   "Simulation · Not actual": "模拟 · 非实际资金",
   "Illustration only. Scales actual Master Live figures by 10×, 100×, and 1,000× to compare account sizes. Not real capital, not leverage, and not a prediction of returns.": "仅供说明。将 Master Live 实际数据按 10 倍、100 倍和 1,000 倍缩放以比较账户规模。非真实资金，非杠杆，不代表收益预测。",

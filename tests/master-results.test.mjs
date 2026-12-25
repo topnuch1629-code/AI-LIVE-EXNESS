@@ -112,24 +112,19 @@ test('Guest registration keeps the age check, partner attribution and EA route w
   assert.equal(next.searchParams.get('clickid'),seen[0].clickId)
 })
 
-test('Footer labels both amounts and uses current equity only, leaving live results intact', async () => {
-  const {capitalExample} = await import('../public/js/master-results.mjs')
-  const html = readFileSync('public/index.html','utf8')
-  const section = html.slice(html.indexOf('id="capitalExample"'), html.indexOf('</main>'))
-  assert.ok(html.indexOf('id="capitalExample"') > html.indexOf('id="faq"'))
-  assert.match(section,/hidden.*capitalTitle/)
-  assert.match(section,/Actual Master Live equity.*capitalActual/)
-  assert.match(section,/Simulated capital \(100×\).*capitalSimulation/)
-  assert.doesNotMatch(section,/heroRegister|<a |<button/)
-  for (const daily_pnl_pct of [-1,0,1]) {
-    const source = sample({equity_usd:119.26, daily_pnl_pct, daily_pnl_usd:daily_pnl_pct})
-    const result = Object.freeze(liveResult(source,now))
-    assert.deepEqual(capitalExample(result), {actual:119.26, simulated:11926})
-    assert.equal(result.equity,119.26)
-    assert.equal(result.pct,daily_pnl_pct)
-    assert.equal(capitalExample(liveResult(source,now + 120000)),null)
-  }
-  for (const equity of [undefined,'100',0,-1,NaN,Infinity,1e22]) assert.equal(capitalExample({equity}),null)
+test('FAQ is followed by the footer disclosure without a duplicate capital example', () => {
+  const html = readFileSync('public/index.html', 'utf8')
+  const app = readFileSync('public/js/app.mjs', 'utf8')
+  assert.doesNotMatch(html + app, /capitalExample|capitalActual|capitalSimulation\b/)
+  assert.match(html, /id="faq"[^]*?<\/section>\s*<\/main>\s*<footer>[^]*?IB \/ Affiliate Disclosure &amp; Risk Warning/)
+})
+
+test('Demo standings use the net sign after costs without a fixed green total', () => {
+  const app = readFileSync('public/js/app.mjs', 'utf8')
+  const css = readFileSync('public/styles.css', 'utf8')
+  assert.match(app, /class="total"[^\n]*r\.net >= 0 \? 'up' : 'down'[^\n]*cash\(r\.net\)/)
+  assert.match(css, /\.down\s*\{\s*color:\s*var\(--red\)/)
+  assert.doesNotMatch(css, /\.total\s+strong\s*[,\{][^}]*color:\s*var\(--mint\)/)
 })
 
 test('Capital Simulator cards scale 10x, 100x and 1,000x accurately with clear labeling and keep Master Live unchanged', async () => {
