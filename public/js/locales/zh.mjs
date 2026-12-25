@@ -167,6 +167,8 @@ export default {
   "Safety highlights": "安全须知",
   "Watch in a larger player": "放大观看直播",
   "Close player": "关闭播放器",
+  "Waiting for a live stream. We’ll check again automatically.": "正在等待直播，系统会自动重新检查。",
+  "Check now": "立即检查",
   "Close": "关闭",
   "Waiting for enough history points to plot.": "等待更多数据绘制图表。",
   "UTC · DEMO": "UTC · 模拟",

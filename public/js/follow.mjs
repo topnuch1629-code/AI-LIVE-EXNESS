@@ -1,7 +1,7 @@
 import {renderHistory} from './trade-history.mjs?v=2.0.1'
 import {initAuth,renderAuth,session,resetLogin} from './membership.mjs?v=2.0.1'
 import {startLanguage,t} from './language.mjs?v=2.0.1'
-import {teams,youtube,current} from './core.mjs?v=2.0.1'
+import {teams,youtube,current} from './core.mjs?v=2.14.0'
 
 const $=id=>document.getElementById(id)
 const put=(id,en,th)=>{$(id).textContent=t(en,th)}

@@ -167,6 +167,8 @@ export default {
   "Safety highlights": "सुरक्षा जानकारी",
   "Watch in a larger player": "बड़े प्लेयर में देखें",
   "Close player": "प्लेयर बंद करें",
+  "Waiting for a live stream. We’ll check again automatically.": "लाइव स्ट्रीम का इंतज़ार है। हम अपने आप फिर से जाँच करेंगे।",
+  "Check now": "अभी जाँचें",
   "Close": "बंद करें",
   "Waiting for enough history points to plot.": "चार्ट के लिए डेटा की प्रतीक्षा।",
   "UTC · DEMO": "UTC · डेमो",

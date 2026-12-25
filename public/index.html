@@ -11,8 +11,8 @@
 <meta property="og:image" content="https://ai-arena.live/assets/arena.webp">
 <link rel="icon" href="/assets/mark.svg">
 <link rel="preload" href="/assets/type/display.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/styles.css?v=2.13.0">
-<script type="module" src="/js/app.mjs?v=2.13.0"></script>
+<link rel="stylesheet" href="/styles.css?v=2.14.0">
+<script type="module" src="/js/app.mjs?v=2.14.0"></script>
 </head>
 <body>
 <svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" width="0" height="0" class="sprite"><defs>
@@ -142,10 +142,14 @@
         </button>
       </div>
       <div id="inlineLive" class="livePlayer" hidden></div>
+      <div class="streamNotice" hidden>
+        <span role="status">Waiting for a live stream. We’ll check again automatically.</span>
+        <button type="button">Check now</button>
+      </div>
       <div class="liveLinks">
         <strong translate="no">AI Trading Arena</strong>
         <button type="button" class="footlink liveStop" hidden><svg aria-hidden="true"><use href="#close"/></svg> Close player</button>
-        <a class="footlink" href="https://www.youtube.com/watch?v=4cNRzbFPfe4" target="_blank" rel="noopener">Open on YouTube <svg aria-hidden="true"><use href="#out"/></svg></a>
+        <a class="footlink" href="https://www.youtube.com/channel/UC7IaMxOwBeU3-cH1epua3oQ/live" target="_blank" rel="noopener">Open on YouTube <svg aria-hidden="true"><use href="#out"/></svg></a>
       </div>
     </div>
     <div class="killFeed" hidden>
@@ -458,7 +462,11 @@
     <button class="x" aria-label="Close player" data-close><svg aria-hidden="true"><use href="#close"/></svg></button>
   </div>
   <div id="expandedLive" class="livePlayer"></div>
-  <a class="footlink" href="https://www.youtube.com/watch?v=4cNRzbFPfe4" target="_blank" rel="noopener">Open on YouTube <svg aria-hidden="true"><use href="#out"/></svg></a>
+  <div class="streamNotice" hidden>
+    <span role="status">Waiting for a live stream. We’ll check again automatically.</span>
+    <button type="button">Check now</button>
+  </div>
+  <a class="footlink" href="https://www.youtube.com/channel/UC7IaMxOwBeU3-cH1epua3oQ/live" target="_blank" rel="noopener">Open on YouTube <svg aria-hidden="true"><use href="#out"/></svg></a>
 </dialog>
 
 <dialog id="access" aria-labelledby="accessTitle"><div class="dialogTop"><h3 id="accessTitle"><span id="realTitle">Continue to Exness</span><span id="demoTitle" hidden>Exness demo account</span></h3><button class="x" aria-label="Close" data-close><svg><use href="#close"/></svg></button></div>
@@ -490,6 +498,6 @@
   <div id="accessError" hidden><p id="reason" role="status">Registration link is being configured.</p></div>
 </dialog>
 
-<noscript>Enable JavaScript to view live standings and access the member portal, or <a href="https://www.youtube.com/watch?v=4cNRzbFPfe4">watch live on YouTube</a>.</noscript>
+<noscript>Enable JavaScript to view live standings and access the member portal, or <a href="https://www.youtube.com/channel/UC7IaMxOwBeU3-cH1epua3oQ/live">watch live on YouTube</a>.</noscript>
 </body>
 </html>

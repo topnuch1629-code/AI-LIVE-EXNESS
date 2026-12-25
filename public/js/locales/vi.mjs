@@ -167,6 +167,8 @@ export default {
   "Safety highlights": "Lưu ý an toàn",
   "Watch in a larger player": "Mở trình phát lớn",
   "Close player": "Đóng trình phát",
+  "Waiting for a live stream. We’ll check again automatically.": "Đang chờ buổi phát trực tiếp. Hệ thống sẽ tự động kiểm tra lại.",
+  "Check now": "Kiểm tra ngay",
   "Close": "Đóng",
   "Waiting for enough history points to plot.": "Chờ đủ dữ liệu để vẽ biểu đồ.",
   "UTC · DEMO": "UTC · Mô phỏng",

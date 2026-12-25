@@ -167,6 +167,8 @@ export default {
   "Safety highlights": "안전 안내",
   "Watch in a larger player": "큰 화면으로 보기",
   "Close player": "플레이어 닫기",
+  "Waiting for a live stream. We’ll check again automatically.": "라이브 방송을 기다리는 중입니다. 자동으로 다시 확인합니다.",
+  "Check now": "지금 확인",
   "Close": "닫기",
   "Waiting for enough history points to plot.": "차트 데이터 수집 중입니다.",
   "UTC · DEMO": "UTC · 모의",

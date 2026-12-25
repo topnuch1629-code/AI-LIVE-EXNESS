@@ -167,6 +167,8 @@ export default {
   "Safety highlights": "ຄວາມປອດໄພ",
   "Watch in a larger player": "ເບິ່ງສົດໃນຈໍໃຫຍ່",
   "Close player": "ປິດວິດີໂອ",
+  "Waiting for a live stream. We’ll check again automatically.": "ກຳລັງລໍຖ້າໄລຟ໌ສົດ ລະບົບຈະກວດອີກຄັ້ງອັດຕະໂນມັດ",
+  "Check now": "ກວດຕອນນີ້",
   "Close": "ປິດ",
   "Waiting for enough history points to plot.": "ລໍຖ້າຂໍ້ມູນເພື່ອແຕ້ມກຣາຟ",
   "UTC · DEMO": "UTC · ທົດລອງ",

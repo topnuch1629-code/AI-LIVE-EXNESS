@@ -167,6 +167,8 @@ export default {
   "Safety highlights": "Безопасность",
   "Watch in a larger player": "Смотреть в большом окне",
   "Close player": "Закрыть плеер",
+  "Waiting for a live stream. We’ll check again automatically.": "Ждём трансляцию. Повторим проверку автоматически.",
+  "Check now": "Проверить сейчас",
   "Close": "Закрыть",
   "Waiting for enough history points to plot.": "Ждём данные для графика.",
   "UTC · DEMO": "UTC · Демо",
