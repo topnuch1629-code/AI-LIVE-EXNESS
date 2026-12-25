@@ -20,7 +20,9 @@ function inception(p, stamp, now) {
   if (!(since > 0 && since <= stamp && since <= checked && checked <= now && now - checked < freshnessMs)
       || !Number.isFinite(amount) || !Number.isSafeInteger(Math.round(amount * 100) * 1000)
       || Math.round(amount * 100) / 100 !== amount) return null
-  return { amount, since, checked }
+  const pct = p.cumulative_pnl_pct
+  const hasRate = Number.isFinite(pct) && pct > -100 && Math.sign(pct) === Math.sign(amount)
+  return { amount, since, checked, ...(hasRate ? { pct } : {}) }
 }
 
 export function liveResult(payload, now = Date.now()) {
@@ -97,6 +99,7 @@ export function capitalSimulations(result, scales = [10, 100, 1000]) {
     if (result.cumulative) {
       const scaled = Math.round(result.cumulative.amount * 100) * scale
       if (!Number.isSafeInteger(scaled)) return null
+      // P&L and net deposits scale together, so their ratio stays unchanged.
       tier.cumulative = { ...result.cumulative, amount: scaled / 100 }
     }
     tiers.push(tier)

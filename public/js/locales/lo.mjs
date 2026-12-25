@@ -4,6 +4,8 @@ export default {
   "Master Live cumulative P&L (Real Cent \u00b7 USD)": "ກຳໄລຂາດທຶນສະສົມຂອງ Master Live (ບັນຊີ Cent ຈິງ · USD)",
   "Realized P&L": "ຜົນສະສົມທີ່ຮັບຮູ້ແລ້ວ",
   "The line shows realized P&L since the first trade, excluding deposits and withdrawals. The latest dot includes open P&L.": "ເສັ້ນກຣາຟສະແດງກຳໄລຂາດທຶນທີ່ຮັບຮູ້ແລ້ວຕັ້ງແຕ່ການເທຣດຄັ້ງທຳອິດ ໂດຍບໍ່ລວມເງິນຝາກຖອນ. ຈຸດລ່າສຸດລວມກຳໄລຂາດທຶນລອຍຕົວ.",
+  "Of net deposits": "ທຽບກັບເງິນຝາກສຸດທິ",
+  "Cumulative P&L ÷ (deposits − withdrawals) × 100": "ກຳໄລຂາດທຶນສະສົມ ÷ (ເງິນຝາກ − ເງິນຖອນ) × 100",
   "Cumulative P&L": "ກຳໄລຂາດທຶນສະສົມ",
   "Simulated cumulative P&L": "ກຳໄລຂາດທຶນສະສົມຈຳລອງ",
   "Since": "ຕັ້ງແຕ່",

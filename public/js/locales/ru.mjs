@@ -4,6 +4,8 @@ export default {
   "Master Live cumulative P&L (Real Cent \u00b7 USD)": "Суммарный результат Master Live (реальный центовый счёт · USD)",
   "Realized P&L": "Реализованный итог",
   "The line shows realized P&L since the first trade, excluding deposits and withdrawals. The latest dot includes open P&L.": "Линия показывает реализованный результат с первой сделки без пополнений и снятий. Последняя точка учитывает и открытые позиции.",
+  "Of net deposits": "От чистого взноса",
+  "Cumulative P&L ÷ (deposits − withdrawals) × 100": "Суммарная прибыль или убыток ÷ (пополнения − снятия) × 100",
   "Cumulative P&L": "Общий результат",
   "Simulated cumulative P&L": "Общий результат модели",
   "Since": "С",

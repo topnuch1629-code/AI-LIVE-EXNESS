@@ -44,6 +44,7 @@ test('Reconciled MT5 summary and daily result remain independent through the pub
     assert.doesNotMatch(JSON.stringify(view),/balance_cents|equity_cents|private|performance_basis_ready|net_pnl_cents/)
     const result=liveResult(view,now)
     assert.equal(result.cumulative.amount,pnl/100)
+    assert.equal(result.cumulative.pct,pnl*100/(report.equity_cents-pnl))
     assert.equal(result.amount,-0.83)
     assert.deepEqual(capitalSimulations(result).tiers.map(t=>t.cumulative.amount),[pnl/10,pnl,pnl*10])
     assert.equal((await get(repo,now+116000)).performance,null)
@@ -159,5 +160,47 @@ test('Bounded samples always retain the first and last point for short and long 
     assert.ok(validCheckpoints(Array(n).fill(0),duration))
     assert.equal(validCheckpoints(Array(n-1).fill(0),duration),false)
     assert.equal(validCheckpoints(Array(n),duration),false)
+  }
+})
+
+test('Signed P&L uses net deposits and the same cumulative percentage at every scale', async () => {
+  for (const pnl of [1801, 0, -753]) {
+    for (const funding of [10000, 20000, 1000]) {
+      const repo = createMemoryRepo()
+      const balance = funding + 2000
+      const equity = funding + pnl
+      // A new price and cent rounding can change open equity between snapshots.
+      await send(repo, {...account, balance_usd:balance/100, equity_usd:(equity+3)/100})
+      const signed = {...curveReport, balance_cents:balance, equity_cents:equity+1, net_pnl_cents:pnl}
+      assert.equal((await pushCurve(repo, signed)).status, 200)
+      const data = await get(repo)
+      const result = liveResult(data, now)
+      const expected = pnl * 100 / funding
+      assert.equal(data.performance.cumulative_pnl_pct, expected)
+      assert.equal(result.cumulative.pct, expected)
+      assert.equal(result.pct, account.daily_pnl_pct)
+      assert.deepEqual(capitalSimulations(result).tiers.map(t=>t.cumulative.pct), [expected,expected,expected])
+      assert.equal(liveResult(data, now+116000).cumulative, null)
+    }
+  }
+})
+
+test('Zero or negative net deposits omit only the percentage across both report versions', async () => {
+  for (const funding of [0, -100]) {
+    for (const v2 of [true,false]) {
+      const repo = createMemoryRepo()
+      await send(repo,account)
+      const pnl = report.equity_cents - funding
+      const receipt = v2
+        ? await pushCurve(repo,{...curveReport,net_pnl_cents:pnl,booked_cents:[0,0,0,report.balance_cents-funding]})
+        : await push(repo,{...report,net_pnl_cents:pnl})
+      assert.equal(receipt.status,200)
+      const data = await get(repo)
+      assert.equal(Object.hasOwn(data.performance,'cumulative_pnl_pct'),false)
+      const result = liveResult(data,now)
+      assert.equal(result.cumulative.amount,pnl/100)
+      assert.ok(capitalSimulations(result).tiers.every(t=>t.cumulative.pct===undefined))
+      assert.equal(result.pct,account.daily_pnl_pct)
+    }
   }
 })

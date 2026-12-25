@@ -4,6 +4,8 @@ export default {
   "Master Live cumulative P&L (Real Cent \u00b7 USD)": "Master Live 누적 손익 (실제 센트 계좌 · USD)",
   "Realized P&L": "누적 실현 손익",
   "The line shows realized P&L since the first trade, excluding deposits and withdrawals. The latest dot includes open P&L.": "선은 첫 거래부터 입출금을 제외한 누적 실현 손익을 보여 줍니다. 마지막 점에는 미실현 손익도 포함됩니다.",
+  "Of net deposits": "순입금액 대비",
+  "Cumulative P&L ÷ (deposits − withdrawals) × 100": "누적 손익 ÷ (입금액 − 출금액) × 100",
   "Cumulative P&L": "누적 손익",
   "Simulated cumulative P&L": "모의 누적 손익",
   "Since": "시작일",

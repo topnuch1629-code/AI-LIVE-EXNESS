@@ -1,11 +1,11 @@
-import { masterCurve } from './master-curve.mjs?v=2.11.0'
-import { renderCurve, sparkline } from './master-chart.mjs?v=2.11.0'
+import { masterCurve } from './master-curve.mjs?v=2.12.0'
+import { renderCurve, sparkline } from './master-chart.mjs?v=2.12.0'
 import { landingSource } from './campaigns.mjs?v=2.9.0'
 import { cash, current, escapeHtml, teams } from './core.mjs'
-import { currentLang, startLanguage, t } from './language.mjs?v=2.11.0'
-import { renderJourney, renderConnection, accountCard, friendlyError } from './portal.mjs?v=2.11.0'
-import { createTrial } from './trial.mjs?v=2.11.0'
-import { liveResult, freshnessMs, capitalSimulations } from './master-results.mjs?v=2.11.0'
+import { currentLang, startLanguage, t } from './language.mjs?v=2.12.0'
+import { renderJourney, renderConnection, accountCard, friendlyError } from './portal.mjs?v=2.12.0'
+import { createTrial } from './trial.mjs?v=2.12.0'
+import { liveResult, freshnessMs, capitalSimulations } from './master-results.mjs?v=2.12.0'
 
 const $ = (s) => document.querySelector(s)
 const $$ = (s) => document.querySelectorAll(s)
@@ -99,23 +99,40 @@ function renderStandings() {
   }
 }
 
+const pnlClass = n => n > 0 ? ' up' : n < 0 ? ' down' : ''
+
+function cumulativePercent(cumulative) {
+  const pct = cumulative?.pct
+  if (!Number.isFinite(pct)) return ''
+  const size = Math.abs(pct)
+  const digits = size > 0 && size < 0.01 ? { maximumSignificantDigits: 1 }
+    : { minimumFractionDigits: 2, maximumFractionDigits: 2 }
+  const value = pct.toLocaleString('en-US', { ...digits, signDisplay: 'exceptZero', useGrouping: false })
+  return `<div class="pnlRate" title="${escapeHtml(t('Cumulative P&L ÷ (deposits − withdrawals) × 100'))}">
+    <small>${escapeHtml(t('Of net deposits'))}</small>
+    <strong class="cumulativePct${pnlClass(pct)}">${escapeHtml(value)}%</strong>
+  </div>`
+}
+
 function pnlBlock({ cumulative, amount, pct }, simulated = false) {
-  const sign = n => n > 0 ? ' up' : n < 0 ? ' down' : ''
   const label = simulated ? t('Simulated cumulative P&L') : t('Cumulative P&L')
   const percent = (pct > 0 ? '+' : '') + pct.toFixed(2) + '%'
   const daily = amount === null ? percent : cash(amount) + ' · ' + percent
   let total = `<div class="pnlPending">${escapeHtml(t('Awaiting verified history'))}</div>`
+  let since = ''
   if (cumulative) {
     const date = new Intl.DateTimeFormat(currentLang(), {
       day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC', calendar: 'gregory',
     }).format(cumulative.since)
-    total = `<strong class="totalPnl${sign(cumulative.amount)}">${cash(cumulative.amount)}</strong>
-      <small class="pnlSince">${escapeHtml(t('Since'))} <time datetime="${new Date(cumulative.since).toISOString()}">${escapeHtml(date)}</time>
+    total = `<strong class="totalPnl${pnlClass(cumulative.amount)}">${cash(cumulative.amount)}</strong>`
+    since = `<small class="pnlSince">${escapeHtml(t('Since'))} <time datetime="${new Date(cumulative.since).toISOString()}">${escapeHtml(date)}</time>
       · ${escapeHtml(t('Includes open P&L'))}</small>`
   }
-  return `<small class="pnlTitle">${escapeHtml(label)}</small>${total}
+  const headline = `<small class="pnlTitle">${escapeHtml(label)}</small>${total}`
+  const top = simulated ? `<div class="simHeadline"><div>${headline}</div>${cumulativePercent(cumulative)}</div>` : headline
+  return `${top}${since}
     <div class="dailyLine"><small>${escapeHtml(t('Today’s P&L'))}</small>
-    <strong class="dailyValue${sign(amount ?? pct)}">${escapeHtml(daily)}</strong></div>`
+    <strong class="dailyValue${pnlClass(amount ?? pct)}">${escapeHtml(daily)}</strong></div>`
 }
 
 function renderMaster() {
@@ -143,7 +160,7 @@ function renderMaster() {
   $('#masterStatus').classList.toggle('current', !!result)
   if (!result) {
     $('#masterStatus').textContent = t('Feed paused')
-    for (const el of $$('#masterPnl,#realEquity,#realOpen,#masterTop2,#spark')) el.replaceChildren()
+    for (const el of $$('#masterPnl,#masterPercent,#realEquity,#realOpen,#masterTop2,#spark')) el.replaceChildren()
     return
   }
   const { stamp, cumulative, equity, positions, pair } = result
@@ -154,6 +171,7 @@ function renderMaster() {
   // The performance reader and the ordinary account updates tick independently.
   $('#masterStatus').textContent = new Date(cumulative?.checked ?? stamp).toISOString().slice(11, 19) + ' UTC'
   $('#masterPnl').innerHTML = pnlBlock(result)
+  $('#masterPercent').innerHTML = cumulativePercent(cumulative)
   $('#realEquity').textContent = cash(equity, false)
   $('#realOpen').textContent = String(positions ?? '—')
   $('#masterTop2').innerHTML = pair.length ? pair.map(id => `<span>${mark(id)}${id}</span>`).join('') : '—'
