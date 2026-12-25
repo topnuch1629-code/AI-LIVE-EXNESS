@@ -2,7 +2,9 @@
 
 Channel [AI Trading Arena](https://www.youtube.com/channel/UC7IaMxOwBeU3-cH1epua3oQ) · [current broadcast](https://www.youtube.com/watch?v=4cNRzbFPfe4)
 
-The YouTube channel name is AI Trading Arena. AI Arena Trades is the program and website name. The Master Live card reuses the homepage cover and highlights its play button once for five seconds when half the card comes into view. Reduced motion disables the effect. The current stream blocks playback on other websites. All watch links open the public YouTube watch page directly, including the header and standings links. The expand button opens a larger local cover with a link to the same broadcast. No YouTube player loads on the site.
+The YouTube channel name is AI Trading Arena. AI Arena Trades is the program and website name. The Master Live card reuses the homepage cover and highlights its play button once for five seconds when half the card comes into view. Reduced motion disables the effect. The current broadcast has Allow embedding enabled. The card starts the standard YouTube player beside the graph only on click. The header, standings and expand controls open a larger player in a dialog. Closing a player removes it. Switching away from Master Live stops inline playback. The page makes no YouTube requests until the viewer clicks. The standard player can use the viewer’s YouTube session, subject to browser cookie settings. Both layouts include a direct YouTube link if the embedded player prompts for sign-in or cannot play.
+
+A new broadcast may have different embedding permissions. Check Allow embedding in Studio for that video and verify actual playback on the site. Do not assume this setting applies to future streams.
 
 When a broadcast changes, update `youtube.liveUrl` in `public/js/core.mjs`, every watch link in `public/index.html` and the current broadcast link in this file. Verify the public watch page and run the live card tests. Never place a stream key or YouTube OAuth token in these files. The broadcast source bundle is stored separately with the project owner.
 
