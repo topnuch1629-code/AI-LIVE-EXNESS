@@ -1,4 +1,9 @@
 export default {
+  "P&L chart": "Biểu đồ lãi lỗ",
+  "Performance & AI Rationale": "Kết quả và phân tích AI",
+  "Master Live cumulative P&L (Real Cent \u00b7 USD)": "Lãi lỗ lũy kế của Master Live (Cent thật · USD)",
+  "Realized P&L": "Lãi lỗ đã ghi nhận",
+  "The line shows realized P&L since the first trade, excluding deposits and withdrawals. The latest dot includes open P&L.": "Đường biểu diễn lãi lỗ đã ghi nhận từ giao dịch đầu tiên, không tính tiền nạp và rút. Điểm cuối bao gồm cả lãi lỗ thả nổi.",
   "Cumulative P&L": "Lãi/lỗ lũy kế",
   "Simulated cumulative P&L": "Lãi/lỗ lũy kế mô phỏng",
   "Since": "Từ",

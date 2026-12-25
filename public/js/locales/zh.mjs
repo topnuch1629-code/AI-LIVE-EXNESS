@@ -1,4 +1,9 @@
 export default {
+  "P&L chart": "累计盈亏图",
+  "Performance & AI Rationale": "交易表现与 AI 分析",
+  "Master Live cumulative P&L (Real Cent \u00b7 USD)": "Master Live 累计盈亏（真实美分账户 · 美元）",
+  "Realized P&L": "累计已实现盈亏",
+  "The line shows realized P&L since the first trade, excluding deposits and withdrawals. The latest dot includes open P&L.": "曲线显示从第一笔交易起的累计已实现盈亏，不含入金和出金。最新的圆点还包含浮动盈亏。",
   "Cumulative P&L": "累计盈亏",
   "Simulated cumulative P&L": "模拟累计盈亏",
   "Since": "起始日期",
