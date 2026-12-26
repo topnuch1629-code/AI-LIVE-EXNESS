@@ -1,0 +1,166 @@
+/* Competition landing page. The reference pages still use the shared styles. */
+.nav:has(#demoEntry){gap:16px}
+.nav nav:has(#demoEntry){gap:clamp(10px,1.2vw,20px);font-size:13px}
+.nav nav:has(#demoEntry)>*,.nav:has(#demoEntry) #languageSelect{min-height:44px}
+.arenaGrid{display:grid;grid-template-areas:"info art" "info account";grid-template-columns:1fr 1fr;align-items:start;gap:12px clamp(28px,5vw,80px);padding-block:28px 8px}
+.arenaGrid>*{min-width:0}
+.hero .arenaGrid .poster{grid-area:art;position:relative;inset:auto;z-index:0;width:100%;height:clamp(216px,22vw,315px);aspect-ratio:auto;overflow:hidden;border-radius:16px}
+.poster picture,.liveCover picture{display:block;width:100%;height:100%}
+.hero .arenaGrid .cast{height:100%;width:100%;object-fit:cover;object-position:50% 30%;mask-image:none}
+.hero .arenaGrid .poster:after{background:linear-gradient(0deg,#07101f 0%,#07101fad 14%,transparent 40%)}
+.hero .arenaGrid #hosts{inset:auto 0 6%;width:100%;display:grid;grid-template-columns:repeat(4,1fr);text-align:center}
+.hero .arenaGrid #hosts .identity{display:block}
+.hero #hosts .identity :is(strong,img){display:none}
+.hero #hosts .identity small{color:white;font:800 clamp(13px,1.15vw,17px)/1.3 Manrope,sans-serif}
+.hero .arenaGrid .pitch{grid-area:info;align-items:stretch;min-height:0;padding:12px 0;width:100%;text-align:left}
+html:root .arenaGrid .pitch #resultsTitle{color:var(--gold);max-width:none;font-size:clamp(34px,3.8vw,58px);line-height:1.13;margin:0;text-wrap:balance;overflow-wrap:anywhere}
+html:root .hero .arenaGrid .resultsLead{max-width:none;font-size:17px;margin:10px 0 20px;line-height:1.5}
+.quickLinks,.scalePicker,.curveKeys{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.quickLinks>*,.scalePicker button,.curveKeys button{display:flex;align-items:center;justify-content:center;gap:5px;color:#f3f7fe;font-size:14px;font-weight:800;min-height:46px;background:#111e31;border-radius:10px;border:1px solid #2c435e;line-height:1.35;text-align:center;padding:5px;overflow-wrap:anywhere}
+.quickLinks .quickLive{background:#bb1d36;border-color:#de354c}
+.quickLinks svg{width:14px;height:14px}
+.quickLinks a:first-of-type,.scalePicker [aria-pressed=true]{background:var(--gold);color:#171307;border-color:var(--gold)}
+:is(.quickLinks>*,.scalePicker button,.curveKeys button):hover{filter:brightness(1.18)}
+#standings{margin-top:25px;text-align:left}
+.rankHead,.rankFoot{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.rankHead{margin-bottom:8px}
+html:root #scoreTitle{font:800 19px/1.4 Manrope,ArenaThai,sans-serif;letter-spacing:0;text-transform:none}
+.rankHead small,.hostName,#rankCompare,#standings #health{color:#b6c5d9;font-size:13px}
+#standings #teams{display:block;border-top:1px solid #2a3c52}
+.scoreRow{border-bottom:1px solid #2a3c52}
+.scoreRow summary{padding:0;justify-content:flex-start;cursor:pointer;list-style:none;display:flex;align-items:center;gap:10px;min-height:57px;font-size:18px;font-weight:700;line-height:1.4}
+.scoreRow summary::-webkit-details-marker{display:none}
+.scoreRow summary>b{color:var(--gold);min-width:1ch}
+.scoreRow summary img{width:26px;height:26px}
+.scoreRow summary:after{content:"";width:6px;height:6px;border:solid #869bb9;border-width:0 1.5px 1.5px 0;transform:rotate(45deg);margin:0 3px 3px;flex-shrink:0}
+.scoreRow[open] summary:after{content:"";transform:rotate(225deg);margin-top:5px}
+.scoreRow summary:hover,.scoreRow[open] summary{background:#83abef0d}
+.scoreRow .total{margin-left:auto;font:500 18px/1.4 Plex,monospace;min-width:0;overflow-wrap:anywhere;text-align:right}
+.scoreRow .total strong{font:inherit;font-weight:700}
+.scoreRow .hostName{font-weight:500}
+.scoreStats{display:grid;grid-template-columns:repeat(auto-fit,minmax(116px,1fr));gap:10px;font-size:13px;color:#bbcade;padding:14px;background:#101f30}
+.scoreStats b{display:block;font-size:14px;overflow-wrap:anywhere}
+#rankCompare{display:block;padding-top:10px}
+#standings #health{max-width:none;letter-spacing:0;line-height:1.4;font-size:12px;flex-shrink:1}
+.rankFoot a{font-size:14px;font-weight:700;flex-shrink:0}
+#standings #basis{font-size:14px;line-height:1.55;margin:0;color:#bfcbdb}
+.arenaGrid #masterProof{grid-area:account;margin:0;width:100%;align-self:start}
+#masterStatus{text-align:right;line-height:1.4;white-space:normal}
+.simJumpRow .simJumpLink,.rankFoot a,.footbar .footlink,.liveLinks .footlink,.tabBar .tabBtn,.termsLink,.clipNav button{min-height:44px;display:inline-flex;align-items:center;justify-content:center}
+#masterProof .simJumpRow{margin-top:8px;padding-top:0}
+#masterProof{padding-bottom:6px}
+#masterProof #masterTrend{min-height:44px}
+#masterProof .proofHead{flex-wrap:wrap;gap:4px}
+#masterProof .proofHead strong{flex-wrap:wrap}
+#highlights{margin-top:38px}
+.axisValue{font:500 14px/1.6 Plex,monospace;color:#c4d2e6}
+.teamChart{display:block;width:100%;height:clamp(148px,32vw,220px);background:repeating-linear-gradient(0deg,#293c53 0 1px,transparent 1px 25%)}
+.teamChart polyline{stroke-width:2.5}
+.teamChart polyline.dim{opacity:.19}
+.curveKeys{margin-top:10px}
+.curveKeys button{font:700 13px Manrope,sans-serif;flex-wrap:wrap}
+.curveKeys button:before{content:'';width:14px;height:3px;background:var(--team);border-radius:3px}
+.curveKeys button[aria-pressed=true]{color:var(--team);border-color:var(--team)}
+.curveKeys button:disabled{opacity:.5;cursor:default}
+#simCards{grid-template-columns:minmax(0,1fr)}
+.scalePicker{margin:18px 0 12px}
+.simCard[data-scale="1"]{background:#102138;border:1px solid #35546f}
+#capitalSimulator .simDisclosure{max-width:none}
+.practice{margin-top:22px}
+.practice .demoBand{overflow:hidden;border:1px solid #305261;border-radius:14px;margin-top:16px}
+.practice #demoOpen{width:100%;padding:15px;min-height:48px;text-wrap:balance}
+.practice #trialDetails{margin-top:0}
+.serviceOptions .eaGuide{margin:14px 0 6px}
+.eaGuide summary{padding:12px 0;color:var(--sky);font-weight:800;cursor:pointer;min-height:44px}
+.eaGuide .startPath{margin:4px 0 12px}
+.eaGuide .startPath b{flex:none;white-space:nowrap;font-size:28px}
+.eaGuide .startPath ol{grid-template-columns:1fr}
+.eaGuide .startPath li+li{border-left:0;border-top:1px solid var(--line)}
+.eaGuide .startPath li a{padding:16px}
+#arena-ea .cta{margin:0;padding:10px 0;flex-wrap:wrap}
+#arena-ea .cta .btn{flex:1 1 150px;max-width:none;min-height:46px;height:auto;padding:12px}
+#arena-ea :is(#heroRisk,#registrationNotice){max-width:none;padding:0 0 10px;margin:0;font-size:13px;line-height:1.6;text-align:left}
+#entryContext,.optionActions .eaCheck{font-size:14px;line-height:1.55;font-weight:600;color:#d4e5fb}
+#entryContext{border-left:3px solid var(--sky);padding:5px 12px;margin-block:12px}
+.footbar{flex-wrap:wrap;gap:12px}
+@media(min-width:861px){
+  #capitalSimulator{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px 32px;align-items:center}
+  #capitalSimulator .sectionTitle{grid-column:1/-1;margin:0}
+  #capitalSimulator .simDisclosure{align-self:end;margin-bottom:4px}
+  .scalePicker{align-self:start;margin-top:0}
+  #simCards{grid-column:2;grid-row:2/4}
+}
+@media(max-width:1240px){
+  .nav nav:has(#demoEntry) a:not([data-member-entry]){display:none}
+  .nav nav:has(#demoEntry){margin-left:auto}
+}
+@media(max-width:860px){
+  .nav:has(#demoEntry){display:flex;align-items:center;height:auto;min-height:54px;padding:4px 0;gap:8px;width:calc(100% - 24px);flex-wrap:nowrap}
+  .nav:has(#demoEntry) .logo{font-size:clamp(15px,4.7vw,22px);gap:.13em}
+  .nav:has(#demoEntry) .logo img,.nav:has(#demoEntry) .topWatch{display:none}
+  .nav:has(#demoEntry) nav:has(#demoEntry){display:flex;gap:10px;margin-left:auto;min-width:0;font-size:13px}
+  .nav:has(#demoEntry) nav:has(#demoEntry) :is(#demoEntry,[data-member-entry]){flex:0 1 auto;display:flex;align-items:center;justify-content:center;line-height:1.28;min-height:44px;padding:2px 0;white-space:normal;overflow-wrap:anywhere;border:none;background:none;text-align:center}
+  .nav nav:has(#demoEntry) [data-member-entry]{color:var(--light)}
+  .nav nav:has(#demoEntry) #demoEntry{color:var(--gold)}
+  .nav .langs[data-short]{position:relative}
+  .nav .langs[data-short]:before{content:attr(data-short);position:absolute;left:9px;top:50%;transform:translateY(-50%);color:var(--gold);font-size:13px;font-weight:700;pointer-events:none}
+  .nav:has(#demoEntry) #languageSelect{color:transparent;appearance:none;width:62px;background:#101e30 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='m1 1 4 4 4-4' stroke='%23ffc64a' stroke-width='1.6' fill='none'/%3E%3C/svg%3E") no-repeat right 7px center;font-size:12px;padding-left:5px;padding-right:16px}
+  .arenaGrid{display:flex;flex-direction:column;gap:0;max-width:620px;width:calc(100% - 32px);padding-top:0}
+  .hero .arenaGrid .poster{height:min(43vw,280px);width:calc(100% + 32px);margin-left:-16px;border-radius:0}
+  .hero .arenaGrid .cast{object-position:center 29%}
+  .hero .arenaGrid .pitch{padding:14px 0 12px;text-align:center}
+  html:root .arenaGrid .pitch #resultsTitle{font-size:clamp(23px,6.7vw,42px);line-height:1.25}
+  html:root .hero .arenaGrid .resultsLead{font-size:14px;margin:5px 0 11px}
+  .quickLinks{gap:4px;grid-template-columns:1fr .9fr 1fr 1.2fr}
+  .quickLinks>*,.curveKeys button{font-size:13px;min-height:44px;padding-inline:3px;gap:2px;border-radius:8px}
+  #standings{margin-top:15px}
+  #standings #basis{font-size:13px}
+  html:root #scoreTitle{font-size:16px}
+  .scoreRow summary{min-height:44px;font-size:15px;gap:8px}
+  .scoreRow summary img{width:22px;height:22px}
+  .scoreRow .total{font-size:15px}
+  .scoreRow summary small,.rankHead small,.rankFoot a{font-size:12px}
+  #masterProof .proofHead{font-size:15px}
+  .rankFoot{gap:5px}
+  #highlights{margin-top:24px}
+}
+@media(max-width:480px){
+  .curveKeys{grid-template-columns:1fr 1fr}
+  .nav:has(#demoEntry) nav:has(#demoEntry){gap:7px}
+}
+@media(max-width:375px){
+  .nav:has(#demoEntry){width:calc(100% - 16px);gap:5px}
+  .nav:has(#demoEntry) #languageSelect{width:51px}
+  .nav:has(#demoEntry) nav:has(#demoEntry),.quickLinks>*,.scalePicker button{font-size:12px}
+  .scoreRow .hostName{display:none}
+  .scoreRow summary{gap:6px}
+  .quickLinks svg{width:11px}
+}
+
+.hero .arenaGrid .pitch #basis{text-wrap:pretty}
+#standings #health{font-family:Manrope,ArenaThai,sans-serif;text-transform:none}
+#standings .rankFoot .footlink{color:var(--sky)}
+#masterProof .proofHead #masterStatus{font-family:Manrope,ArenaThai,sans-serif;max-width:none;flex-shrink:0;overflow-wrap:anywhere}
+#masterProof .proofHead #masterStatus:before{flex-shrink:0}
+@media(min-width:861px){
+  html:root[lang=th] .arenaGrid .pitch #resultsTitle{font-size:clamp(28px,3.45vw,48px);text-wrap:wrap}
+}
+@media(max-width:480px){
+  #masterProof .proofHead #masterStatus{font-size:11px;max-width:100%;flex-shrink:1}
+  .quickLinks{grid-template-columns:.95fr .8fr 1.08fr 1.17fr}
+  html[lang=en] .quickLinks{grid-template-columns:1fr .78fr 1.06fr 1.16fr}
+  html[lang=ru] .quickLinks,html[lang=vi] .quickLinks{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:360px){
+  html[lang=en] .quickLive svg{display:none}
+  .nav:has(#demoEntry) #languageSelect{padding-right:0}
+}
+.clipCard .clipDate{font-size:12px;color:#cad7e9;line-height:1.35}
+.clipCard strong{min-height:auto}
+.clipCard time{white-space:nowrap}
+@media(max-width:700px){
+  #clipRail{grid-auto-columns:clamp(178px,49vw,220px)}
+}
+
+#languageSelect option{color:var(--light);background:#101e30}
+.nav .logo,.footbar .logo{min-height:44px}

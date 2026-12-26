@@ -151,8 +151,8 @@ function renderPreferences(){
   put('policy','Terms and privacy ↗','อ่านเงื่อนไขและความเป็นส่วนตัว ↗')
   $('policy').href='/terms.html?lang='+document.documentElement.lang+'#'+document.documentElement.lang
   put('acceptLabel','I am at least 18 and accept the terms. I have read the privacy notice. (Required)','ฉันมีอายุ 18 ปีขึ้นไป ยอมรับเงื่อนไขการใช้งาน และอ่านประกาศความเป็นส่วนตัวแล้ว (จำเป็น)')
-  put('newsLabel','Email me AI Arena Trades news and competition updates. (Optional)','ฉันยินดีรับข่าวสารและสรุปการแข่งขันจาก AI Arena Trades ทางอีเมล (เลือกได้)')
-  put('marketingLabel','Email me promotions and marketing offers from AI Arena Trades. (Optional)','ฉันยินดีรับโปรโมชันและข้อเสนอทางการตลาดจาก AI Arena Trades ทางอีเมล (เลือกได้)')
+  put('newsLabel','Email me AI Arena Live news and competition updates. (Optional)','ฉันยินดีรับข่าวสารและสรุปการแข่งขันจาก AI Arena Live ทางอีเมล (เลือกได้)')
+  put('marketingLabel','Email me promotions and marketing offers from AI Arena Live. (Optional)','ฉันยินดีรับโปรโมชันและข้อเสนอทางการตลาดจาก AI Arena Live ทางอีเมล (เลือกได้)')
   put('changeNote','Change or withdraw either choice at any time under Email preferences.','เปลี่ยนใจหรือยกเลิกได้ทุกเมื่อที่ “ตั้งค่าการรับอีเมล”')
   put('saveChoices',...(prefs.accepted?['Save changes','บันทึกการเปลี่ยนแปลง']:['Confirm membership →','ยืนยันการสมัครสมาชิก →']))
   put('cancelChoices','Cancel','ยกเลิก')
@@ -184,8 +184,8 @@ function withLang(href,lang){
 }
 function renderStarterBanners(){
   const meta=t(
-    'Partner link · We may earn commission on qualifying referrals. 18+ only. AI Arena Trades is not owned or operated by Exness. Educational simulation only — not investment advice.',
-    'ลิงก์แนะนำ · เราอาจได้รับค่าคอมมิชชั่นเมื่อการแนะนำเข้าเงื่อนไข สำหรับผู้มีอายุ 18 ปีขึ้นไป AI Arena Trades ไม่ได้เป็นเจ้าของหรือดำเนินการโดย Exness ใช้จำลองเพื่อการศึกษาเท่านั้น ไม่ใช่คำแนะนำการลงทุน'
+    'Partner link · We may earn commission on qualifying referrals. 18+ only. AI Arena Live is not owned or operated by Exness. Educational simulation only — not investment advice.',
+    'ลิงก์แนะนำ · เราอาจได้รับค่าคอมมิชชั่นเมื่อการแนะนำเข้าเงื่อนไข สำหรับผู้มีอายุ 18 ปีขึ้นไป AI Arena Live ไม่ได้เป็นเจ้าของหรือดำเนินการโดย Exness ใช้จำลองเพื่อการศึกษาเท่านั้น ไม่ใช่คำแนะนำการลงทุน'
   )
   for (const prefix of ['auth', 'member']) {
     put(prefix+'StarterTitle','Looking for your AI Arena account?', 'ต้องการเข้าบัญชี AI Arena ใช่ไหม')
@@ -217,8 +217,8 @@ function render(){
   $('watch').href=youtube.liveUrl
   put('back','← Back to results','← กลับไปดูผลการแข่งขัน')
   put('watch','Watch on YouTube ↗','ดูไลฟ์บน YouTube ↗')
-  put('warning','Educational simulation only. No trading signals or real orders. Past performance does not predict returns. AI Arena Trades is independent of Exness.','ใช้เงินทุนการแข่งขันเพื่อการศึกษาเท่านั้น ไม่มีสัญญาณให้เทรดตามหรือการส่งคำสั่งจริง ผลในอดีตไม่รับประกันผลในอนาคต AI Arena Trades เป็นโครงการอิสระจาก Exness')
-  put('heading','Follow an AI team','ลองตามทีม AI')
+  put('warning','Educational simulation only. No trading signals or real orders. Past performance does not predict returns. AI Arena Live is independent of Exness.','ใช้เงินทุนการแข่งขันเพื่อการศึกษาเท่านั้น ไม่มีสัญญาณให้เทรดตามหรือการส่งคำสั่งจริง ผลในอดีตไม่รับประกันผลในอนาคต AI Arena Live เป็นโครงการอิสระจาก Exness')
+  put('heading','Arena Replay · Follow one team','Arena Replay · เลือกติดตาม 1 ทีม')
   put('offer','Free for 30 days','ฟรี 30 วัน')
   put('lead','Pick a team and review entry prices, exits and net results on a chart. No MT5 or API key needed.','เลือกทีมจากไลฟ์ ดูราคาเข้า–ออกและกำไรขาดทุนย้อนหลังบนกราฟ ไม่ต้องติดตั้ง MT5 หรือใช้ API Key')
   put('choose','Choose one team','เลือกทีมที่อยากติดตาม 1 ทีม')

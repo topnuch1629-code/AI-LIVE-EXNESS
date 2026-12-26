@@ -1,12 +1,14 @@
+import { destination } from './destination.mjs'
+import { readyScores, yesterdayRanks } from './standings.mjs'
 import { installLivePlayer } from './live-player.mjs?v=2.14.0'
-import { installHighlights } from './highlights.mjs?v=2.15.0'
+import { installHighlights } from './highlights.mjs?v=2.17.0'
 import { masterCurve } from './master-curve.mjs?v=2.12.0'
-import { renderCurve, sparkline } from './master-chart.mjs?v=2.16.0'
+import { renderCurve, sparkline } from './master-chart.mjs?v=2.17.0'
 import { landingSource } from './campaigns.mjs?v=2.9.0'
-import { cash, current, escapeHtml, teams } from './core.mjs'
-import { currentLang, startLanguage, t } from './language.mjs?v=2.16.0'
-import { renderJourney, renderConnection, accountCard, friendlyError } from './portal.mjs?v=2.16.0'
-import { createTrial } from './trial.mjs?v=2.16.0'
+import { cash, escapeHtml, teams } from './core.mjs'
+import { currentLang, startLanguage, t } from './language.mjs?v=2.17.0'
+import { renderJourney, renderConnection, accountCard, friendlyError } from './portal.mjs?v=2.17.0'
+import { createTrial } from './trial.mjs?v=2.17.0'
 import { liveResult, freshnessMs, capitalSimulations } from './master-results.mjs?v=2.12.0'
 
 const $ = (s) => document.querySelector(s)
@@ -23,6 +25,12 @@ let scores = null
 let telData = null
 let meState = null
 let entryMode = 'sign_in'
+const entryUrl = new URL(location.href)
+let goal = location.hash === '#portal' ? destination(entryUrl.searchParams.get('goal')) : ''
+if (entryUrl.searchParams.has('goal')) {
+  entryUrl.searchParams.delete('goal')
+  history.replaceState(history.state, '', entryUrl)
+}
 let activeFeed = 'master'
 let masterExpiry
 const { render: renderTrial, rememberPick } = createTrial(document)
@@ -46,60 +54,98 @@ function analysis(r) {
   return `<details class="analysis"><summary>${t('Original analysis')}</summary><p dir="auto">${escapeHtml(r.rationale)}</p></details>`
 }
 
-function buildLineChartSvg(series, startVal = 10000) {
-  const valid = series.filter((s) => Array.isArray(s.values) && s.values.length >= 2)
-  if (!valid.length) return `<p class="tiny mutedChart">${t('Waiting for enough history points to plot.', 'กำลังรอข้อมูลย้อนหลังเพิ่มเติมเพื่อสร้างกราฟ')}</p>`
-  const W = 620
-  const H = 240
-  const P = 34
-  const allVals = valid.flatMap((s) => s.values)
-  const minV = Math.min(...allVals, startVal)
-  const maxV = Math.max(...allVals, startVal)
-  const span = Math.max(maxV - minV, 1)
-  const maxLen = Math.max(...valid.map((s) => s.values.length))
-  const sx = (i, len) => P + (i / Math.max(len - 1, maxLen - 1, 1)) * (W - P * 2)
-  const sy = (v) => H - P - ((v - minV) / span) * (H - P * 2)
-  const baseLineY = sy(startVal)
+let chosenLine = ''
+let scoreExpiry
+let lastScoreTime
+let lastMasterTime
 
-  const paths = valid
-    .map((s) => {
-      const pts = s.values.map((v, i) => `${sx(i, s.values.length).toFixed(1)},${sy(v).toFixed(1)}`).join(' ')
-      return `<polyline fill="none" stroke="${s.color}" stroke-width="2.5" stroke-linejoin="round" points="${pts}"/>`
-    })
-    .join('')
-
-  return `<svg viewBox="0 0 ${W} ${H}" class="eqSvg" role="img" aria-label="${t('Equity curve')}">
-    <line x1="${P}" y1="${baseLineY.toFixed(1)}" x2="${W - P}" y2="${baseLineY.toFixed(1)}" stroke="#30445e" stroke-dasharray="4 4" stroke-width="1"/>
-    ${paths}
-    <text x="${P}" y="16" fill="#a5b2c7" font-size="11">${cash(maxV, false)}</text>
-    <text x="${P}" y="${H - 8}" fill="#a5b2c7" font-size="11">${cash(minV, false)}</text>
-  </svg>`
+function feedTime(stamp, fresh) {
+  if (!Number.isFinite(stamp)) return t('Feed paused')
+  const seconds = Math.max(0, Math.round((Date.now() - stamp) / 1000))
+  const when = new Intl.RelativeTimeFormat(currentLang(), { style: 'short' }).format(-seconds, 'second')
+  const utc = new Date(stamp).toISOString().slice(fresh ? 11 : 0, 19).replace('T', ' ') + ' UTC'
+  return (fresh ? when : t('Feed paused')) + ' · ' + utc
 }
 
 function renderStandings() {
-  const fresh = current(scores?.stamp)
+  clearTimeout(scoreExpiry)
+  const fresh = readyScores(scores)
+  if (fresh || (Number.isSafeInteger(scores?.stamp) && scores.stamp > 0 && scores.stamp <= Date.now())) lastScoreTime = scores.stamp
   $('#health').classList.toggle('on', fresh)
-  $('#health').textContent = fresh
-    ? new Date(scores.stamp).toISOString().slice(11, 19) + t(' UTC · DEMO', ' UTC · บัญชีแข่งขัน')
-    : t('Feed paused', 'รอข้อมูลล่าสุด')
-
-  if (!fresh || !scores?.rows?.length) {
-    $('#teams').innerHTML = `<div class="panel muted">${t('Waiting for fresh 4-AI Arena data. Zero fabricated values.', 'กำลังรอข้อมูลสดจากสนามแข่ง 4 AI (ไม่แสดงตัวเลขจำลอง)')}</div>`
-  } else {
-    $('#teams').innerHTML = scores.rows
-      .map(
-        (r) => `<article class="panel standingRow ${r.activeCopy ? 'activeCopy' : ''}" style="--c:${teams[r.id].color}">
-          <div class="rankCol">#${r.rank}</div>
-          <div class="teamCol">${mark(r.id)}<div><h3>${escapeHtml(r.id)} ${r.activeCopy ? `<span class="badge copyTag">${t('Top 2')}</span>` : ''}</h3><small>${t('Team', 'ทีม')} ${escapeHtml(teams[r.id].host)} · ${eventLabel(r.action)}</small></div></div>
-          <div><small>${t('Trading P&L', 'กำไรขาดทุน')}</small><strong class="${r.gross >= 0 ? 'up' : 'down'}">${cash(r.gross)}</strong></div>
-          <div><small>${t('API Cost', 'ค่า API')}</small><strong>${cash(r.cost, false, 4)}</strong></div>
-          <div><small>${t('Win / PF', 'ชนะ / PF')}</small><strong>${r.winRate !== null ? r.winRate + '%' : '—'} · ${r.profitFactor ?? '—'}</strong></div>
-          <div class="total"><small>${t('Net after API', 'สุทธิหลังหัก API')}</small><strong class="${r.net >= 0 ? 'up' : 'down'}">${cash(r.net)}</strong></div>
-        </article>`,
-      )
-      .join('')
+  $('#health').textContent = feedTime(lastScoreTime, fresh)
+  const ranks = yesterdayRanks(scores, window)
+  $('#rankCompare').hidden = !ranks
+  if (!fresh) {
+    $('#teams').innerHTML = '<div class="panel muted">' + t('Waiting for fresh results') + '</div>'
+    return
   }
+  scoreExpiry = setTimeout(() => {
+    renderStandings()
+    if (activeFeed === 'demo') renderFeed()
+  }, Math.max(1, scores.stamp + freshnessMs - Date.now() + 1))
+
+  const expanded = new Set(Array.from($$('.scoreRow[open]'), row => row.dataset.id))
+  const focused = document.activeElement?.closest('.scoreRow')?.dataset.id
+  $('#teams').innerHTML = scores.rows.map(r => {
+    const move = ranks ? ranks[r.id] - r.rank : 0
+    const trend = move ? `<small class="${move > 0 ? 'up' : 'down'}">${move > 0 ? '↑' : '↓'}${Math.abs(move)}</small>` : ''
+    return `<details class="scoreRow" data-id="${r.id}" ${expanded.has(r.id) ? 'open' : ''}>
+      <summary><b>${r.rank}</b>${mark(r.id)}<span>${r.id}</span><small class="hostName">${teams[r.id].host}</small>${trend}
+        <span class="total"><strong class="${r.net >= 0 ? 'up' : 'down'}">${cash(r.net)}</strong></span>
+      </summary>
+      <div class="scoreStats">
+        <span>${teams[r.id].host}<b>${eventLabel(r.action)}</b></span>
+        <span>${t('Trading P&L')}<b class="${pnlClass(r.gross)}">${cash(r.gross)}</b></span>
+        <span>${t('API Cost')}<b>${cash(r.cost, false, 4)}</b></span>
+        <span>${t('Win / PF')}<b>${Number.isFinite(r.winRate) ? r.winRate + '%' : '—'} · ${Number.isFinite(r.profitFactor) ? r.profitFactor : '—'}</b></span>
+      </div>
+    </details>`
+  }).join('')
+  if (focused) $('#teams [data-id="' + focused + '"] summary')?.focus({ preventScroll: true })
 }
+
+function renderTeamChart() {
+  const series = scores.rows.map(r => ({ id: r.id, values: Array.isArray(r.history) ? r.history.filter(Number.isFinite) : [] }))
+  const valid = series.filter(s => s.values.length > 1)
+  const chart = $('#equityChart')
+  if (!valid.length) {
+    chart.textContent = t('Waiting for enough history points to plot.')
+    return
+  }
+  if (!valid.some(s => s.id === chosenLine)) chosenLine = ''
+  const values = valid.flatMap(s => s.values)
+  const lo = Math.min(10000, ...values)
+  const hi = Math.max(10000, ...values)
+  const y = value => hi === lo ? 110 : 215 - (value - lo) * 210 / (hi - lo)
+  const count = Math.max(...valid.map(s => s.values.length))
+  const focused = document.activeElement?.dataset.line
+  const lines = valid.map(({ id, values }) => {
+    const pts = values.map((v,i) => (2 + 616 * i / (count - 1)).toFixed(1) + ',' + y(v).toFixed(1)).join(' ')
+    return `<polyline data-curve="${id}" stroke="${teams[id].color}" points="${pts}" vector-effect="non-scaling-stroke"/>`
+  })
+  chart.innerHTML = `<div class="axisValue">${cash(hi, false)}</div>
+    <svg class="teamChart" viewBox="0 0 620 220" preserveAspectRatio="none" role="img" aria-label="${t('Equity curve')}">
+      <line x1="0" x2="620" y1="${y(10000)}" y2="${y(10000)}" stroke="#7890ad" stroke-dasharray="5 4"/>
+      ${lines.join('')}
+    </svg>
+    <div class="axisValue">${cash(lo, false)}</div>
+    <div class="curveKeys">${series.map(({ id, values }) =>
+      `<button type="button" data-line="${id}" style="--team:${teams[id].color}" ${values.length < 2 ? 'disabled' : ''}>${id}</button>`
+    ).join('')}</div>`
+  highlightLine()
+  if (focused) chart.querySelector('[data-line="' + focused + '"]')?.focus({ preventScroll: true })
+}
+
+function highlightLine() {
+  for (const key of $$('#equityChart [data-line]')) key.setAttribute('aria-pressed', String(chosenLine === key.dataset.line))
+  for (const line of $$('#equityChart [data-curve]')) line.classList.toggle('dim', !!chosenLine && line.dataset.curve !== chosenLine)
+}
+$('#equityChart').addEventListener('click', event => {
+  const name = event.target.closest('[data-line]')?.dataset.line
+  if (!name) return
+  chosenLine = chosenLine === name ? '' : name
+  highlightLine()
+})
 
 const pnlClass = n => n > 0 ? ' up' : n < 0 ? ' down' : ''
 
@@ -116,7 +162,7 @@ function cumulativePercent(cumulative) {
   </div>`
 }
 
-function pnlBlock({ cumulative, amount, pct }, simulated = false) {
+function pnlBlock({ cumulative, amount, pct }, simulated = false, inCard = false) {
   const label = simulated ? t('Simulated cumulative P&L') : t('Cumulative P&L')
   const percent = (pct > 0 ? '+' : '') + pct.toFixed(2) + '%'
   const daily = amount === null ? percent : cash(amount) + ' · ' + percent
@@ -131,7 +177,7 @@ function pnlBlock({ cumulative, amount, pct }, simulated = false) {
       · ${escapeHtml(t('Includes open P&L'))}</small>`
   }
   const headline = `<small class="pnlTitle">${escapeHtml(label)}</small>${total}`
-  const top = simulated ? `<div class="simHeadline"><div>${headline}</div>${cumulativePercent(cumulative)}</div>` : headline
+  const top = inCard ? `<div class="simHeadline"><div>${headline}</div>${cumulativePercent(cumulative)}</div>` : headline
   return `${top}${since}
     <div class="dailyLine"><small>${escapeHtml(t('Today’s P&L'))}</small>
     <strong class="dailyValue${pnlClass(amount ?? pct)}">${escapeHtml(daily)}</strong></div>`
@@ -150,8 +196,7 @@ function renderMaster() {
   const availability = !result || !stats ? t('Signal availability unknown.')
     : !hasEvent ? t('No signals for members have arrived yet. Wait before depositing to copy trades.')
       : t('Trade events received. Confirm execution in your MT5 terminal.')
-  for (const node of $$('#eaStatusNote,#handoffStatus,#copyReadiness')) node.textContent = availability
-  $('#copyReadiness').classList.toggle('pending', !hasEvent || !result)
+  for (const node of $$('#eaStatusNote,#handoffStatus')) node.textContent = availability
   $('#statsUpdated').textContent = Number.isFinite(Date.parse(stats?.last_hub_utc))
     ? new Date(stats.last_hub_utc).toISOString().slice(11, 19) + ' UTC'
     : t('Awaiting relay')
@@ -161,7 +206,10 @@ function renderMaster() {
   $('#masterWait').hidden = !!result
   $('#masterStatus').classList.toggle('current', !!result)
   if (!result) {
-    $('#masterStatus').textContent = t('Feed paused')
+    const m = telData?.telemetry
+    const last = Date.parse(m?.updated_utc)
+    if (m?.account_type === 'cent' && m.copier_mode === 'LIVE' && last > 0 && last <= Date.now()) lastMasterTime = last
+    $('#masterStatus').textContent = feedTime(lastMasterTime, false)
     for (const el of $$('#masterPnl,#masterPercent,#realEquity,#realOpen,#masterTop2,#spark')) el.replaceChildren()
     return
   }
@@ -171,7 +219,8 @@ function renderMaster() {
     if (activeFeed === 'master') renderFeed()
   }, Math.max(1, Math.min(stamp, cumulative?.checked ?? stamp) + freshnessMs - Date.now() + 1))
   // The performance reader and the ordinary account updates tick independently.
-  $('#masterStatus').textContent = new Date(cumulative?.checked ?? stamp).toISOString().slice(11, 19) + ' UTC'
+  lastMasterTime = cumulative?.checked ?? stamp
+  $('#masterStatus').textContent = feedTime(lastMasterTime, true)
   $('#masterPnl').innerHTML = pnlBlock(result)
   $('#masterPercent').innerHTML = cumulativePercent(cumulative)
   $('#realEquity').textContent = cash(equity, false)
@@ -180,11 +229,25 @@ function renderMaster() {
   $('#spark').innerHTML = sparkline(masterCurve(telData.performance, result))
 }
 
+let capitalScale = 10
+const scales = $$('.scalePicker button')
+try {
+  const saved = sessionStorage.getItem('arena.scale')
+  if (Array.from(scales).some(button => button.dataset.capital === saved)) capitalScale = Number(saved)
+} catch { /* Current page only. */ }
+for (const button of scales) {
+  button.onclick = () => {
+    capitalScale = Number(button.dataset.capital)
+    try { sessionStorage.setItem('arena.scale', button.dataset.capital) } catch { /* Optional preference. */ }
+    renderCapitalSimulator(liveResult(telData))
+  }
+}
+
 function renderCapitalSimulator(result) {
   const section = $('#capitalSimulator')
   const grid = $('#simCards')
   if (!section || !grid) return
-  const sim = capitalSimulations(result)
+  const sim = capitalSimulations(result, [capitalScale])
   section.hidden = !sim
   if (!sim) {
     $('#simBaselineEquity').textContent = ''
@@ -194,21 +257,25 @@ function renderCapitalSimulator(result) {
   $('#simBaselineEquity').textContent = cash(sim.actualEquity, false)
   const pairHtml = sim.pair.length ? sim.pair.map(id => `<span translate="no" class="notranslate">${mark(id)}${escapeHtml(id)}</span>`).join('') : '—'
   const posText = String(sim.positions ?? '—')
+  for (const button of scales) button.setAttribute('aria-pressed', String(Number(button.dataset.capital) === capitalScale))
+  const scaled = capitalScale !== 1
+  $('.simHeading .simBadge').hidden = !scaled
   const labelMap = {
+    1: 'Baseline (1× actual)',
     10: 'Simulated 10×',
     100: 'Simulated 100×',
     1000: 'Simulated 1,000×',
   }
   grid.innerHTML = sim.tiers.map(tier => {
-    const title = t(labelMap[tier.scale] || `Simulated ${tier.scale}×`)
+    const title = t(labelMap[tier.scale])
     return `<article class="simCard" data-scale="${tier.scale}">
       <div class="proofHead">
         <strong class="simCardTitle">${escapeHtml(title)}</strong>
-        <span class="badge simBadge">${escapeHtml(t('Simulation'))}</span>
+        <span class="badge ${scaled ? 'simBadge' : 'mintBadge'}">${escapeHtml(scaled ? t('Simulation') : t('Real account'))}</span>
       </div>
-      <div class="pnlResult"><div>${pnlBlock({ ...tier, pct: sim.pct }, true)}</div></div>
+      <div class="pnlResult"><div>${pnlBlock({ ...tier, pct: sim.pct }, scaled, true)}</div></div>
       <div class="accountLine">
-        <div><small>${escapeHtml(t('Simulated equity (USD)'))}</small><strong>${escapeHtml(cash(tier.equity, false))}</strong></div>
+        <div><small>${escapeHtml(scaled ? t('Simulated equity (USD)') : t('Equity (USD)'))}</small><strong>${escapeHtml(cash(tier.equity, false))}</strong></div>
         <div><small>${escapeHtml(t('Open Trades'))}</small><strong>${escapeHtml(posText)}</strong></div>
         <div><small>${escapeHtml(t('Teams followed'))}</small><strong class="simTop2">${pairHtml}</strong></div>
       </div>
@@ -237,14 +304,13 @@ function renderFeed() {
     return
   }
 
-  $('#chartCaption').textContent = t('Demo Arena Equity (USD · $10,000 start)', 'มูลค่าสุทธิของบัญชีแข่งขัน (USD · เงินทุนการแข่งขันเริ่มต้น $10,000)')
-  if (!scores?.rows?.length) {
+  $('#chartCaption').textContent = t('Competition Equity (USD · $10,000 start)', 'มูลค่าสุทธิของบัญชีแข่งขัน (USD · เงินทุนการแข่งขันเริ่มต้น $10,000)')
+  if (!readyScores(scores)) {
     $('#equityChart').innerHTML = `<p class="tiny mutedChart">${t('Waiting for feed…', 'กำลังรอข้อมูลสด…')}</p>`
     $('#killFeedBody').innerHTML = ''
     return
   }
-  const series = scores.rows.map((r) => ({ color: teams[r.id].color, values: r.history }))
-  $('#equityChart').innerHTML = buildLineChartSvg(series, 10000)
+  renderTeamChart()
 
   const rationaleHtml = scores.rows
     .slice(0, 2)
@@ -364,7 +430,12 @@ function renderEntry() {
   const login = entryMode === 'sign_in'
   $('#memberLogin').setAttribute('aria-pressed', String(login))
   $('#memberJoin').setAttribute('aria-pressed', String(!login))
-  $('#entryTitle').textContent = login ? t('Member sign-in') : t('Create an AI Arena account')
+  const context = $('#entryContext')
+  context.hidden = !goal
+  context.textContent = goal === 'ea' ? t('After email verification, return to MT5 access. You decide when to start copying.')
+    : goal === 'vps' ? t('Return to the VPS waitlist after verification. Joining does not place an order.')
+    : goal === 'trial' ? t('Return to your team and save your result in this browser. No deposit needed.') : ''
+  $('#entryTitle').textContent = goal === 'ea' ? t('Check MT5 access') : goal === 'vps' ? t('VPS waitlist') : goal === 'trial' ? t('Save your pick') : login ? t('Member sign-in') : t('Create an AI Arena account')
   $('#entryHelp').textContent = login
     ? t('Enter your AI Arena email. Use the link or 6-digit code we send you to sign in.')
     : t('Verify your email to join for free. You can link an Exness account later.')
@@ -387,10 +458,47 @@ function chooseEntry(mode) {
 
 $('#memberLogin').onclick = () => chooseEntry('sign_in')
 $('#memberJoin').onclick = () => chooseEntry('join')
-$('#trialJoin').onclick = () => chooseEntry('join')
-for (const link of $$('[data-member-entry],#heroMember')) {
-  link.addEventListener('click', () => chooseEntry('sign_in'))
+function memberPanel() {
+  if (!meState?.authenticated) return '#portal'
+  if (goal === 'trial') return '#myTrial'
+  if (goal === 'vps') return '#vps-list'
+  if (goal !== 'ea') return '#portal'
+  const accounts = meState.accounts || []
+  if (accounts.some(a => a.ea_allowed || a.service_path === 'mt5_vps_ea')) return '#accountsList'
+  if (accounts.length) {
+    addingAccount = true
+    showEnrollment(true)
+  }
+  $('#verifyAccountForm').elements.service_path.value = 'mt5_vps_ea'
+  renderConnection(meState.config || {}, accounts)
+  return '#linkStep'
 }
+
+function goToPanel(target) {
+  if (location.hash !== target) history.replaceState(history.state, '', target)
+  $(target).scrollIntoView({ block: 'start', behavior: 'instant' })
+  goal = ''
+}
+
+function planEntry(next, mode) {
+  goal = next
+  if (!meState?.authenticated) {
+    chooseEntry(mode)
+    renderEntry()
+  }
+}
+
+for (const link of $$('[data-choose-ea],.startPath a[href="#portal"],#vpsInterestLink,#trialJoin,#heroMember')) {
+  link.addEventListener('click', e => {
+    const next = link.id === 'trialJoin' ? 'trial' : link.id === 'vpsInterestLink' ? 'vps' : 'ea'
+    planEntry(next, link.id === 'heroMember' ? 'sign_in' : 'join')
+    if (meState?.authenticated) {
+      e.preventDefault()
+      goToPanel(memberPanel())
+    }
+  })
+}
+$('[data-member-entry]').addEventListener('click', () => planEntry('', 'sign_in'))
 
 function renderPortal() {
   const cfg = meState?.config || {}
@@ -585,6 +693,7 @@ async function loadMe() {
       $('#vpsFeedback').textContent = ''
     }
     if (meState?.authenticated !== next.authenticated && meState !== null) {
+      if (!next.authenticated) goal = ''
       entryMode = 'sign_in'
       showCodeEntry(false, false)
       $('#otpVerifyForm').reset()
@@ -593,7 +702,10 @@ async function loadMe() {
       $('#otpVerifyMsg').textContent = ''
     }
     meState = next
-    if (change) renderPortal()
+    if (change) {
+      renderPortal()
+      if (goal && next.authenticated && location.hash === '#portal') goToPanel(memberPanel())
+    }
   } catch {
     if (id !== pendingRead) return
     notice.hidden = false
@@ -610,16 +722,9 @@ let waitingForEmail = false
 document.addEventListener('visibilitychange', syncPortal)
 setInterval(syncPortal, 30_000)
 $('#verifyAccountForm').elements.service_path.onchange = () => renderConnection(meState?.config || {}, meState?.accounts || [])
-$('[data-choose-ea]').onclick = () => {
-  if (meState?.accounts?.length && !meState.accounts.some(a => a.ea_allowed)) {
-    addingAccount = true
-    showEnrollment(true)
-  }
-  $('#verifyAccountForm').elements.service_path.value = 'mt5_vps_ea'
-  renderConnection(meState?.config || {}, meState?.accounts || [])
-}
 $('#copyStrategyBtn').onclick = () => {
   if (!meState?.config?.copyEnrollmentOpen) return
+  planEntry('', 'sign_in')
   if (meState?.accounts?.length && !meState.config.copyStrategyUrl) {
     addingAccount = true
     showEnrollment(true)
@@ -669,7 +774,10 @@ function openRegistration(path) {
 $('#demoEntry').onclick = $('#demoOpen').onclick = () => openRegistration('exness_demo')
 $('#heroRegister').onclick = () => openRegistration('mt5_vps_ea')
 $('#partnerOpen').onclick = () => openRegistration($('#verifyAccountForm').elements.service_path.value)
-$('#registeredLink').onclick = () => $('#access').close()
+$('#registeredLink').onclick = () => {
+  planEntry($('#handoffPath').value === 'exness_demo' ? '' : 'ea', 'sign_in')
+  $('#access').close()
+}
 $('#masterTrend').onclick = () => {
   activeFeed = 'master'
   renderFeed()
@@ -678,7 +786,11 @@ $('a[href="#trialTitle"]').onclick = () => { $('#trialDetails').open = true }
 $('#handoff').onsubmit = () => {
   $('#access').close()
   // Only live applicants need to return to the portal to link MT5.
-  if ($('#handoffPath').value !== 'exness_demo') location.hash = 'portal'
+  if ($('#handoffPath').value !== 'exness_demo') {
+    planEntry('ea', 'sign_in')
+    location.hash = 'portal'
+    if (meState?.authenticated) goToPanel(memberPanel())
+  }
 }
 
 $('#downloadEaForm').onsubmit = async e => {
@@ -752,6 +864,7 @@ $('#otpRequestForm').onsubmit = async (e) => {
       body: JSON.stringify({
         email,
         intent: entryMode,
+        goal,
         utm_source: referralSource,
         terms_accepted: f.get('terms') === 'on',
         newsletter_opt_in: f.get('newsletter') === 'on',
@@ -801,7 +914,7 @@ $('#otpVerifyForm').onsubmit = async (e) => {
       $('#otpRequestForm').reset()
       $('#otpVerifyMsg').textContent = ''
       await loadMe()
-      if (meState?.authenticated) $('#portal').scrollIntoView?.({ block: 'start' })
+      if (meState?.authenticated && location.hash === '#portal') goToPanel(memberPanel())
     } else if (d.error === 'member_missing') {
       waitingForEmail = false
       $('#otpVerifyBtn').disabled = false
@@ -882,15 +995,24 @@ $('#eraseBtn').onclick = async () => {
 
 // Initial sizing changes as scores and locale arrive above the portal.
 // Realign a sign-in link once, unless the visitor has started interacting.
-const portalLink = location.hash === '#portal' || location.hash === '#myTrial'
+const panelAnchors = ['#portal', '#myTrial', '#accountsList', '#linkStep', '#vps-list']
+const initialAnchor = location.hash
+const portalLink = panelAnchors.includes(initialAnchor)
+const landingLink = ['#standings','#systems','#highlights','#live-feed','#capitalSimulator','#ea-guide','#register-exness','#cent-table','#faq','#arena-ea','#exness-copy'].includes(initialAnchor)
+if (initialAnchor === '#ea-guide') $('.eaGuide').open = true
 const anchorGuard = new window.AbortController()
 if (location.hash === '#trialTitle' || location.hash === '#trial') $('#trialDetails').open = true
-if (portalLink) {
+if (portalLink || landingLink) {
   for (const event of ['pointerdown', 'wheel', 'keydown', 'touchstart']) {
     document.addEventListener(event, () => anchorGuard.abort(), { once:true, passive:true, signal:anchorGuard.signal })
   }
 }
 const languageReady = startLanguage(() => {
+  const prefix = currentLang() === 'th' ? '/th/' : '/'
+  for (const link of $$('[data-rules]')) link.href = prefix + 'methodology'
+  $('[data-replay]').href = prefix + 'replay'
+  const date = new Intl.DateTimeFormat(currentLang(), { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC', calendar: 'gregory' })
+  for (const time of $$('.clipDate time')) time.textContent = date.format(new Date(time.dateTime))
   renderStandings()
   renderMaster()
   renderFeed()
@@ -898,11 +1020,20 @@ const languageReady = startLanguage(() => {
 })
 
 Promise.allSettled([languageReady, loadScores(), loadTelemetry(), loadMe()]).then(() => {
-  if (portalLink && !anchorGuard.signal.aborted && ['#portal','#myTrial'].includes(location.hash)) {
-    const target = location.hash === '#myTrial' && meState?.authenticated ? '#myTrial' : '#portal'
+  if (portalLink && !anchorGuard.signal.aborted && panelAnchors.includes(location.hash)) {
+    const target = meState?.authenticated && !$(location.hash).hidden ? location.hash : '#portal'
     $(target).scrollIntoView?.({ block: 'start', behavior: 'instant' })
+  }
+  if (landingLink && !anchorGuard.signal.aborted && initialAnchor === location.hash && !$(initialAnchor).hidden) {
+    $(initialAnchor).scrollIntoView({ block: 'start', behavior: 'instant' })
   }
   anchorGuard.abort()
 })
 setInterval(loadScores, 30000)
 setInterval(loadTelemetry, 20000)
+
+setInterval(() => {
+  if (document.hidden) return
+  if (readyScores(scores)) $('#health').textContent = feedTime(scores.stamp, true)
+  if (liveResult(telData)) $('#masterStatus').textContent = feedTime(lastMasterTime, true)
+}, 10000)

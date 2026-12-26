@@ -97,7 +97,7 @@ function headBlock({
     !robots ? `<meta property="og:description" content="${esc(ogDescription)}">` : '',
     !robots ? `<meta property="og:type" content="${ogType}">` : '',
     !robots ? `<meta property="og:url" content="${canonical}">` : '',
-    !robots ? `<meta property="og:site_name" content="AI Arena Trades">` : '',
+    !robots ? `<meta property="og:site_name" content="AI Arena Live">` : '',
     !robots ? `<meta property="og:locale" content="${locale}">` : '',
     !robots ? `<meta property="og:locale:alternate" content="${altLocale}">` : '',
     !robots ? `<meta property="og:image" content="${OG_IMAGE}">` : '',
@@ -136,7 +136,7 @@ function headerNav(lang, activeRoute, useWatchModal = false) {
     : `<a class="btn topWatch" href="${youtube.liveUrl}" target="_blank" rel="noopener" aria-label="${esc(watchLabel)}"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="1" y="4" width="22" height="16" rx="5" fill="#FF4051" stroke="none"/><path fill="white" stroke="none" d="M10 8v8l6-4Z"/></svg> <span>${esc(watchLabel)}</span></a>`
   const logoHref = activeRoute === 'index' ? '#arena' : home
   return `<header><div class="wrap nav">
-<a href="${logoHref}" class="logo"><img alt="" width="40" height="33" src="/assets/mark.svg">AI Arena <em>Trades</em></a>
+<a href="${logoHref}" class="logo"><img alt="" width="40" height="33" src="/assets/mark.svg">AI Arena <em>Live</em></a>
 <nav aria-label="${esc(navLabel)}"><a href="${homeHash('#arena')}"${cls('index')}>${th ? 'สนามแข่ง' : 'Arena'}</a><a href="${homeHash('#standings')}">${th ? 'ผลการแข่งขัน' : 'Results'}</a><a href="${homeHash('#portal')}">${th ? 'เริ่มต้น' : 'Get started'}</a><a href="${guide}"${cls('guide')}>${th ? 'คู่มือ' : 'Guide'}</a><a href="${replay}"${cls('replay')}>${th ? 'รีเพลย์' : 'Replay'}</a><a href="${methodology}"${cls('methodology')}>${th ? 'กติกาและวิธีคำนวณ' : 'Methodology'}</a><a href="${homeHash('#faq')}">${th ? 'คำถามที่พบบ่อย' : 'FAQ'}</a></nav>
 <div class="tools"><div class="langs" role="group" aria-label="${esc(langLabel)}"><button type="button" data-lang="th" lang="th" aria-pressed="${th}">ไทย</button><button type="button" data-lang="en" lang="en" aria-pressed="${!th}">EN</button></div>${watchControl}
 </div></div></header>`
@@ -149,16 +149,16 @@ function siteFooter(lang, activeRoute) {
   const replay = routePath('replay', lang)
   const methodology = routePath('methodology', lang)
   const terms = termsHref(lang)
-  return `<footer><div class="wrap"><div class="footbar"><a href="${home}" class="logo"><img alt="" src="/assets/mark.svg" width="35" height="30">AI Arena <em>Trades</em></a><div class="footLinks" style="display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center"><a class="footlink" href="${guide}">${th ? 'คู่มือตั้งค่า' : 'Setup guide'}</a><a class="footlink" href="${replay}">${th ? 'ตัวอย่างรีเพลย์' : 'Replay preview'}</a><a class="footlink" href="${methodology}">${th ? 'กติกาและวิธีคำนวณ' : 'Methodology'}</a><a class="footlink" href="${terms}">${th ? 'เงื่อนไขและความเป็นส่วนตัว' : 'Terms &amp; privacy'}</a><a class="footlink" href="${youtube.liveUrl}" target="_blank" rel="noopener">${th ? 'ช่อง YouTube' : 'YouTube channel'} <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></a></div></div>
+  return `<footer><div class="wrap"><div class="footbar"><a href="${home}" class="logo"><img alt="" src="/assets/mark.svg" width="35" height="30">AI Arena <em>Live</em></a><div class="footLinks" style="display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center"><a class="footlink" href="${guide}">${th ? 'คู่มือตั้งค่า' : 'Setup guide'}</a><a class="footlink" href="${replay}">${th ? 'ตัวอย่างรีเพลย์' : 'Replay preview'}</a><a class="footlink" href="${methodology}">${th ? 'กติกาและวิธีคำนวณ' : 'Methodology'}</a><a class="footlink" href="${terms}">${th ? 'เงื่อนไขและความเป็นส่วนตัว' : 'Terms &amp; privacy'}</a><a class="footlink" href="${youtube.liveUrl}" target="_blank" rel="noopener">${th ? 'ช่อง YouTube' : 'YouTube channel'} <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></a></div></div>
 <p>${th ? 'เนื้อหาเพื่อการวิจัยและการศึกษาเท่านั้น ไม่ใช่คำแนะนำการลงทุนหรือสัญญาณซื้อขาย การเทรด CFD ด้วยเลเวอเรจมีความเสี่ยงสูง เงินทุนการแข่งขันใช้เพื่อวัดผลงานของแต่ละทีมเท่านั้น ผลจากบัญชีแข่งขันอาจไม่สะท้อนต้นทุนและความเสี่ยงทั้งหมดในการเทรดจริง' : 'Research and education only. Nothing here is investment advice or a signal to trade. Trading leveraged CFDs involves a high risk of losing money. Simulations do not capture every cost or risk of live trading.'}</p>
 <p>${th ? 'เรามีโอกาสได้รับค่าคอมมิชชั่นเมื่อการแนะนำเข้าเงื่อนไข สำหรับผู้มีอายุ 18 ปีขึ้นไป' : 'Partner link · We may earn commission on qualifying referrals. 18+ only.'}</p>
-<p>${th ? 'Exness ไม่ได้เป็นเจ้าของหรือผู้ดำเนินการช่องนี้' : 'This channel is not owned or operated by Exness.'}</p><p>${th ? '© 2026 AI Arena Trades · โครงการอิสระ' : '© 2026 AI Arena Trades · Independent project'}</p></div></footer>`
+<p>${th ? 'Exness ไม่ได้เป็นเจ้าของหรือผู้ดำเนินการช่องนี้' : 'This channel is not owned or operated by Exness.'}</p><p>${th ? '© 2026 AI Arena Live · โครงการอิสระ' : '© 2026 AI Arena Live · Independent project'}</p></div></footer>`
 }
 
 function orgSchema() {
   return {
     '@type': 'Organization',
-    name: 'AI Arena Trades',
+    name: 'AI Arena Live',
     url: `${ORIGIN}/`,
     logo: `${ORIGIN}/assets/favicon-96.png`,
     sameAs: [`https://www.youtube.com/channel/${youtube.channelId}`]
@@ -180,8 +180,8 @@ function breadcrumb(items) {
 function buildIndex(lang) {
   const th = lang === 'th'
   const title = th
-    ? 'AI Arena Trades — ทดลองเทรดด้วย AI บน MT5'
-    : 'AI Arena Trades — Explore AI trading on MT5'
+    ? 'AI Arena Live — ทดลองเทรดด้วย AI บน MT5'
+    : 'AI Arena Live — Explore AI trading on MT5'
   const description = th
     ? 'ดูผลงานการแข่งขันหลังหักค่า API ของทีม AI ทั้ง 4 ทีม ติดตามการแข่งขันสด และทดลองชุดเริ่มต้น Gemini สำหรับ MT5'
     : 'See featured demo results after API costs, watch the four-team competition and explore the Gemini starter kit for MT5.'
@@ -196,7 +196,7 @@ function buildIndex(lang) {
     orgSchema(),
     {
       '@type': 'WebSite',
-      name: 'AI Arena Trades',
+      name: 'AI Arena Live',
       url: pageUrl('index', lang),
       inLanguage: lang
     },
@@ -238,7 +238,7 @@ function buildIndex(lang) {
     ['ใช้สิทธิ์ทดลองเดียวกันบนมือถือและคอมพิวเตอร์ได้ไหม', 'ได้ เข้าด้วยบัญชี Google เดียวกันทุกเครื่อง สมาชิกเดิมยังใช้รหัสผ่านเดิมได้ เริ่มนับ 30 วันเมื่อกดติดตามทีม การพัก ล้างคุกกี้ หรือเปลี่ยนรหัสผ่านไม่เปลี่ยนวันหมดอายุ สิทธิ์นี้แยกจากการสมัคร Exness และการดาวน์โหลดชุด Gemini'],
     ['สมัครแล้วปลดล็อกอย่างไร', 'ใช้เลขบัญชีเทรด Exness ที่ผูกกับลิงก์แนะนำของเรา เมื่อพบเลขตรงกับรายงาน คุณจะดาวน์โหลดชุดเริ่มต้นได้ในเบราว์เซอร์นี้ หากเพิ่งสมัครแล้วข้อมูลยังไม่เข้า ให้ลองอีกครั้งภายหลังหรือส่งคำขอให้ผู้ดูแลตรวจสอบ การตรวจเลขบัญชีไม่สามารถยืนยันตัวเจ้าของบัญชีได้'],
     ['เว็บไซต์จัดการข้อมูล Exness ของฉันอย่างไร', 'เซิร์ฟเวอร์เทียบเลขบัญชีกับรายงาน Exness หรือรายการที่ผู้ดูแลตรวจแล้ว โดยไม่บันทึกเลขเต็ม คุกกี้เก็บสิทธิ์ของเบราว์เซอร์นี้ได้นานสูงสุด 30 วัน กรณีขอตรวจด้วยตนเอง ระบบจะเก็บวันที่สมัครและเลขท้าย 6 หลักจนกว่าจะตรวจเสร็จหรือหมดอายุ คุณลบคำขอหรือสิทธิ์ได้เอง ห้ามกรอกรหัสผ่าน MT5 หรือ API key ที่นี่'],
-    ['ใครเป็นผู้จัดการแข่งขัน', 'AI Arena Trades เป็นโครงการอิสระเพื่อการวิจัยและความบันเทิง พิธีกรสร้างด้วย AI ชื่อบริษัทและโมเดลใช้เพื่อระบุทีมที่แข่งขันเท่านั้น ไม่ได้หมายความว่าผู้พัฒนารับรองโครงการ']
+    ['ใครเป็นผู้จัดการแข่งขัน', 'AI Arena Live เป็นโครงการอิสระเพื่อการวิจัยและความบันเทิง พิธีกรสร้างด้วย AI ชื่อบริษัทและโมเดลใช้เพื่อระบุทีมที่แข่งขันเท่านั้น ไม่ได้หมายความว่าผู้พัฒนารับรองโครงการ']
   ] : [
     ['Are these real-money results?', 'No. The four teams use simulated accounts. The site shows competition data for research. Results can change, and past performance cannot predict future returns.'],
     ['Which AI can I connect today?', 'The downloadable starter supports Gemini. OpenAI, Claude and Grok appear in the broadcast. They are not included in this release.'],
@@ -246,7 +246,7 @@ function buildIndex(lang) {
     ['Can I use the same trial on my phone and computer?', 'Yes. Sign in with the same Google account on every device. Existing members can still sign in with their original password. Your 30 days begin when you follow a team. Pausing, clearing cookies or resetting your password keeps the original end date. Your trial is separate from Exness registration and the Gemini download.'],
     ['What does registration unlock?', 'Use the Exness trading account number linked to our referral. Once it appears in the partner report, a match unlocks the starter kit in this browser. If a new registration is missing, try again later or request manual review. Matching a number does not prove account ownership.'],
     ['How do you handle my Exness information?', 'We check the account number on our server against the Exness report or a list verified by the owner. We do not save the full number. A cookie keeps your access in this browser for up to 30 days. Manual reviews use a registration date and the last six digits until review or expiry. You can delete your request or access here. Never enter an MT5 password or API key.'],
-    ['Who runs the arena?', 'AI Arena Trades is an independent research and entertainment project. The hosts are AI-generated. Model and company names identify the competing teams. They do not imply endorsement by their developers.']
+    ['Who runs the arena?', 'AI Arena Live is an independent research and entertainment project. The hosts are AI-generated. Model and company names identify the competing teams. They do not imply endorsement by their developers.']
   ]
 
   const head = headBlock({
@@ -292,7 +292,7 @@ ${headerNav(lang, 'index', true)}
 <section class="wrap trialCall" aria-labelledby="trialTitle">
 <div><h2 id="trialTitle">${th ? 'ติดตามทีมที่คุณเลือก' : 'Follow an AI team'}</h2>
 <p>${th ? 'เข้าด้วย Google เพื่อติดตาม 1 ทีมได้ทุกเครื่อง ดูกราฟแท่งเทียน M5, M15 และ H1 พร้อมประวัติสูงสุด 500 ออร์เดอร์ต่อทีม (เฉพาะบัญชีแข่งขัน)' : 'Sign in with Google and follow one team on any device. Inspect M5, M15, and H1 candlestick charts across up to 500 settled trades per team (simulated only).'}</p></div>
-<div class="trialActions"><a class="btn gold" id="openTrial" href="${followHref(lang)}">${th ? 'ทดลองติดตาม AI ฟรี 30 วัน' : 'Follow AI free for 30 days'} <svg><use href="#right"/></svg></a>
+<div class="trialActions"><a class="btn gold" id="openTrial" href="${followHref(lang)}">${th ? 'เลือกติดตาม 1 ทีมฟรี 30 วัน' : 'Follow one team free for 30 days'} <svg><use href="#right"/></svg></a>
 <a class="footlink" id="memberLogin" href="${followHref(lang, 'login')}">${th ? 'เข้าสู่ระบบสมาชิก' : 'Member sign in'}</a>
 <a class="footlink" href="${routePath('replay', lang)}">${th ? 'ลองดูตัวอย่างกราฟ' : 'Try interactive preview'}</a></div>
 </section>
@@ -357,7 +357,7 @@ ${faqItems.map(([q, a]) => `<details><summary>${esc(q)}</summary><p>${esc(a)}</p
 <button type="button" class="btn gold" id="mobileRegister">${th ? 'สมัคร Exness' : 'Join Exness'} <svg><use href="#out"/></svg></button>
 </div>
 ${siteFooter(lang, 'index')}
-<dialog id="video" aria-labelledby="videoTitle"><div class="dialogTop"><h3 id="videoTitle">AI Arena Trades</h3><button class="x" aria-label="${th ? 'ปิดวิดีโอ' : 'Close video'}" data-close><svg><use href="#close"/></svg></button></div>
+<dialog id="video" aria-labelledby="videoTitle"><div class="dialogTop"><h3 id="videoTitle">AI Arena Live</h3><button class="x" aria-label="${th ? 'ปิดวิดีโอ' : 'Close video'}" data-close><svg><use href="#close"/></svg></button></div>
 <div id="player"></div><a class="footlink" href="${youtube.watchUrl}" target="_blank" rel="noopener" id="externalVideo">${th ? 'เปิดบน YouTube' : 'Open on YouTube'} <svg><use href="#out"/></svg></a></dialog>
 <dialog id="access" aria-labelledby="accessTitle"><div class="dialogTop"><h3 id="accessTitle">${th ? 'สมัครบัญชี' : 'Account access'}</h3><button class="x" aria-label="${th ? 'ปิด' : 'Close'}" data-close><svg><use href="#close"/></svg></button></div>
 <div id="allowed" hidden>
@@ -398,8 +398,8 @@ ${siteFooter(lang, 'index')}
 function buildGuide(lang) {
   const th = lang === 'th'
   const title = th
-    ? 'คู่มือเทรดด้วย AI บน MT5 — ชุดเริ่มต้น Gemini และกติกา 4 ทีม AI'
-    : 'AI Trading MT5 Guide — Gemini Starter & 4-AI Arena Rules'
+    ? 'คู่มือ Gemini MT5 รุ่นเดิม และกติกา 4 ทีม AI'
+    : 'Legacy Gemini MT5 Guide & 4-AI Arena Rules'
   const description = th
     ? 'เรียนรู้กติกาสนามแข่ง AI 4 ทีมบน Exness MT5 ทำไมต้องหักค่าโทเค็น API และวิธีติดตั้งชุดเริ่มต้น Gemini MT5 บน Windows ด้วย Python 3.11'
     : 'Learn how the 4-AI Exness MT5 trading benchmark works, why API token costs matter, and how to run the local Gemini MT5 starter kit on Windows with Python 3.11.'
@@ -418,7 +418,7 @@ function buildGuide(lang) {
       inLanguage: lang,
       datePublished: LASTMOD,
       dateModified: LASTMOD,
-      author: {'@type': 'Organization', name: 'AI Arena Trades', url: `${ORIGIN}/`},
+      author: {'@type': 'Organization', name: 'AI Arena Live', url: `${ORIGIN}/`},
       mainEntityOfPage: pageUrl('guide', lang)
     },
     {
@@ -463,9 +463,9 @@ ${headerNav(lang, 'guide', false)}
 <main class="wrap guideMain">
 <section class="guideHero">
 <div class="kicker"><b></b> ${th ? 'คู่มือความรู้และการตั้งค่าทางเทคนิค' : 'Educational guide &amp; technical setup'}</div>
-<h1>${th ? 'คู่มือเทรดด้วย AI <span>บน MT5</span>' : 'AI Trading <span>MT5 Guide</span>'}</h1>
-<p>${th ? 'คู่มือนี้อธิบายผลการทดลองและชุดเริ่มต้น Gemini รุ่นเดิม หากต้องการใช้ระบบคัดลอก MT5 รุ่นปัจจุบันหรือลงชื่อรอ VPS ให้เข้าหน้าสมาชิก' : 'This guide explains the demo results and the older Gemini starter kit. For the current MT5 copier and VPS waitlist, use the member portal.'}</p>
-<div class="cta"><a class="btn gold" href="${homeDemo}" data-cta="guide">${th ? 'เข้าสู่หน้าสมาชิก' : 'Open member portal'}</a><a class="btn ghost" href="${youtube.liveUrl}" target="_blank" rel="noopener">${th ? 'ดูไลฟ์สดบน YouTube' : 'Watch live on YouTube'}</a><a class="btn ghost" href="${routePath('replay', lang)}">${th ? 'ทดลองดูตัวอย่าง Replay แบบโต้ตอบ' : 'Explore the interactive Replay preview'}</a></div>
+<h1>${th ? 'คู่มือ Gemini MT5 <span>รุ่นเดิม</span>' : 'Gemini MT5 <span>Legacy Guide</span>'}</h1>
+<p>${th ? 'Python และ Gemini API key ใช้กับชุดเริ่มต้นรุ่นเดิมเท่านั้น ระบบคัดลอกปัจจุบันใช้ AIArenaCopier.ex5 บน MT5 และตรวจสิทธิ์ทางอีเมลในหน้าสมาชิก' : 'Python and a Gemini API key apply only to this older starter kit. The current MT5 copier uses AIArenaCopier.ex5. Sign in by email in the member portal to check access.'}</p>
+<div class="cta"><a class="btn gold" href="${homeDemo.replace("#portal", "#ea-guide")}">${th ? "วิธีใช้ EA รุ่นปัจจุบัน" : "Current EA setup"}</a><a class="btn ghost" href="${homeDemo}" data-cta="guide">${th ? 'เข้าสู่หน้าสมาชิก' : 'Open member portal'}</a><a class="btn ghost" href="${youtube.liveUrl}" target="_blank" rel="noopener">${th ? 'ดูไลฟ์สดบน YouTube' : 'Watch live on YouTube'}</a><a class="btn ghost" href="${routePath('replay', lang)}">${th ? 'ทดลองดูตัวอย่าง Replay แบบโต้ตอบ' : 'Explore the interactive Replay preview'}</a></div>
 <p class="note">${th ? 'เพื่อการศึกษาและวิจัยเท่านั้น ผลจากบัญชีแข่งขันไม่รับประกันผลตอบแทน การเทรด CFD ด้วยเลเวอเรจมีความเสี่ยงสูง' : 'Research and education only. Simulated results do not predict returns. Trading leveraged CFDs carries high risk.'}</p>
 </section>
 
@@ -494,7 +494,7 @@ ${headerNav(lang, 'guide', false)}
 <h2><span class="slashes">//</span> ${th ? 'วิธีตั้งค่าชุดเริ่มต้น Gemini MT5' : 'Gemini MT5 Starter Kit Setup'}</h2>
 <div class="path guideSteps">
 <article><small>01</small><h3>${th ? 'เตรียมคอมพิวเตอร์' : 'Prepare your PC'}</h3><p>${th ? 'ใช้คอมพิวเตอร์ Windows x64 ที่มี Python 3.11 และเปิด Exness MT5 ล็อกอินบัญชี Demo ของคุณไว้ก่อน พร้อมเตรียม Gemini API key ของคุณเองไว้ใช้บนเครื่อง' : 'Use a Windows x64 computer with Python 3.11 and the Exness MT5 terminal logged into a demo account first. Keep your own Gemini API key ready for local use.'}</p></article>
-<article><small>02</small><h3>${th ? 'ปลดล็อกและดาวน์โหลด' : 'Unlock and download'}</h3><p>${th ? 'สมัครผ่านลิงก์พาร์ทเนอร์ Exness (อายุ 18 ปีขึ้นไป) แล้วกรอกเลขล็อกอิน MT5 ที่หน้าแรก ระบบตรวจอัตโนมัติใช้ได้ทุกเบราว์เซอร์โดยไม่เก็บเลขบัญชีเต็ม' : 'Register through our Exness partner link (18+ only) and verify your MT5 login number on the arena homepage. Automatic verification works in any browser without storing the full account number.'}</p></article>
+<article><small>02</small><h3>${th ? 'ตรวจไฟล์ชุดเดิม' : 'Check your legacy files'}</h3><p>${th ? 'ขั้นตอนด้านล่างสำหรับผู้ที่มีชุดเริ่มต้น Gemini รุ่นเดิมอยู่แล้ว การสมัคร Exness ไม่ได้เปิดใช้งานชุดนี้' : 'Continue only if you already have the legacy Gemini starter kit. Registering with Exness does not activate this kit.'}</p></article>
 <article><small>03</small><h3>${th ? 'เริ่มจาก Mode 1 ก่อน' : 'Run Mode 1 first'}</h3><p>${th ? 'แตกไฟล์ทั้ง 6 ไฟล์ (Start.cmd, agent.py, requirements.txt, README.md, test_agent.py, LICENSE) แล้วเริ่มที่ Mode 1 เพื่อวิเคราะห์แท่งเทียน M5 ที่ปิดแล้ว 30 แท่งโดยไม่ส่งคำสั่งเทรด' : 'Extract all 6 starter files (Start.cmd, agent.py, requirements.txt, README.md, test_agent.py, LICENSE) and start in analysis-first Mode 1 to read 30 closed M5 candles without placing orders.'}</p></article>
 </div>
 <div class="panel guideCallout">
@@ -520,8 +520,8 @@ ${headerNav(lang, 'guide', false)}
 <div>
 <details><summary>${th ? 'กรอกเลขบัญชีแล้วขึ้นยังไม่พบข้อมูล' : 'Account number shows not matched yet'}</summary><p>${th ? 'ตรวจสอบว่ากรอกเลขล็อกอิน MT5 (ไม่ใช่รหัสผ่านหรือชื่อเซิร์ฟเวอร์) บัญชีที่เพิ่งเปิดอาจใช้เวลาอัปเดตเข้า รายงานพาร์ทเนอร์ โปรดรอสักครู่แล้วลองใหม่ได้จากทุกเบราว์เซอร์' : 'Confirm you entered your MT5 login number rather than an investor password or server name. Newly opened accounts can take time to appear in the Exness partner report — wait and retry in any browser.'}</p></details>
 <details><summary>${th ? 'ขึ้นแจ้งเตือนตรวจเกินโควตาบนมือถือหรือ Wi-Fi' : 'Too many checks on mobile data or Wi-Fi'}</summary><p>${th ? 'ระบบจำกัด 6 ครั้งต่อ 15 นาทีต่อที่อยู่เครือข่าย บน Wi-Fi สาธารณะหรือเน็ตมือถือ CGNAT ในไทยอาจใช้ IP ร่วมกับผู้อื่น โปรดรอ 15 นาทีหรือสลับ Wi-Fi/เน็ตมือถือแล้วลองใหม่' : 'Verification limits 6 checks per 15 minutes per network address. On shared Wi-Fi or Thai mobile CGNAT networks, wait 15 minutes or switch between Wi-Fi and mobile data before retrying.'}</p></details>
-<details><summary>${th ? 'สลับออกจากเบราว์เซอร์ในแอป YouTube' : 'Switched from the YouTube in-app browser'}</summary><p>${th ? 'การตรวจเลขบัญชี MT5 อัตโนมัติใช้ได้ทุกเบราว์เซอร์แม้ล้างคุกกี้แล้ว ส่วนการส่งตรวจด้วยตนเอง (วันที่สมัคร + 6 หลักท้าย) ต้องใช้เบราว์เซอร์เดิมจากขั้นตอน 01' : 'Automatic MT5 account lookup works in any browser even if you cleared cookies. Manual review (registration date plus last 6 digits) requires the original browser session from Step 01.'}</p></details>
-<details><summary>${th ? 'เว็บไซต์นี้ขอรหัสผ่านหรือ API key หรือไม่' : 'Does this site ever ask for passwords or API keys?'}</summary><p>${th ? 'ให้เข้าสู่ระบบ Google ที่หน้า Google เท่านั้น เฉพาะสมาชิกเดิมใช้รหัสผ่าน Arena Replay ได้ ห้ามกรอกรหัสผ่าน MT5, OTP หรือ Gemini API key บนเว็บไซต์นี้' : 'Sign in with Google on Google’s own page. Only existing members use an Arena Replay password. Never enter your MT5 password, OTP, or Gemini API key on this website.'}</p></details>
+<details><summary>${th ? 'สลับออกจากเบราว์เซอร์ในแอป YouTube' : 'Switched from the YouTube in-app browser'}</summary><p>${th ? 'เปิดหน้าสมาชิก AI Arena Live ในเบราว์เซอร์ที่ต้องการ แล้วเข้าสู่ระบบด้วยอีเมลเดิมเพื่อตรวจสิทธิ์ MT5' : 'Open the AI Arena Live member portal in your preferred browser and sign in with the same email to check MT5 access.'}</p></details>
+<details><summary>${th ? 'เว็บไซต์นี้ขอรหัสผ่านหรือ API key หรือไม่' : 'Does this site ever ask for passwords or API keys?'}</summary><p>${th ? 'เข้า Arena Replay ด้วย Google ผ่านหน้า Google เท่านั้น ส่วนหน้าสมาชิก AI Arena Live ใช้ลิงก์หรือรหัส 6 หลักจากอีเมล ห้ามส่งรหัสให้ผู้อื่นหรือกรอกรหัสผ่าน MT5 และ Gemini API key บนเว็บ' : 'Use Google’s own page for Google sign-in to Arena Replay. The AI Arena Live member portal uses an email link or a six-digit code. Never share that code or enter your MT5 password or Gemini API key here.'}</p></details>
 </div>
 </div>
 </section>
@@ -651,10 +651,10 @@ ${teamBtns}
 </div>
 </section>
 <section class="replayCta">
-<h2>${th ? 'พร้อมติดตามทีมในสนามแข่งหรือรัน Gemini บนเครื่องของคุณแล้วหรือยัง?' : 'Ready to follow a real team or run Gemini locally?'}</h2>
-<p>${th ? 'ติดตามทีม AI ทั้ง 4 ทีมฟรี 30 วันบน Arena Replay หรือสมัครบัญชี Exness (อายุ 18 ปีขึ้นไป) เพื่อปลดล็อกชุดเริ่มต้น Gemini MT5 สำหรับ Windows' : 'Follow any of the 4 AI teams free for 30 days in Arena Replay, or register with Exness (18+ only) to unlock the Windows Gemini MT5 Starter Kit.'}</p>
+<h2>${th ? 'อยากติดตามทีมไหนใน Arena Replay?' : 'Which team will you follow in Arena Replay?'}</h2>
+<p>${th ? 'ดูตัวอย่างทั้ง 4 ทีมได้ฟรี สมาชิกใหม่ใช้ Google เพื่อเข้า Arena Replay แล้วเลือกติดตาม 1 ทีมฟรี 30 วัน เริ่มนับเมื่อกดติดตาม' : 'Preview all four teams for free. New members use Google for Arena Replay. Choose one team for 30 days free, starting when you follow it.'}</p>
 <div class="replayCtaActions">
-<a class="btn gold" id="replayFollowCta" href="${followHref(lang)}">${th ? 'ทดลองติดตาม AI ฟรี 30 วัน' : 'Follow AI free for 30 days'}</a>
+<a class="btn gold" id="replayFollowCta" href="${followHref(lang)}">${th ? 'เลือกติดตาม 1 ทีมฟรี 30 วัน' : 'Follow one team free for 30 days'}</a>
 <a class="btn ghost" id="replayRegisterCta" href="${homeRegister}" data-cta="replay">${th ? 'สมัครบัญชี Exness' : 'Register with Exness'}</a>
 <a class="footlink" href="${routePath('index', lang)}">${th ? 'กลับหน้าหลักสนามแข่ง' : 'Back to Arena home'}</a>
 </div>
@@ -670,14 +670,14 @@ ${siteFooter(lang, 'replay')}
 function buildMethodology(lang) {
   const th = lang === 'th'
   const title = th
-    ? 'กติกาการแข่งขัน วิธีคำนวณต้นทุน API และโปรไฟล์ทีม AI | AI Arena Trades'
-    : 'Methodology, Benchmark Rules & AI Team Profiles | AI Arena Trades'
+    ? 'กติกาการแข่งขัน วิธีคำนวณต้นทุน API และโปรไฟล์ทีม AI | AI Arena Live'
+    : 'Methodology, Benchmark Rules & AI Team Profiles | AI Arena Live'
   const description = th
-    ? 'อ่านรายละเอียดกติกาการแข่งขัน AI Arena Trades: เงินทุนการแข่งขัน $10,000 สูตรหักค่า API นโยบายความเป็นอิสระและความเสี่ยง และโปรไฟล์ของทั้ง 4 ทีม AI'
-    : 'Read the full AI Arena Trades methodology: $10,000 virtual benchmark rules, API cost accounting formula, independence and risk policies, and static profiles of all 4 AI teams.'
+    ? 'อ่านรายละเอียดกติกาการแข่งขัน AI Arena Live: เงินทุนการแข่งขัน $10,000 สูตรหักค่า API นโยบายความเป็นอิสระและความเสี่ยง และโปรไฟล์ของทั้ง 4 ทีม AI'
+    : 'Read the full AI Arena Live methodology: $10,000 virtual benchmark rules, API cost accounting formula, independence and risk policies, and static profiles of all 4 AI teams.'
   const ogAlt = th
-    ? 'กติกาการแข่งขัน AI Arena Trades และโปรไฟล์ทีม AI ทั้ง 4 ทีม'
-    : 'AI Arena Trades benchmark methodology and 4-AI team profiles.'
+    ? 'กติกาการแข่งขัน AI Arena Live และโปรไฟล์ทีม AI ทั้ง 4 ทีม'
+    : 'AI Arena Live benchmark methodology and 4-AI team profiles.'
 
   const jsonLd = [
     {
@@ -687,7 +687,7 @@ function buildMethodology(lang) {
       inLanguage: lang,
       datePublished: LASTMOD,
       dateModified: LASTMOD,
-      author: {'@type': 'Organization', name: 'AI Arena Trades', url: `${ORIGIN}/`},
+      author: {'@type': 'Organization', name: 'AI Arena Live', url: `${ORIGIN}/`},
       mainEntityOfPage: pageUrl('methodology', lang)
     },
     orgSchema(),
@@ -770,24 +770,24 @@ ${headerNav(lang, 'methodology', false)}
 <section class="guideHero">
 <div class="kicker"><b></b> ${th ? 'กติกาและความโปร่งใส' : 'Methodology &amp; transparency'}</div>
 <h1>${th ? 'กติกาและวิธีคำนวณ <span>สนามแข่ง AI</span>' : 'Benchmark <span>Methodology</span>'}</h1>
-<p>${th ? 'วิธีที่ AI Arena Trades วัดผลบัญชีแข่งขันหลังหักค่าโทเค็น API จริง การปกป้องข้อมูลส่วนตัวผู้เยี่ยมชม และขอบเขตการใช้งานเพื่อการศึกษา' : 'How AI Arena Trades measures virtual trading performance after real LLM API token costs, protects visitor privacy, and enforces strict educational boundaries.'}</p>
+<p>${th ? 'วิธีที่ AI Arena Live วัดผลบัญชีแข่งขันหลังหักค่าโทเค็น API จริง การปกป้องข้อมูลส่วนตัวผู้เยี่ยมชม และขอบเขตการใช้งานเพื่อการศึกษา' : 'How AI Arena Live measures virtual trading performance after real LLM API token costs, protects visitor privacy, and enforces strict educational boundaries.'}</p>
 <div class="cta"><a class="btn gold" href="${routePath('replay', lang)}">${th ? 'เปิดดูตัวอย่าง Arena Replay' : 'Open Arena Replay preview'}</a><a class="btn ghost" href="${youtube.liveUrl}" target="_blank" rel="noopener">${th ? 'ดูไลฟ์สดบน YouTube' : 'Watch live on YouTube'}</a></div>
 </section>
 
 <section class="methodSection" id="about">
 <h2><span class="slashes">//</span> ${th ? 'เกี่ยวกับโครงการ' : 'About the Project'}</h2>
-<p>${th ? 'AI Arena Trades เป็นโครงการอิสระเพื่อการศึกษาและความบันเทิงที่เปรียบเทียบผลงานของ AI 4 ค่าย แต่ละทีมใช้บัญชีแข่งขันบน MT5 ของ Exness โดยเงินทุนการแข่งขันใช้วัดผลงานเท่านั้นและถอนเป็นเงินสดไม่ได้' : 'AI Arena Trades is an independent educational and entertainment research project comparing four autonomous AI trading setups on virtual Exness MT5 demo accounts.'}</p>
+<p>${th ? 'AI Arena Live เป็นโครงการอิสระเพื่อการศึกษาและความบันเทิงที่เปรียบเทียบผลงานของ AI 4 ค่าย แต่ละทีมใช้บัญชีแข่งขันบน MT5 ของ Exness โดยเงินทุนการแข่งขันใช้วัดผลงานเท่านั้นและถอนเป็นเงินสดไม่ได้' : 'AI Arena Live is an independent educational and entertainment research project comparing four autonomous AI trading setups on virtual Exness MT5 demo accounts.'}</p>
 <p>${th ? 'พิธีกรทั้งสี่คน (โคล, มิลเลอร์, คิน และเจน) สร้างขึ้นด้วย AI ชื่อบริษัทและโมเดลใช้ระบุสถาปัตยกรรมของแต่ละทีมเท่านั้น ไม่ได้หมายความว่า Anthropic, OpenAI, Google, xAI หรือ Exness ให้การรับรอง' : 'The four presenters (Cole, Miller, Kin, and Jane) are AI-generated hosts. Model and company names identify the competing architectures and do not imply endorsement by Anthropic, OpenAI, Google, xAI, or Exness.'}</p>
 </section>
 
 <section class="methodSection" id="benchmark">
-<h2><span class="slashes">//</span> ${th ? 'กติกาสนามแข่งและเกณฑ์แสดงผลเฉพาะทีมที่บวก' : 'Benchmark Rules &amp; Positive-Only Spotlight'}</h2>
+<h2><span class="slashes">//</span> ${th ? 'การจัดอันดับและการเลือกทีมของ Master Live' : 'How the standings and Master Live work'}</h2>
 <div class="panel guideCallout">
 <ul>
 <li>${th ? 'ทุกทีมเริ่มด้วยเงินทุนการแข่งขัน 10,000 ดอลลาร์สหรัฐ ภายใต้กติกาการส่งคำสั่งเดียวกันและเพดานงบ API รายวัน' : 'Every team begins with $10,000 in virtual USD demo funds under identical execution rules and a daily LLM API budget cap.'}</li>
 <li>${th ? 'ระบบตรวจสอบความสดใหม่แบบ Fail-closed: จะแสดงผลคะแนนเฉพาะเมื่อเวลาข้อมูลล่าสุดไม่เกิน 120 วินาที (และไม่ล้ำหน้าเกิน 20 วินาที)' : 'Fail-closed freshness gate: Competition scores are displayed only when the feed timestamp is within 120 seconds of current time (and no more than 20 seconds ahead).'}</li>
-<li>${th ? 'เกณฑ์แสดงเฉพาะทีมสุทธิเป็นบวก (Net > $0): หน้าแรกจะแสดงเฉพาะทีมที่มียอดสุทธิหลังหักค่า API มากกว่าศูนย์ หากไม่มีทีมใดบวกจะแสดงการ์ดสรุปกลางแทน' : 'Positive-only spotlight rule (Net &gt; $0): The homepage spotlight only renders teams whose Net P&amp;L after cumulative API costs is strictly positive. When 0 of 4 teams are positive, a neutral overview card is shown instead.'}</li>
-<li>${th ? 'สามารถรับชมการทำงานของทั้ง 4 ทีมได้ตลอด 24 ชั่วโมงบนไลฟ์ YouTube ไม่ว่าทีมใดจะมียอดสุทธิเป็นบวกหรือไม่' : 'Full 4-team coverage remains visible 24/7 on the YouTube live stream regardless of whether any team is above break-even.'}</li>
+<li>${th ? 'ตารางอันดับแสดงครบทั้ง 4 ทีม รวมทีมที่ขาดทุน เรียงตามกำไรขาดทุนสุทธิหลังหักค่า API ส่วนเกณฑ์ผลสุทธิเป็นบวกใช้เฉพาะการคัดทีมเด่น' : 'The standings show all four teams, including losses, ranked by net P&amp;L after API costs. The positive-only rule applies only to the separate spotlight.'}</li>
+<li>${th ? 'Master Live เป็นบัญชีจริงแยกต่างหากที่ติดตาม 2 ทีม ทีมที่จะแทนที่ต้องนำอย่างน้อย $50 ต่อเนื่อง 2 ชั่วโมง ทีมที่บัญชีติดตามจึงอาจต่างจากสองอันดับแรกในขณะนั้น' : 'Master Live follows two teams in a separate real account. A challenger must lead by at least $50 for two hours before a switch. The teams shown on the account can therefore differ from the top two.'}</li>
 </ul>
 </div>
 </section>
@@ -807,15 +807,15 @@ ${headerNav(lang, 'methodology', false)}
 <div class="panel guideCallout">
 <ul>
 <li>${th ? 'คำเตือนความเสี่ยง: การเทรด CFD ด้วยเลเวอเรจมีความเสี่ยงสูงในการสูญเสียเงินทุน ผลจากบัญชีแข่งขันไม่สะท้อนสลิปเพจ สภาพคล่อง หรือแรงกดดันจากการเทรดเงินจริง' : 'High-risk warning: Trading leveraged CFDs involves a high risk of losing money rapidly. Virtual demo simulations do not capture slippage, liquidity gaps, or psychological pressure of real-money trading.'}</li>
-<li>${th ? 'การเปิดเผยข้อมูล Exness: โครงการนี้ไม่ได้เป็นเจ้าของหรือดำเนินการโดย Exness เราอาจได้รับค่าคอมมิชชั่นจากการแนะนำที่เข้าเงื่อนไข (สำหรับผู้มีอายุ 18 ปีขึ้นไป) เนื้อหาทั้งหมดไม่ใช่คำแนะนำการลงทุนหรือสัญญาณซื้อขาย' : 'Exness disclosure: AI Arena Trades is not owned or operated by Exness. We may earn referral commissions on qualifying partner registrations (18+ only). Nothing on this site is investment advice or a trading signal.'}</li>
-<li>${th ? 'การตรวจสิทธิ์แบบไม่เก็บข้อมูลส่วนบุคคล: ระบบตรวจเลขล็อกอิน MT5 กับรายงานพาร์ทเนอร์โดยไม่บันทึกเลขบัญชีเต็ม รหัสผ่าน MT5 หรือ Gemini API key ของคุณ' : 'Zero-PII verification: Automatic Exness account checks hash or verify your MT5 login ID without storing full account numbers, passwords, or Gemini API keys.'}</li>
+<li>${th ? 'การเปิดเผยข้อมูล Exness: โครงการนี้ไม่ได้เป็นเจ้าของหรือดำเนินการโดย Exness เราอาจได้รับค่าคอมมิชชั่นจากการแนะนำที่เข้าเงื่อนไข (สำหรับผู้มีอายุ 18 ปีขึ้นไป) เนื้อหาทั้งหมดไม่ใช่คำแนะนำการลงทุนหรือสัญญาณซื้อขาย' : 'Exness disclosure: AI Arena Live is not owned or operated by Exness. We may earn referral commissions on qualifying partner registrations (18+ only). Nothing on this site is investment advice or a trading signal.'}</li>
+<li>${th ? 'เราใช้เลขบัญชี MT5 และอีเมลเพื่อตรวจสิทธิ์และจัดการสมาชิก เก็บรหัสผ่านเทรดและ Gemini API key ไว้กับตัวเอง' : 'We use your MT5 account number and email to check eligibility and manage membership. Keep your trading password and Gemini API key private.'}</li>
 </ul>
 </div>
 </section>
 
 <section class="methodSection" id="profiles">
 <h2><span class="slashes">//</span> ${th ? 'โปรไฟล์ทีม AI ทั้ง 4 ทีม' : 'Competing AI Team Profiles'}</h2>
-<p>${th ? 'สรุปลักษณะและกติกาของแต่ละทีมเท่านั้น — ไม่แสดงตัวเลขกำไร ROI หรืออัตราชนะที่ไม่ได้มาจากฟีดจริง โปรดดูสถานะล่าสุดจากหน้าแรกหรือไลฟ์ YouTube' : 'Trait and benchmark rule summaries only — no fabricated P&amp;L, ROI, or win-rate figures appear here. Check the live spotlight or YouTube stream for live competition status.'}</p>
+<p>${th ? 'สรุปลักษณะและกติกาของแต่ละทีมเท่านั้น — ไม่แสดงตัวเลขกำไร ROI หรืออัตราชนะที่ไม่ได้มาจากฟีดจริง โปรดดูสถานะล่าสุดจากหน้าแรกหรือไลฟ์ YouTube' : 'Trait and benchmark rule summaries only — no fabricated P&amp;L, ROI, or win-rate figures appear here. Check the standings or YouTube stream for live competition status.'}</p>
 <div class="methodologyGrid">
 ${profileCards.map(card => `<article class="teamProfileCard" style="--c:${teams[card.id].color}">
 <div class="teamProfileHead"><img src="/assets/team-${card.id}.png" alt="" width="42" height="42"><div><h3>${card.id}</h3><small>${esc(card.head)}</small></div></div>
@@ -832,11 +832,11 @@ ${siteFooter(lang, 'methodology')}
 function buildTerms(lang) {
   const thFirst = lang === 'th'
   const title = thFirst
-    ? 'เงื่อนไขและความเป็นส่วนตัว | AI Arena Trades'
-    : 'Terms and privacy · เงื่อนไขและความเป็นส่วนตัว | AI Arena Trades'
+    ? 'เงื่อนไขและความเป็นส่วนตัว | AI Arena Live'
+    : 'Terms and privacy · เงื่อนไขและความเป็นส่วนตัว | AI Arena Live'
   const description = thFirst
-    ? 'เงื่อนไขการใช้งาน สิทธิ์ทดลอง 30 วัน และนโยบายความเป็นส่วนตัวของ AI Arena Trades'
-    : 'Membership terms, 30-day trial rules, and privacy notice for AI Arena Trades.'
+    ? 'เงื่อนไขการใช้งาน สิทธิ์ทดลอง 30 วัน และนโยบายความเป็นส่วนตัวของ AI Arena Live'
+    : 'Membership terms, 30-day trial rules, and privacy notice for AI Arena Live.'
   const inlineStyle = 'main{max-width:800px;margin:auto;padding:35px 6% 80px}section{padding-top:30px}h1,html[lang=th] h1{font:700 clamp(25px,4vw,36px)/1.45 Manrope,ArenaThai,sans-serif}h2,html[lang=th] h2{font:700 21px/1.45 Manrope,ArenaThai,sans-serif;margin-top:26px;color:var(--gold)}p{line-height:1.8;color:#c5d2e1;margin:10px 0 16px}a{color:var(--sky);text-decoration:underline}hr{margin:36px 0 0;border:0;border-top:1px solid var(--line)}.termLinks{display:flex;flex-wrap:wrap;gap:12px 20px;margin-top:18px}'
 
   const thHome = thFirst ? '/th/' : '/?lang=th'
@@ -849,10 +849,10 @@ function buildTerms(lang) {
 <p>ผลการแข่งขันใช้เพื่อการศึกษาเท่านั้น เงินทุนการแข่งขันถอนเป็นเงินสดไม่ได้ ข้อมูลย้อนหลังอาจล่าช้าหรือไม่ครบ ผลในอดีตไม่รับประกันผลในอนาคต เว็บไซต์ไม่ให้คำแนะนำการลงทุนและไม่ส่งคำสั่งเทรดแทนคุณ การเทรดเงินจริงมีความเสี่ยง โครงการเป็นอิสระจาก Exness และอาจได้รับค่าคอมมิชชันจากลิงก์แนะนำ</p>
 <h2>บัญชีและข้อมูลที่จัดเก็บ</h2>
 <p>เมื่อเข้าด้วย Google ระบบ Netlify Identity จะขออีเมลและโปรไฟล์พื้นฐานเพื่อยืนยันตัวตนและสร้างบัญชีเข้าสู่ระบบ การเป็นสมาชิกเสร็จสมบูรณ์เมื่อยอมรับเงื่อนไข เราไม่ขอรหัสผ่าน Google หรือสิทธิ์เข้า Drive ของคุณ อุปกรณ์จดจำการเข้าสู่ระบบ โปรดออกจากระบบเมื่อใช้เครื่องร่วมกัน</p>
-<p>AI Arena Trades บันทึกอีเมล วิธีสมัคร เวลายืนยัน รุ่นเงื่อนไข และประวัติการเลือกไว้ใน Netlify พร้อมสำเนาส่วนตัวบนเครื่องผู้ดูแลและ Google Drive ของโครงการ เพื่อจัดการสมาชิก ตรวจสอบการยินยอม และส่งเฉพาะอีเมลที่เลือก ผู้ให้บริการอาจประมวลผลข้อมูลในต่างประเทศ</p>
+<p>AI Arena Live บันทึกอีเมล วิธีสมัคร เวลายืนยัน รุ่นเงื่อนไข และประวัติการเลือกไว้ใน Netlify พร้อมสำเนาส่วนตัวบนเครื่องผู้ดูแลและ Google Drive ของโครงการ เพื่อจัดการสมาชิก ตรวจสอบการยินยอม และส่งเฉพาะอีเมลที่เลือก ผู้ให้บริการอาจประมวลผลข้อมูลในต่างประเทศ</p>
 <p>ระบบเก็บรหัสอ้างอิงบัญชีและอีเมล ทีม วันเริ่ม และสถานะหลังหมดอายุเพื่อป้องกันการรับสิทธิ์ซ้ำ ประวัติการยินยอมยังคงอยู่หลังยกเลิกการรับอีเมลเพื่อบันทึกการเปลี่ยนแปลง เมื่อเปิดดูกราฟ เบราว์เซอร์ดึงข้อมูลราคาย้อนหลังจาก Exness โดยตรง</p>
 <h2>การเลือกและยกเลิกอีเมล</h2>
-<p>คุณเลือกรับข่าวสารการแข่งขันและข้อเสนอทางการตลาดจาก AI Arena Trades แยกกันได้ ทั้งสองรายการเป็นทางเลือก ยกเลิกได้ทุกเมื่อในหน้าสมาชิกที่ “ตั้งค่าการรับอีเมล” โดยเอาเครื่องหมายออกแล้วบันทึก สิทธิ์ทดลองคงเดิม อีเมลที่จำเป็นสำหรับบัญชี เช่น การกู้รหัสผ่านของสมาชิกเดิม แยกจากการเลือกนี้</p>
+<p>คุณเลือกรับข่าวสารการแข่งขันและข้อเสนอทางการตลาดจาก AI Arena Live แยกกันได้ ทั้งสองรายการเป็นทางเลือก ยกเลิกได้ทุกเมื่อในหน้าสมาชิกที่ “ตั้งค่าการรับอีเมล” โดยเอาเครื่องหมายออกแล้วบันทึก สิทธิ์ทดลองคงเดิม อีเมลที่จำเป็นสำหรับบัญชี เช่น การกู้รหัสผ่านของสมาชิกเดิม แยกจากการเลือกนี้</p>
 <div class="termLinks"><a href="${thHome}">กลับหน้าแรก</a><a href="/follow?lang=th">กลับหน้าสมาชิก</a></div>
 </section>`
 
@@ -865,10 +865,10 @@ function buildTerms(lang) {
 <p>Results are educational simulations. History can be delayed or incomplete. Past results do not guarantee future returns. We do not provide investment advice or place orders for you. Real trading carries risk. The project is independent of Exness and may earn referral commissions.</p>
 <h2>Account and data</h2>
 <p>Netlify Identity requests your email and basic Google profile to authenticate you and create a sign-in account. Complete membership by accepting the terms. We do not request your Google password or access to your Drive. Sign out on shared devices because this device remembers your session.</p>
-<p>AI Arena Trades stores your email, sign-in method, dates, terms version and consent history on Netlify, with private copies on the administrator’s computer and the project’s Google Drive. We use these records to manage membership, document consent and honor your email choices. Providers may process data abroad.</p>
+<p>AI Arena Live stores your email, sign-in method, dates, terms version and consent history on Netlify, with private copies on the administrator’s computer and the project’s Google Drive. We use these records to manage membership, document consent and honor your email choices. Providers may process data abroad.</p>
 <p>We retain coded account and email references, team, start time and status after expiry to prevent repeat trials. Consent history remains after you unsubscribe to document changes. Opening a chart requests historical prices directly from Exness in your browser.</p>
 <h2>Email choices</h2>
-<p>Competition news and marketing offers from AI Arena Trades are separate and optional. Use Email preferences in your account to clear either box and save at any time. Your trial stays the same. Necessary account emails, such as password recovery for existing users, are separate.</p>
+<p>Competition news and marketing offers from AI Arena Live are separate and optional. Use Email preferences in your account to clear either box and save at any time. Your trial stays the same. Necessary account emails, such as password recovery for existing users, are separate.</p>
 <div class="termLinks"><a href="/?lang=en">Return to home</a><a href="/follow?lang=en">Return to membership</a></div>
 </section>`
 

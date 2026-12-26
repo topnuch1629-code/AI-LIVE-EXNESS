@@ -1,3 +1,4 @@
+import { destination } from '../../public/js/destination.mjs'
 import { campaignSource } from '../../public/js/campaigns.mjs'
 import { supported } from '../../public/js/locale-config.mjs'
 import { isApproved, serializeAccount } from '../lib/access.mjs'
@@ -119,6 +120,8 @@ export async function handleAuth(req, ctx = {}, { repo = getRepo(), env, send = 
       const tags = url.searchParams.getAll('utm_source')
       const source = tags.length === 1 && campaignSource(tags[0])
       if (source) params.set('utm_source', source)
+      const goals = url.searchParams.getAll('goal')
+      if (goals.length === 1 && destination(goals[0])) params.set('goal', goals[0])
       return '/' + (params.size ? '?' + params.toString() : '') + '#portal'
     }
     const rawTok = (url.searchParams.get('token') || '').trim()
@@ -202,6 +205,7 @@ export async function handleAuth(req, ctx = {}, { repo = getRepo(), env, send = 
     const params = new URLSearchParams({ token: rawMagic, lang })
     const source = campaignSource(body.utm_source)
     if (source) params.set('utm_source', source)
+    if (destination(body.goal)) params.set('goal', body.goal)
     const magicUrl = `${url.origin}/api/auth/magic?${params}`
 
     await repo.createOtp({

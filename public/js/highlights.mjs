@@ -1,10 +1,10 @@
 // Only include AI Trading Arena episodes reviewed for English narration.
 export const highlights = [
-  { episode: 11, id: 'lduHpJJHLm4', duration: '2:40', title: 'Grok takes third by $0.78' },
-  { episode: 10, id: 'VHuK7IUGv_c', duration: '2:56', title: 'Four teams face the press' },
-  { episode: 9, id: 'UsvDD8Lt_dk', duration: '2:21', title: 'Which AI would you back?' },
-  { episode: 8, id: 'S7z5g7rlxHw', duration: '1:01', title: 'Only $57.93 apart' },
-  { episode: 7, id: 'zzSmEsT8TtE', duration: '2:39', title: 'Gemini’s first seven results' },
+  { episode: 11, published: '2026-12-25', id: 'lduHpJJHLm4', duration: '2:40', title: 'Grok takes third by $0.78' },
+  { episode: 10, published: '2026-12-25', id: 'VHuK7IUGv_c', duration: '2:56', title: 'Four teams face the press' },
+  { episode: 9, published: '2026-12-24', id: 'UsvDD8Lt_dk', duration: '2:21', title: 'Which AI would you back?' },
+  { episode: 8, published: '2026-12-24', id: 'S7z5g7rlxHw', duration: '1:01', title: 'Only $57.93 apart' },
+  { episode: 7, published: '2026-12-24', id: 'zzSmEsT8TtE', duration: '2:39', title: 'Gemini’s first seven results' },
 ]
 
 export function installHighlights(root, stopInlineLive) {
@@ -20,7 +20,7 @@ export function installHighlights(root, stopInlineLive) {
 
   // Build once, before startLanguage collects the text nodes. Score refreshes
   // and locale changes leave the current scroll position and player intact.
-  const cards = highlights.map(({ episode, duration, title }, index) => {
+  const cards = highlights.map(({ episode, published, duration, title }, index) => {
     const card = root.createElement('button')
     card.type = 'button'
     card.className = 'clipCard'
@@ -35,7 +35,8 @@ export function installHighlights(root, stopInlineLive) {
         <span class="clipPlay" aria-hidden="true"><svg viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M6 3.8a1 1 0 0 1 1.5-.87l14 8.2a1 1 0 0 1 0 1.74l-14 8.2A1 1 0 0 1 6 20.2z"/></svg></span>
         <span>${duration}</span>
       </span>
-      <strong></strong>`
+      <strong></strong>
+      <small class="clipDate"><span>Published</span> <time datetime="${published}">${published}</time></small>`
     card.querySelector('strong').textContent = title
     card.onclick = () => {
       stopInlineLive()

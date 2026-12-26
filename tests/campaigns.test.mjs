@@ -148,3 +148,19 @@ test('A signed-in demo visit never becomes a real copier referral or account', a
   assert.equal(rejected.status, 422)
   assert.equal(ctx.repo._debug.accounts.length, 0)
 })
+
+test('Magic links carry only a recognized member panel and keep campaign attribution', async () => {
+  for (const goal of ['ea','vps','trial','//outside.invalid',['vps']]) {
+    const ctx = mock()
+    const params = {email:'test@example.invalid',terms_accepted:true,lang:'th',utm_source:'yt-shorts',goal}
+    const mail = await (await handleAuth(new Request(origin+'/api/auth/request',opts(params,true)),{},ctx)).json()
+    const url = new URL(mail.test_magic_url)
+    const allowed = ['ea','vps','trial'].includes(goal)
+    assert.equal(url.searchParams.get('goal'), allowed ? goal : null)
+    if (goal === 'trial') url.searchParams.append('goal', 'ea')
+    const login = await handleAuth(new Request(url),{},ctx)
+    assert.equal(login.status,303)
+    const suffix = allowed && goal !== 'trial' ? '&goal=' + goal : ''
+    assert.equal(login.headers.get('location'),'/?lang=th&utm_source=yt-shorts'+suffix+'#portal')
+  }
+})

@@ -1,5 +1,5 @@
 import { cash, current, teams } from './core.mjs'
-import { currentLang, t } from './language.mjs?v=2.16.0'
+import { currentLang, t } from './language.mjs?v=2.17.0'
 
 const storageKey = 'arena.demo.snapshot.v1'
 const pendingKey = 'arena.demo.choice.v1'
