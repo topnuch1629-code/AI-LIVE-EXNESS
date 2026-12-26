@@ -39,7 +39,6 @@ function mock(items, old) {
 }
 
 test('only discover actual Shorts on the pinned channel, even for English titles and #Shorts tags', () => {
-  assert.equal(config.schedule, '*/10 * * * *')
   assert.deepEqual(shortIds(feed(vid, vid, '../bad')), [vid])
   assert.deepEqual(shortIds(feed(vid).replace('shorts/', 'watch?v=')), [])
   assert.deepEqual(shortIds(feed(vid).replace('<yt:channelId>' + channel, '<yt:channelId>other')), [])
@@ -47,7 +46,20 @@ test('only discover actual Shorts on the pinned channel, even for English titles
   assert.throws(() => shortIds('<html>failure</html>'))
 })
 
-test('one batched lookup per change, cached between checks, metadata revalidated hourly', async () => {
+test('four six-hour syncs recheck existing clips with one metadata request each', async () => {
+  assert.equal(config.schedule, '0 */6 * * *')
+  const env = mock([video()])
+  const midnight = Date.parse('2026-12-29T00:00:00Z')
+  for (const hour of [0, 6, 12, 18]) {
+    const at = midnight + hour * 3600000
+    await syncShorts({ ...env, now: at })
+    assert.equal(env.store.value.verifiedAt, at)
+  }
+  assert.equal(env.requests.filter(url => url.hostname === 'www.youtube.com').length, 4)
+  assert.equal(env.requests.filter(url => url.hostname === 'youtube.googleapis.com').length, 4)
+})
+
+test('duplicate runs reuse metadata unless the feed changes, and later runs recheck embedding', async () => {
   const items = [video()]
   const env = mock(items)
   await syncShorts(env)
@@ -64,7 +76,7 @@ test('one batched lookup per change, cached between checks, metadata revalidated
   assert.equal(env.requests.length, 5)
   assert.deepEqual(env.store.value.clips.map(c => c.episode), [16,15])
   items[0].status.embeddable = false
-  await syncShorts({ ...env, now: now + 4800000 })
+  await syncShorts({ ...env, now: now + 6 * 3600000 })
   assert.equal(env.requests.length, 7)
   assert.deepEqual(env.store.value.clips.map(c => c.episode), [16])
 })

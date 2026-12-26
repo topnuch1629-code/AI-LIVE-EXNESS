@@ -60,8 +60,8 @@ export async function syncShorts({ store = clipStore(), key = process.env.ARENA_
   const feedResponse = await send(feed, { redirect: 'error', signal: AbortSignal.timeout(5500) })
   if (!feedResponse.ok) throw Error('feed-unavailable')
   const recent = shortIds(await feedResponse.text())
-  // Compare feed IDs every ten minutes. Recheck even unchanged videos hourly
-  // to catch edits to language, privacy, embedding or availability.
+  // Every six-hour run rechecks language, privacy and embedding even when
+  // IDs are unchanged. Only skip duplicate runs within the same hour.
   if (old?.revision === revision && now >= old.verifiedAt && now - old.verifiedAt < 3600000 &&
       JSON.stringify(recent) === JSON.stringify(old.recent)) {
     return { count: old.clips.length, refreshed: false }

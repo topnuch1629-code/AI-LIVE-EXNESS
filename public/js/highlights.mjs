@@ -45,7 +45,11 @@ export function installHighlights(root, stopInlineLive, translate = s => s, lang
 
   let clips = highlights
   let pending
-  let lastRead = 0
+  // Read once on arrival, then follow the UTC sync windows. Allow the job
+  // and the one-minute CDN cache to settle before reading the next list.
+  const syncPeriod = 6 * 60 * 60 * 1000
+  const cacheDelay = 2 * 60 * 1000
+  let lastWindow
   let inFlight = false
   let cards = clips.map(makeCard)
   function makeCard({ id, episode, published, duration, title }, index) {
@@ -116,9 +120,11 @@ export function installHighlights(root, stopInlineLive, translate = s => s, lang
     apply(next)
   }
   async function refresh() {
-    if (root.hidden || inFlight || Date.now() - lastRead < 600000) return
+    if (root.hidden || inFlight) return
+    const currentWindow = Math.floor((Date.now() - cacheDelay) / syncPeriod)
+    if (currentWindow === lastWindow) return
+    lastWindow = currentWindow
     inFlight = true
-    lastRead = Date.now()
     try {
       const response = await fetch('/api/highlights', { signal: AbortSignal.timeout(5500) })
       if (!response.ok || response.status === 204) return

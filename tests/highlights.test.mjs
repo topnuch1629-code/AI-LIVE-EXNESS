@@ -94,3 +94,30 @@ test('No player until activation, one clip at a time, matching fallback, media r
     assert.equal(host.children.length, 0)
   }
 })
+
+test('visible tabs read the cache once per six-hour sync window, after the CDN delay', async t => {
+  const node = {
+    querySelector: () => node, querySelectorAll: () => [{}, {}], dataset: {},
+    append() {}, setAttribute() {}, addEventListener() {},
+  }
+  const root = { querySelector: () => node, defaultView: node, createElement: () => node }
+  const { refresh } = installHighlights(root, () => {})
+  const midnight = Date.parse('2026-12-29T00:00:00Z')
+  let minutes = 45
+  t.mock.method(Date, 'now', () => midnight + minutes * 60000)
+  const reads = t.mock.method(globalThis, 'fetch', async () => new Response(null, { status: 204 }))
+  await refresh()
+  assert.equal(reads.mock.calls[0].arguments[0], '/api/highlights')
+  for (minutes = 55; minutes < 362; minutes++) await refresh()
+  assert.equal(reads.mock.callCount(), 1)
+  await refresh()
+  assert.equal(reads.mock.callCount(), 2)
+  root.hidden = true
+  minutes = 12 * 60 + 2
+  await refresh()
+  assert.equal(reads.mock.callCount(), 2)
+  root.hidden = false
+  await refresh()
+  await refresh()
+  assert.equal(reads.mock.callCount(), 3)
+})
