@@ -1,4 +1,8 @@
 export default {
+  "Pause motion": "Остановить анимацию",
+  "Resume motion": "Включить анимацию",
+  "All 4 teams": "Все 4 команды",
+  "Highlighting {team}": "Выделена команда {team}",
   "Choose two scales to compare": "Выберите два множителя для сравнения",
   "Published": "Опубликовано",
   "Four AIs trade. Who’s leading?": "Четыре ИИ в торговле. Кто лидирует?",

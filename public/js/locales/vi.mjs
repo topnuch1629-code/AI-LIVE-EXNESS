@@ -1,4 +1,8 @@
 export default {
+  "Pause motion": "Dừng hiệu ứng",
+  "Resume motion": "Tiếp tục hiệu ứng",
+  "All 4 teams": "Cả 4 đội",
+  "Highlighting {team}": "Đang làm nổi bật {team}",
   "Choose two scales to compare": "Chọn 2 hệ số để so sánh",
   "Published": "Đăng",
   "Four AIs trade. Who’s leading?": "4 đội AI thi giao dịch. Ai dẫn đầu?",

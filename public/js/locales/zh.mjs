@@ -1,4 +1,8 @@
 export default {
+  "Pause motion": "暂停动画",
+  "Resume motion": "继续播放",
+  "All 4 teams": "显示全部 4 支队伍",
+  "Highlighting {team}": "突出显示 {team}",
   "Choose two scales to compare": "选择两个倍数进行比较",
   "Published": "发布于",
   "Four AIs trade. Who’s leading?": "四支 AI 队伍同场交易，谁领先？",

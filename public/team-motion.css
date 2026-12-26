@@ -1,0 +1,126 @@
+/* This sheet is requested only for the four-team chart. The label and
+   emblem share one button. Only transforms and opacity are animated. */
+.curveKeys.motionKeys{
+  container-type:inline-size;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:clamp(3px,1vw,9px);
+}
+.motionKeys button[data-line]{
+  display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto;
+  background:none;border:none;padding:0;gap:6px;min-width:0;filter:none;
+}
+.motionKeys button:before{display:none}
+.motionKeys .curveLabel{
+  display:flex;align-items:center;justify-content:center;gap:clamp(3px,1cqi,7px);
+  font-size:clamp(11px,2.9cqi,14px);min-height:44px;letter-spacing:-.02em;
+  border-radius:9px;background:#111e31;border:1px solid #2c435e;
+}
+.motionKeys .curveLabel:before{
+  content:"";width:clamp(6px,2.2cqi,14px);height:3px;border-radius:3px;background:var(--team);
+}
+.motionKeys button:hover .curveLabel,.motionKeys [aria-pressed=true] .curveLabel{border-color:var(--team)}
+.motionKeys [aria-pressed=true] .curveLabel{box-shadow:inset 0 -2px var(--team)}
+.motionKeys [aria-pressed=true] .curveLabel:before{
+  width:5px;height:9px;border:solid var(--team);border-width:0 2px 2px 0;
+  border-radius:0;background:none;transform:rotate(42deg) translateY(-1px);
+}
+.motionKeys:has([aria-pressed=true]) [aria-pressed=false] .teamFx{opacity:.37}
+.motionKeys button:nth-child(1){--phase:-.6s}
+.motionKeys button:nth-child(2){--phase:-2.1s}
+.motionKeys button:nth-child(3){--phase:-3.7s}
+.motionKeys button:nth-child(4){--phase:-5.4s}
+.teamFx{
+  --diameter:min(19cqi,106px);
+  --soft:color-mix(in srgb,var(--team) 21%,transparent);
+  --haze:color-mix(in srgb,var(--team) 9%,transparent);
+  grid-area:2/1;position:relative;display:grid;place-items:center;
+  height:calc(var(--diameter) + clamp(26px,6cqi,40px));pointer-events:none;
+}
+.teamFx>span,.teamFx:before,.teamFx:after{position:absolute;border-radius:50%;aspect-ratio:1}
+.teamFx .fxLogo{display:grid;place-items:center;width:calc(var(--diameter)*.49)}
+.fxLogo img{display:block;width:100%;height:auto}
+.teamFx .fxRing{width:var(--diameter);animation:teamSpin 6s linear var(--phase) infinite}
+.motionKeys:not(.frozen) .teamFx.arriving{animation:teamAppear .32s ease-out}
+.motionKeys:not(.frozen) .teamFx.leaving{animation:teamLeave .23s ease-in forwards}
+@keyframes teamSpin{to{transform:rotate(360deg)}}
+@keyframes teamAppear{from{opacity:.2;transform:scale(.9)}}
+@keyframes teamLeave{to{opacity:.2;transform:scale(.9)}}
+
+/* Orbit */
+.teamFx[data-effect=orbit]:before{
+  content:"";width:var(--diameter);border:1px solid var(--soft);
+  background:radial-gradient(var(--haze),transparent 48%,var(--haze) 70%);
+  box-shadow:inset 0 0 12px var(--haze),0 0 12px var(--haze);
+}
+.teamFx[data-effect=orbit]:after{
+  content:"";width:calc(var(--diameter)*.82);border:1px dashed color-mix(in srgb,var(--team) 37%,transparent);
+}
+.teamFx[data-effect=orbit] .fxRing:before{
+  content:"";position:absolute;inset:-1px;border-radius:50%;
+  background:conic-gradient(transparent 45deg,var(--team) 150deg,transparent 151deg 225deg,var(--team) 330deg,transparent 331deg);
+  mask:radial-gradient(closest-side,transparent calc(100% - 2.4px),black calc(100% - 1.6px));
+}
+.teamFx[data-effect=orbit] .fxRing:after{
+  content:"";position:absolute;top:93.3%;left:75%;width:clamp(5px,1.2cqi,7px);aspect-ratio:1;
+  border-radius:50%;background:#fff;box-shadow:0 0 4px 1px var(--team),0 0 10px 2px var(--team);transform:translate(-50%,-50%);
+}
+.teamFx[data-effect=orbit] .fxLogo{animation:teamRoll 9.8s cubic-bezier(.36,0,.42,1) var(--phase) infinite}
+@keyframes teamRoll{0%,54%{transform:rotate(0)}89%,100%{transform:rotate(360deg)}}
+
+/* Coin. Turn the face at the edge to keep the original logo legible on both sides. */
+.teamFx[data-effect=coin]{background:radial-gradient(ellipse 50% 30% at 50% 70%,var(--soft),transparent)}
+.teamFx[data-effect=coin] .fxRing{
+  animation:none;bottom:10%;aspect-ratio:5.6;border:1px solid var(--team);
+  background:radial-gradient(ellipse,var(--team),var(--soft) 45%,transparent 65%);
+  box-shadow:0 3px var(--soft),0 4px 14px var(--soft);
+}
+.teamFx[data-effect=coin]:before{
+  content:"";bottom:16%;width:var(--diameter);height:36%;
+  clip-path:polygon(0 0,100% 0,80% 100%,20% 100%);background:linear-gradient(transparent,var(--soft));
+}
+.teamFx[data-effect=coin] .fxLogo{
+  width:calc(var(--diameter)*.85);top:9%;border:1.5px solid var(--team);
+  background:linear-gradient(138deg,var(--soft),transparent 49%,var(--haze)),#0a1423;
+  box-shadow:inset 0 0 0 3px #0a1423,inset 0 0 0 4px var(--soft),0 0 13px var(--soft);
+  animation:teamFlip 8.6s ease-in-out var(--phase) infinite;
+}
+.teamFx[data-effect=coin] img{width:63%}
+@keyframes teamFlip{
+  0%,100%{transform:translateY(0) rotateY(-10deg)}
+  38%{transform:translateY(6%) rotateY(10deg)}
+  55%{transform:translateY(3%) rotateY(89deg);animation-timing-function:steps(1)}
+  55.1%{transform:translateY(3%) rotateY(-89deg)}
+  76%{transform:translateY(-2%) rotateY(-10deg)}
+}
+
+/* Radar */
+.teamFx[data-effect=radar]:before{
+  content:"";width:var(--diameter);border:1px solid color-mix(in srgb,var(--team) 36%,transparent);
+  background:linear-gradient(transparent 49%,var(--soft) 49% 50%,transparent 50%),
+    linear-gradient(90deg,transparent 49%,var(--soft) 49% 50%,transparent 50%),
+    radial-gradient(circle,transparent 49%,var(--soft) 50%,transparent 53%);
+  box-shadow:inset 0 0 16px var(--soft);
+}
+.teamFx[data-effect=radar] .fxRing{
+  background:conic-gradient(transparent 236deg,color-mix(in srgb,var(--team) 32%,transparent) 357deg,var(--team) 359deg,transparent);
+}
+.teamFx[data-effect=radar]:after{
+  content:"";width:var(--diameter);opacity:.7;background:repeating-conic-gradient(var(--team) 0deg 1.4deg,transparent 1.5deg 15deg);
+  mask:radial-gradient(closest-side,transparent 92%,black 93%);
+}
+.teamFx[data-effect=radar] .fxLogo{background:#0a1423;width:calc(var(--diameter)*.57);border:1px solid var(--soft);box-shadow:0 0 9px var(--soft)}
+.teamFx[data-effect=radar] img{width:76%}
+
+.teamMotionBar{
+  margin-top:8px;border-top:1px solid #26384f;display:flex;align-items:center;justify-content:space-between;
+  flex-wrap:wrap;gap:0 8px;font-size:12px;color:#b3c3da;min-height:44px;
+}
+.teamMotionBar span:before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--gold);margin-right:7px;vertical-align:middle}
+.teamMotionBar button{font:inherit;color:inherit;min-height:44px;display:flex;gap:8px;align-items:center;padding:0 4px}
+.teamMotionBar button:before{content:"";width:9px;height:11px;border-inline:3px solid currentColor;box-sizing:border-box}
+.motionKeys.still+.teamMotionBar button:before{border:6px solid transparent;border-left:9px solid currentColor;width:0;height:0}
+.motionKeys.frozen .teamFx :is(.fxRing,.fxLogo){animation-play-state:paused}
+.motionKeys.still .teamFx :is(.fxRing,.fxLogo){animation:none}
+@media(prefers-reduced-motion:reduce){
+  .motionKeys .teamFx :is(.fxRing,.fxLogo){animation:none}
+}

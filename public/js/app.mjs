@@ -4,12 +4,12 @@ import { readyScores, yesterdayRanks } from './standings.mjs'
 import { installLivePlayer } from './live-player.mjs?v=2.14.0'
 import { installHighlights } from './highlights.mjs?v=2.17.0'
 import { masterCurve } from './master-curve.mjs?v=2.12.0'
-import { renderCurve, sparkline } from './master-chart.mjs?v=2.17.1'
+import { renderCurve, sparkline } from './master-chart.mjs?v=2.18.0'
 import { landingSource } from './campaigns.mjs?v=2.9.0'
 import { cash, escapeHtml, teams } from './core.mjs'
-import { currentLang, startLanguage, t } from './language.mjs?v=2.17.1'
-import { renderJourney, renderConnection, accountCard, friendlyError } from './portal.mjs?v=2.17.1'
-import { createTrial } from './trial.mjs?v=2.17.1'
+import { currentLang, startLanguage, t } from './language.mjs?v=2.18.0'
+import { renderJourney, renderConnection, accountCard, friendlyError } from './portal.mjs?v=2.18.0'
+import { createTrial } from './trial.mjs?v=2.18.0'
 import { liveResult, freshnessMs, capitalSimulations } from './master-results.mjs?v=2.12.0'
 
 const $ = (s) => document.querySelector(s)
@@ -105,12 +105,34 @@ function renderStandings() {
   if (focused) $('#teams [data-id="' + focused + '"] summary')?.focus({ preventScroll: true })
 }
 
+// The Master tab never needs the motion assets. Keep the plain legend usable
+// if either asset is unavailable, or the tab changes while they load.
+let teamMotion
+let loadingMotion = false
+function updateTeamMotion() {
+  const keys = $('#equityChart .curveKeys')
+  const eligible = keys && keys.childElementCount === 4 && !keys.querySelector(':disabled')
+  if (teamMotion) {
+    teamMotion.sync(eligible ? keys : null, chosenLine)
+  } else if (eligible && !loadingMotion) {
+    loadingMotion = true
+    import('./team-motion.mjs?v=2.18.0')
+      .then(module => module.createTeamMotion(t))
+      .then(motion => {
+        teamMotion = motion
+        updateTeamMotion()
+      })
+      .catch(() => { /* The team buttons work independently of the decoration. */ })
+  }
+}
+
 function renderTeamChart() {
   const series = scores.rows.map(r => ({ id: r.id, values: Array.isArray(r.history) ? r.history.filter(Number.isFinite) : [] }))
   const valid = series.filter(s => s.values.length > 1)
   const chart = $('#equityChart')
   if (!valid.length) {
     chart.textContent = t('Waiting for enough history points to plot.')
+    updateTeamMotion()
     return
   }
   if (!valid.some(s => s.id === chosenLine)) chosenLine = ''
@@ -124,22 +146,29 @@ function renderTeamChart() {
     const pts = values.map((v,i) => (2 + 616 * i / (count - 1)).toFixed(1) + ',' + y(v).toFixed(1)).join(' ')
     return `<polyline data-curve="${id}" stroke="${teams[id].color}" points="${pts}" vector-effect="non-scaling-stroke"/>`
   })
-  chart.innerHTML = `<div class="axisValue">${cash(hi, false)}</div>
+  // Preserve the buttons, focus and staggered cycle across score refreshes.
+  if (!chart.querySelector('.teamPlot')) chart.innerHTML = '<div class="teamPlot"></div>'
+  chart.querySelector('.teamPlot').innerHTML = `<div class="axisValue">${cash(hi, false)}</div>
     <svg class="teamChart" viewBox="0 0 620 220" preserveAspectRatio="none" role="img" aria-label="${t('Equity curve')}">
       <line x1="0" x2="620" y1="${y(10000)}" y2="${y(10000)}" stroke="#7890ad" stroke-dasharray="5 4"/>
       ${lines.join('')}
     </svg>
-    <div class="axisValue">${cash(lo, false)}</div>
-    <div class="curveKeys">${series.map(({ id, values }) =>
-      `<button type="button" data-line="${id}" style="--team:${teams[id].color}" ${values.length < 2 ? 'disabled' : ''}>${id}</button>`
-    ).join('')}</div>`
+    <div class="axisValue">${cash(lo, false)}</div>`
+  // Keep tap targets in place even when the standings change order.
+  if (series.some(({ id, values }) => chart.querySelector('[data-line="' + id + '"]')?.disabled !== (values.length < 2))) {
+    chart.querySelector('.curveKeys')?.remove()
+    chart.insertAdjacentHTML('beforeend', `<div class="curveKeys">${series.map(({ id, values }) =>
+      `<button type="button" data-line="${id}" style="--team:${teams[id].color}" ${values.length < 2 ? 'disabled' : ''}><span class="curveLabel">${id}</span></button>`
+    ).join('')}</div>`)
+    if (focused) chart.querySelector('[data-line="' + focused + '"]')?.focus({ preventScroll: true })
+  }
   highlightLine()
-  if (focused) chart.querySelector('[data-line="' + focused + '"]')?.focus({ preventScroll: true })
 }
 
 function highlightLine() {
   for (const key of $$('#equityChart [data-line]')) key.setAttribute('aria-pressed', String(chosenLine === key.dataset.line))
   for (const line of $$('#equityChart [data-curve]')) line.classList.toggle('dim', !!chosenLine && line.dataset.curve !== chosenLine)
+  updateTeamMotion()
 }
 $('#equityChart').addEventListener('click', event => {
   const name = event.target.closest('[data-line]')?.dataset.line
@@ -294,6 +323,7 @@ function renderFeed() {
     b.setAttribute('aria-selected', String(on))
   })
   const master = activeFeed === 'master'
+  if (master || !readyScores(scores)) teamMotion?.sync(null)
   $('.liveCard').hidden = $('.masterDetails').hidden = !master
   $('.killFeed').hidden = master
   if (master) {
