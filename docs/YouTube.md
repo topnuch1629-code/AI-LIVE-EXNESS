@@ -30,3 +30,9 @@ Use [the channel guide](promotion-links.md) when preparing each caption, QR code
 Use a clickable placement permitted by the channel. Include a clear referral disclosure and risk warning with the call to action.
 
 Watch four AI teams in the demo arena and compare their results with the separate live account. Trading involves risk of loss. Past results do not predict future performance. We may receive a commission for referrals to Exness. This channel is independent of Exness.
+
+## English competition highlights
+
+The homepage section at `#highlights` follows the standings. It shows previous competition rounds with virtual funds. The five episodes are selected manually so a Thai voice track with English subtitles cannot enter the list through a channel feed. The page loads a single standard YouTube embed on request and provides the corresponding public Shorts URL. Starting a Short stops the local inline live player. It leaves the channel broadcast running.
+
+To rotate the selection, check the spoken language, channel, public availability and embedded playback first. Update the ordered entries in `public/js/highlights.mjs`, the approved episode IDs in `tests/highlights.test.mjs`, and the short headlines in all seven translation packs. Add the matching 480 × 854 WebP still from the original English edit to `public/assets/highlights/`. Use a new filename for a new episode and bump the affected asset versions because production caches modules as immutable. Test the five cards, previous and next controls, direct links, keyboard dismissal and return to live playback on mobile and desktop.

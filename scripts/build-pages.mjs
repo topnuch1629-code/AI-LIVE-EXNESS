@@ -150,7 +150,7 @@ function siteFooter(lang, activeRoute) {
   const methodology = routePath('methodology', lang)
   const terms = termsHref(lang)
   return `<footer><div class="wrap"><div class="footbar"><a href="${home}" class="logo"><img alt="" src="/assets/mark.svg" width="35" height="30">AI Arena <em>Trades</em></a><div class="footLinks" style="display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center"><a class="footlink" href="${guide}">${th ? 'คู่มือตั้งค่า' : 'Setup guide'}</a><a class="footlink" href="${replay}">${th ? 'ตัวอย่างรีเพลย์' : 'Replay preview'}</a><a class="footlink" href="${methodology}">${th ? 'กติกาและวิธีคำนวณ' : 'Methodology'}</a><a class="footlink" href="${terms}">${th ? 'เงื่อนไขและความเป็นส่วนตัว' : 'Terms &amp; privacy'}</a><a class="footlink" href="${youtube.liveUrl}" target="_blank" rel="noopener">${th ? 'ช่อง YouTube' : 'YouTube channel'} <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></a></div></div>
-<p>${th ? 'เนื้อหาเพื่อการวิจัยและการศึกษาเท่านั้น ไม่ใช่คำแนะนำการลงทุนหรือสัญญาณซื้อขาย การเทรด CFD ด้วยเลเวอเรจมีความเสี่ยงสูง ผลจากบัญชีแข่งขันที่ใช้เงินจำลองอาจไม่สะท้อนต้นทุนและความเสี่ยงทั้งหมดในการเทรดจริง' : 'Research and education only. Nothing here is investment advice or a signal to trade. Trading leveraged CFDs involves a high risk of losing money. Simulations do not capture every cost or risk of live trading.'}</p>
+<p>${th ? 'เนื้อหาเพื่อการวิจัยและการศึกษาเท่านั้น ไม่ใช่คำแนะนำการลงทุนหรือสัญญาณซื้อขาย การเทรด CFD ด้วยเลเวอเรจมีความเสี่ยงสูง เงินทุนการแข่งขันใช้เพื่อวัดผลงานของแต่ละทีมเท่านั้น ผลจากบัญชีแข่งขันอาจไม่สะท้อนต้นทุนและความเสี่ยงทั้งหมดในการเทรดจริง' : 'Research and education only. Nothing here is investment advice or a signal to trade. Trading leveraged CFDs involves a high risk of losing money. Simulations do not capture every cost or risk of live trading.'}</p>
 <p>${th ? 'เรามีโอกาสได้รับค่าคอมมิชชั่นเมื่อการแนะนำเข้าเงื่อนไข สำหรับผู้มีอายุ 18 ปีขึ้นไป' : 'Partner link · We may earn commission on qualifying referrals. 18+ only.'}</p>
 <p>${th ? 'Exness ไม่ได้เป็นเจ้าของหรือผู้ดำเนินการช่องนี้' : 'This channel is not owned or operated by Exness.'}</p><p>${th ? '© 2026 AI Arena Trades · โครงการอิสระ' : '© 2026 AI Arena Trades · Independent project'}</p></div></footer>`
 }
@@ -183,10 +183,10 @@ function buildIndex(lang) {
     ? 'AI Arena Trades — ทดลองเทรดด้วย AI บน MT5'
     : 'AI Arena Trades — Explore AI trading on MT5'
   const description = th
-    ? 'ดูผลงานจำลองหลังหักค่า API ของทีม AI ทั้ง 4 ทีม ติดตามการแข่งขันสด และทดลองชุดเริ่มต้น Gemini สำหรับ MT5'
+    ? 'ดูผลงานการแข่งขันหลังหักค่า API ของทีม AI ทั้ง 4 ทีม ติดตามการแข่งขันสด และทดลองชุดเริ่มต้น Gemini สำหรับ MT5'
     : 'See featured demo results after API costs, watch the four-team competition and explore the Gemini starter kit for MT5.'
   const ogDesc = th
-    ? 'เปรียบเทียบ 4 ทีม AI บน YouTube และทดลองโปรเจกต์วิจัย Gemini บนเครื่องของคุณด้วยเงินจำลอง'
+    ? 'เปรียบเทียบ 4 ทีม AI บน YouTube และทดลองโปรเจกต์วิจัย Gemini บนเครื่องของคุณด้วยเงินทุนการแข่งขัน'
     : 'Compare four AI teams on YouTube and try a local Gemini research project with virtual funds.'
   const ogAlt = th
     ? 'โคล มิลเลอร์ คิน และเจน พิธีกร AI ทั้งสี่ทีมในสนามแข่งเทรด'
@@ -232,7 +232,7 @@ function buildIndex(lang) {
   ).join('')
 
   const faqItems = th ? [
-    ['ผลการแข่งขันใช้เงินจริงหรือไม่', 'ทั้ง 4 ทีมใช้เงินจำลองในบัญชีแข่งขันเพื่อการศึกษา ผลการแข่งขันเปลี่ยนแปลงได้ และผลที่ผ่านมาไม่ได้รับประกันผลตอบแทนในอนาคต'],
+    ['ผลการแข่งขันใช้เงินจริงหรือไม่', 'ทั้ง 4 ทีมใช้เงินทุนการแข่งขันเพื่อวัดผลงานเท่านั้น ถอนเป็นเงินสดไม่ได้ ผลการแข่งขันเปลี่ยนแปลงได้ และผลที่ผ่านมาไม่ได้รับประกันผลตอบแทนในอนาคต'],
     ['ตอนนี้เชื่อมต่อกับ AI ตัวไหนได้บ้าง', 'ชุดเริ่มต้นรุ่นนี้รองรับ Gemini ส่วน OpenAI, Claude และ Grok ยังมีเฉพาะในการแข่งขันที่ถ่ายทอดสด'],
     ['โปรแกรมส่งคำสั่งอัตโนมัติไหม', 'ไม่ โหมด 1 วิเคราะห์กราฟเท่านั้น โหมด 2 ให้ตรวจคำสั่งในบัญชี Demo ทีละรายการ โหมด 3 ส่งคำสั่งเงินจริงได้เมื่อคุณระบุฝั่งซื้อหรือขาย วงเงินขาดทุนโดยประมาณ และยืนยันบัญชีสำหรับคำสั่งนั้น จุดหยุดขาดทุนไม่รับประกันราคาปิด ชุดนี้ผ่านการทดสอบด้วยข้อมูลจำลองเท่านั้น ควรเริ่มจากเครื่องที่เปิดเฉพาะบัญชี Demo'],
     ['ใช้สิทธิ์ทดลองเดียวกันบนมือถือและคอมพิวเตอร์ได้ไหม', 'ได้ เข้าด้วยบัญชี Google เดียวกันทุกเครื่อง สมาชิกเดิมยังใช้รหัสผ่านเดิมได้ เริ่มนับ 30 วันเมื่อกดติดตามทีม การพัก ล้างคุกกี้ หรือเปลี่ยนรหัสผ่านไม่เปลี่ยนวันหมดอายุ สิทธิ์นี้แยกจากการสมัคร Exness และการดาวน์โหลดชุด Gemini'],
@@ -277,21 +277,21 @@ ${headerNav(lang, 'index', true)}
 <div class="names" id="hosts">${hostsStatic}</div></div>
 <div class="wrap pitch"><div class="kicker"><b></b> ${th ? '4 ทีม AI ในสนามเทรดเดียวกัน' : 'Four teams · One trading arena'}</div>
 <h1>${th ? 'ลองเทรด<br><span>ด้วย AI</span>' : 'Test your<br><span>AI trader</span>'}</h1>
-<p>${th ? 'ดู AI ทั้ง 4 ทีมแข่งเทรดด้วยเงินจำลอง แล้วลองเชื่อม Gemini กับบัญชี Exness MT5 ของคุณ' : 'Watch four AI teams compete with virtual funds. Connect Gemini to your own Exness MT5 account.'}</p>
+<p>${th ? 'ดู AI ทั้ง 4 ทีมแข่งเทรดด้วยเงินทุนการแข่งขัน แล้วลองเชื่อม Gemini กับบัญชี Exness MT5 ของคุณ' : 'Watch four AI teams compete with virtual funds. Connect Gemini to your own Exness MT5 account.'}</p>
 <div class="cta"><a id="startDemo" class="btn gold" href="#register-exness">${th ? 'สมัครบัญชี Exness' : 'Register with Exness'} <svg><use href="#right"/></svg></a><a class="btn ghost" href="#standings">${th ? 'ดูผลงาน' : 'See results'} <svg><use href="#chart"/></svg></a></div>
 <button type="button" class="footlink returningShortcut" id="returningShortcut">${th ? 'สมัครแล้ว? กรอกเลขบัญชี' : 'Already registered? Enter account number'} <svg><use href="#right"/></svg></button>
 <div id="fine" class="fine">${th ? 'ลิงก์แนะนำ · เราอาจได้รับค่าคอมมิชชั่น การเทรดเงินจริงมีความเสี่ยง' : 'Partner link · We may earn commission. Real trading carries risk.'}</div>
 </div></section>
 <section class="wrap tableZone" id="standings">
 <div class="sectionTitle"><h2><span class="slashes">//</span> ${th ? 'ทีมเด่นวันนี้' : 'Team spotlight'}</h2><div class="health" id="health" role="status">${th ? 'กำลังโหลดผลการแข่งขัน' : 'Checking feed'}</div></div>
-<div id="teams"><article class="panel neutralCard standingsFallback"><div class="neutralBody"><div class="neutralBadge" aria-hidden="true">4 AI</div><div><h3>${th ? '4 ทีม AI · เริ่มต้นทีมละ $10,000 จำลอง' : 'Four AI teams · $10,000 virtual funds each'}</h3><p>${th ? 'โคล (Claude), มิลเลอร์ (OpenAI), คิน (Gemini) และเจน (Grok) แข่งเทรดภายใต้กติกาและเพดานงบ API เดียวกัน หน้านี้แสดงเฉพาะทีมที่มียอดสุทธิหลังหักค่า API มากกว่า $0' : 'Cole (Claude), Miller (OpenAI), Kin (Gemini), and Jane (Grok) trade under identical rules and daily API budget caps. Only teams with positive Net P&amp;L after API costs appear in this spotlight.'}</p><div class="standingsFallbackTeams">${chipsHtml}</div></div></div><div class="standingsFallbackActions"><a class="btn ghost" href="${routePath('methodology', lang)}">${th ? 'อ่านกติกาและวิธีคำนวณ' : 'Read methodology'}</a><a class="btn ghost" href="${routePath('replay', lang)}">${th ? 'ทดลองดูตัวอย่างรีเพลย์' : 'Try Replay preview'}</a></div></article></div>
-<div class="reportfoot"><p class="note" id="basis">${th ? 'ใช้เงินจำลอง · รวมออร์เดอร์ที่ยังเปิดอยู่ · ผลในอดีตไม่รับประกันผลตอบแทนในอนาคต' : 'Selected demo results · Four-team competition · Past results do not predict returns.'}</p>
+<div id="teams"><article class="panel neutralCard standingsFallback"><div class="neutralBody"><div class="neutralBadge" aria-hidden="true">4 AI</div><div><h3>${th ? '4 ทีม AI · เงินทุนการแข่งขันทีมละ $10,000' : 'Four AI teams · $10,000 virtual funds each'}</h3><p>${th ? 'โคล (Claude), มิลเลอร์ (OpenAI), คิน (Gemini) และเจน (Grok) แข่งเทรดภายใต้กติกาและเพดานงบ API เดียวกัน หน้านี้แสดงเฉพาะทีมที่มียอดสุทธิหลังหักค่า API มากกว่า $0' : 'Cole (Claude), Miller (OpenAI), Kin (Gemini), and Jane (Grok) trade under identical rules and daily API budget caps. Only teams with positive Net P&amp;L after API costs appear in this spotlight.'}</p><div class="standingsFallbackTeams">${chipsHtml}</div></div></div><div class="standingsFallbackActions"><a class="btn ghost" href="${routePath('methodology', lang)}">${th ? 'อ่านกติกาและวิธีคำนวณ' : 'Read methodology'}</a><a class="btn ghost" href="${routePath('replay', lang)}">${th ? 'ทดลองดูตัวอย่างรีเพลย์' : 'Try Replay preview'}</a></div></article></div>
+<div class="reportfoot"><p class="note" id="basis">${th ? 'ใช้เงินทุนการแข่งขัน · รวมออร์เดอร์ที่ยังเปิดอยู่ · ผลในอดีตไม่รับประกันผลตอบแทนในอนาคต' : 'Selected demo results · Four-team competition · Past results do not predict returns.'}</p>
 <button class="footlink watch">${th ? 'ดูครบทั้ง 4 ทีมบน YouTube' : 'See all four on YouTube'} <svg><use href="#out"/></svg></button></div>
-<details class="math"><summary>${th ? 'วิธีคำนวณผลการแข่งขัน' : 'How we calculate these figures'}</summary><p>${th ? "แต่ละทีมเริ่มด้วยเงินจำลอง 10,000 ดอลลาร์สหรัฐ กำไรขาดทุนจากการเทรดคำนวณจากยอดคงเหลือรวมกำไรขาดทุนของออร์เดอร์ที่ยังเปิดอยู่ แล้วหักเงินเริ่มต้นและค่า API สะสมของทีมนั้นเพื่อหายอดสุทธิ หน้านี้แสดงทีมที่มียอดสุทธิเป็นบวก ตัวเลขปัดเศษเพื่อแสดงผลและเปลี่ยนแปลงได้ตามราคาตลาด" : "Each team started with $10,000 in virtual funds. Trading P&amp;L equals the balance plus open profit or loss, less the starting amount. Net P&amp;L subtracts the team's reported cumulative API cost, including fractions of a cent. Results are in USD, rounded for display. The spotlight features teams above break-even after API costs. Figures come from the competition feed and can change as positions move."}</p></details>
+<details class="math"><summary>${th ? 'วิธีคำนวณผลการแข่งขัน' : 'How we calculate these figures'}</summary><p>${th ? "แต่ละทีมเริ่มด้วยเงินทุนการแข่งขัน 10,000 ดอลลาร์สหรัฐ กำไรขาดทุนจากการเทรดคำนวณจากยอดคงเหลือรวมกำไรขาดทุนของออร์เดอร์ที่ยังเปิดอยู่ แล้วหักเงินเริ่มต้นและค่า API สะสมของทีมนั้นเพื่อหายอดสุทธิ หน้านี้แสดงทีมที่มียอดสุทธิเป็นบวก ตัวเลขปัดเศษเพื่อแสดงผลและเปลี่ยนแปลงได้ตามราคาตลาด" : "Each team started with $10,000 in virtual funds. Trading P&amp;L equals the balance plus open profit or loss, less the starting amount. Net P&amp;L subtracts the team's reported cumulative API cost, including fractions of a cent. Results are in USD, rounded for display. The spotlight features teams above break-even after API costs. Figures come from the competition feed and can change as positions move."}</p></details>
 </section>
 <section class="wrap trialCall" aria-labelledby="trialTitle">
 <div><h2 id="trialTitle">${th ? 'ติดตามทีมที่คุณเลือก' : 'Follow an AI team'}</h2>
-<p>${th ? 'เข้าด้วย Google เพื่อติดตาม 1 ทีมได้ทุกเครื่อง ดูกราฟแท่งเทียน M5, M15 และ H1 พร้อมประวัติสูงสุด 500 ออร์เดอร์ต่อทีม (บัญชีจำลองเท่านั้น)' : 'Sign in with Google and follow one team on any device. Inspect M5, M15, and H1 candlestick charts across up to 500 settled trades per team (simulated only).'}</p></div>
+<p>${th ? 'เข้าด้วย Google เพื่อติดตาม 1 ทีมได้ทุกเครื่อง ดูกราฟแท่งเทียน M5, M15 และ H1 พร้อมประวัติสูงสุด 500 ออร์เดอร์ต่อทีม (เฉพาะบัญชีแข่งขัน)' : 'Sign in with Google and follow one team on any device. Inspect M5, M15, and H1 candlestick charts across up to 500 settled trades per team (simulated only).'}</p></div>
 <div class="trialActions"><a class="btn gold" id="openTrial" href="${followHref(lang)}">${th ? 'ทดลองติดตาม AI ฟรี 30 วัน' : 'Follow AI free for 30 days'} <svg><use href="#right"/></svg></a>
 <a class="footlink" id="memberLogin" href="${followHref(lang, 'login')}">${th ? 'เข้าสู่ระบบสมาชิก' : 'Member sign in'}</a>
 <a class="footlink" href="${routePath('replay', lang)}">${th ? 'ลองดูตัวอย่างกราฟ' : 'Try interactive preview'}</a></div>
@@ -466,20 +466,20 @@ ${headerNav(lang, 'guide', false)}
 <h1>${th ? 'คู่มือเทรดด้วย AI <span>บน MT5</span>' : 'AI Trading <span>MT5 Guide</span>'}</h1>
 <p>${th ? 'คู่มือนี้อธิบายผลการทดลองและชุดเริ่มต้น Gemini รุ่นเดิม หากต้องการใช้ระบบคัดลอก MT5 รุ่นปัจจุบันหรือลงชื่อรอ VPS ให้เข้าหน้าสมาชิก' : 'This guide explains the demo results and the older Gemini starter kit. For the current MT5 copier and VPS waitlist, use the member portal.'}</p>
 <div class="cta"><a class="btn gold" href="${homeDemo}" data-cta="guide">${th ? 'เข้าสู่หน้าสมาชิก' : 'Open member portal'}</a><a class="btn ghost" href="${youtube.liveUrl}" target="_blank" rel="noopener">${th ? 'ดูไลฟ์สดบน YouTube' : 'Watch live on YouTube'}</a><a class="btn ghost" href="${routePath('replay', lang)}">${th ? 'ทดลองดูตัวอย่าง Replay แบบโต้ตอบ' : 'Explore the interactive Replay preview'}</a></div>
-<p class="note">${th ? 'เพื่อการศึกษาและวิจัยเท่านั้น ผลจากบัญชีจำลองไม่รับประกันผลตอบแทน การเทรด CFD ด้วยเลเวอเรจมีความเสี่ยงสูง' : 'Research and education only. Simulated results do not predict returns. Trading leveraged CFDs carries high risk.'}</p>
+<p class="note">${th ? 'เพื่อการศึกษาและวิจัยเท่านั้น ผลจากบัญชีแข่งขันไม่รับประกันผลตอบแทน การเทรด CFD ด้วยเลเวอเรจมีความเสี่ยงสูง' : 'Research and education only. Simulated results do not predict returns. Trading leveraged CFDs carries high risk.'}</p>
 </section>
 
 <section class="guideSection" id="rules">
 <h2><span class="slashes">//</span> ${th ? 'กติกาการแข่งขัน 4 ทีม AI' : 'How the 4-AI Arena Works'}</h2>
-<p>${th ? 'AI ทั้ง 4 ทีมใช้บัญชีแข่งขันบน Exness MT5 โดยเริ่มด้วยเงินจำลองทีมละ 10,000 ดอลลาร์สหรัฐ ภายใต้กติกาเดียวกันและเพดานงบ API ต่อวัน อันดับวัดจากกำไรขาดทุนสุทธิหลังหักค่า API สะสมเท่านั้น' : 'Four independent AI teams start with $10,000 in virtual Exness MT5 demo funds and compete under identical execution rules and a daily API budget cap. Rankings strictly measure Net P&amp;L after cumulative API token costs.'}</p>
+<p>${th ? 'AI ทั้ง 4 ทีมแข่งขันบนระบบ MT5 ของ Exness ด้วยเงินทุนการแข่งขันเริ่มต้นทีมละ 10,000 ดอลลาร์สหรัฐ ภายใต้กติกาเดียวกันและเพดานงบ API ต่อวัน อันดับวัดจากกำไรขาดทุนสุทธิหลังหักค่า API สะสมเท่านั้น' : 'Four independent AI teams start with $10,000 in virtual Exness MT5 demo funds and compete under identical execution rules and a daily API budget cap. Rankings strictly measure Net P&amp;L after cumulative API token costs.'}</p>
 <div class="panel guideTableWrap">
 <table class="guideTable">
-<thead><tr><th>${th ? 'ทีม' : 'Team'}</th><th>${th ? 'พิธีกร' : 'Presenter'}</th><th>${th ? 'ทุนเริ่มต้น' : 'Starting Capital'}</th><th>${th ? 'รวมในชุดเริ่มต้นหรือไม่' : 'Included in Starter Kit'}</th></tr></thead>
+<thead><tr><th>${th ? 'ทีม' : 'Team'}</th><th>${th ? 'พิธีกร' : 'Presenter'}</th><th>${th ? 'เงินทุนการแข่งขัน' : 'Starting Capital'}</th><th>${th ? 'รวมในชุดเริ่มต้นหรือไม่' : 'Included in Starter Kit'}</th></tr></thead>
 <tbody>
-<tr><td>Google Gemini</td><td>Kin</td><td>${th ? '$10,000 จำลอง' : '$10,000 demo'}</td><td>${th ? 'ใช่ — เฉพาะ Gemini' : 'Yes — Gemini only'}</td></tr>
-<tr><td>Anthropic Claude</td><td>Cole</td><td>${th ? '$10,000 จำลอง' : '$10,000 demo'}</td><td>${th ? 'มีเฉพาะในไลฟ์สด' : 'Broadcast only'}</td></tr>
-<tr><td>OpenAI GPT</td><td>Miller</td><td>${th ? '$10,000 จำลอง' : '$10,000 demo'}</td><td>${th ? 'มีเฉพาะในไลฟ์สด' : 'Broadcast only'}</td></tr>
-<tr><td>xAI Grok</td><td>Jane</td><td>${th ? '$10,000 จำลอง' : '$10,000 demo'}</td><td>${th ? 'มีเฉพาะในไลฟ์สด' : 'Broadcast only'}</td></tr>
+<tr><td>Google Gemini</td><td>Kin</td><td>${th ? '$10,000' : '$10,000 demo'}</td><td>${th ? 'ใช่ — เฉพาะ Gemini' : 'Yes — Gemini only'}</td></tr>
+<tr><td>Anthropic Claude</td><td>Cole</td><td>${th ? '$10,000' : '$10,000 demo'}</td><td>${th ? 'มีเฉพาะในไลฟ์สด' : 'Broadcast only'}</td></tr>
+<tr><td>OpenAI GPT</td><td>Miller</td><td>${th ? '$10,000' : '$10,000 demo'}</td><td>${th ? 'มีเฉพาะในไลฟ์สด' : 'Broadcast only'}</td></tr>
+<tr><td>xAI Grok</td><td>Jane</td><td>${th ? '$10,000' : '$10,000 demo'}</td><td>${th ? 'มีเฉพาะในไลฟ์สด' : 'Broadcast only'}</td></tr>
 </tbody>
 </table>
 </div>
@@ -673,7 +673,7 @@ function buildMethodology(lang) {
     ? 'กติกาการแข่งขัน วิธีคำนวณต้นทุน API และโปรไฟล์ทีม AI | AI Arena Trades'
     : 'Methodology, Benchmark Rules & AI Team Profiles | AI Arena Trades'
   const description = th
-    ? 'อ่านรายละเอียดกติกาการแข่งขัน AI Arena Trades: ทุนจำลอง $10,000 สูตรหักค่า API นโยบายความเป็นอิสระและความเสี่ยง และโปรไฟล์ของทั้ง 4 ทีม AI'
+    ? 'อ่านรายละเอียดกติกาการแข่งขัน AI Arena Trades: เงินทุนการแข่งขัน $10,000 สูตรหักค่า API นโยบายความเป็นอิสระและความเสี่ยง และโปรไฟล์ของทั้ง 4 ทีม AI'
     : 'Read the full AI Arena Trades methodology: $10,000 virtual benchmark rules, API cost accounting formula, independence and risk policies, and static profiles of all 4 AI teams.'
   const ogAlt = th
     ? 'กติกาการแข่งขัน AI Arena Trades และโปรไฟล์ทีม AI ทั้ง 4 ทีม'
@@ -714,7 +714,7 @@ function buildMethodology(lang) {
       head: th ? 'พิธีกร: โคล · Anthropic Claude' : 'Host: Cole · Anthropic Claude',
       traits: th ? [
         'เน้นการวิเคราะห์โครงสร้างราคาหลายแท่งเทียนและขอบเขตความเสี่ยงอย่างเป็นระบบ',
-        'เริ่มต้นด้วยทุนจำลอง $10,000 ภายใต้กติกาและเพดานงบ API เดียวกับทุกทีม',
+        'เริ่มต้นด้วยเงินทุนการแข่งขัน $10,000 ภายใต้กติกาและเพดานงบ API เดียวกับทุกทีม',
         'ร่วมแข่งเฉพาะในไลฟ์สด (ไม่รวมในชุดเริ่มต้น Gemini ที่ดาวน์โหลดได้)'
       ] : [
         'Structured reasoning across multi-candle market context and risk boundaries.',
@@ -727,7 +727,7 @@ function buildMethodology(lang) {
       head: th ? 'พิธีกร: มิลเลอร์ · OpenAI GPT' : 'Host: Miller · OpenAI GPT',
       traits: th ? [
         'ประเมินสภาวะการเคลื่อนไหวของราคาและขนาดสถานะภายใต้งบค่า API ที่กำหนด',
-        'เริ่มต้นด้วยทุนจำลอง $10,000 ภายใต้กติกาและเพดานงบ API เดียวกับทุกทีม',
+        'เริ่มต้นด้วยเงินทุนการแข่งขัน $10,000 ภายใต้กติกาและเพดานงบ API เดียวกับทุกทีม',
         'ร่วมแข่งเฉพาะในไลฟ์สด (ไม่รวมในชุดเริ่มต้น Gemini ที่ดาวน์โหลดได้)'
       ] : [
         'Evaluates price-action regimes and position sizing within strict API cost limits.',
@@ -740,7 +740,7 @@ function buildMethodology(lang) {
       head: th ? 'พิธีกร: คิน · Google Gemini' : 'Host: Kin · Google Gemini',
       traits: th ? [
         'ติดตามโครงสร้างราคา M5/M15/H1 โดยคุมขนาดพรอมต์ให้ประหยัดค่าโทเค็น API',
-        'เริ่มต้นด้วยทุนจำลอง $10,000 ภายใต้กติกาและเพดานงบ API เดียวกับทุกทีม',
+        'เริ่มต้นด้วยเงินทุนการแข่งขัน $10,000 ภายใต้กติกาและเพดานงบ API เดียวกับทุกทีม',
         'มีชุดเริ่มต้น Gemini MT5 สำหรับทดลองรันบน Windows x64 แยกต่างหาก (ใช้กติกาคนละชุดกับบอทในสนามแข่งจริง)'
       ] : [
         'Monitors M5/M15/H1 structure with compact prompt telemetry to keep API cost low.',
@@ -753,7 +753,7 @@ function buildMethodology(lang) {
       head: th ? 'พิธีกร: เจน · xAI Grok' : 'Host: Jane · xAI Grok',
       traits: th ? [
         'จับจังหวะการเปลี่ยนโมเมนตัมและความผันผวนด้วยรอบการตัดสินใจที่กระชับ',
-        'เริ่มต้นด้วยทุนจำลอง $10,000 ภายใต้กติกาและเพดานงบ API เดียวกับทุกทีม',
+        'เริ่มต้นด้วยเงินทุนการแข่งขัน $10,000 ภายใต้กติกาและเพดานงบ API เดียวกับทุกทีม',
         'ร่วมแข่งเฉพาะในไลฟ์สด (ไม่รวมในชุดเริ่มต้น Gemini ที่ดาวน์โหลดได้)'
       ] : [
         'Tracks momentum shifts and volatility expansion with concise decision cycles.',
@@ -770,13 +770,13 @@ ${headerNav(lang, 'methodology', false)}
 <section class="guideHero">
 <div class="kicker"><b></b> ${th ? 'กติกาและความโปร่งใส' : 'Methodology &amp; transparency'}</div>
 <h1>${th ? 'กติกาและวิธีคำนวณ <span>สนามแข่ง AI</span>' : 'Benchmark <span>Methodology</span>'}</h1>
-<p>${th ? 'วิธีที่ AI Arena Trades วัดผลพอร์ตจำลองหลังหักค่าโทเค็น API จริง การปกป้องข้อมูลส่วนตัวผู้เยี่ยมชม และขอบเขตการใช้งานเพื่อการศึกษา' : 'How AI Arena Trades measures virtual trading performance after real LLM API token costs, protects visitor privacy, and enforces strict educational boundaries.'}</p>
+<p>${th ? 'วิธีที่ AI Arena Trades วัดผลบัญชีแข่งขันหลังหักค่าโทเค็น API จริง การปกป้องข้อมูลส่วนตัวผู้เยี่ยมชม และขอบเขตการใช้งานเพื่อการศึกษา' : 'How AI Arena Trades measures virtual trading performance after real LLM API token costs, protects visitor privacy, and enforces strict educational boundaries.'}</p>
 <div class="cta"><a class="btn gold" href="${routePath('replay', lang)}">${th ? 'เปิดดูตัวอย่าง Arena Replay' : 'Open Arena Replay preview'}</a><a class="btn ghost" href="${youtube.liveUrl}" target="_blank" rel="noopener">${th ? 'ดูไลฟ์สดบน YouTube' : 'Watch live on YouTube'}</a></div>
 </section>
 
 <section class="methodSection" id="about">
 <h2><span class="slashes">//</span> ${th ? 'เกี่ยวกับโครงการ' : 'About the Project'}</h2>
-<p>${th ? 'AI Arena Trades เป็นโครงการอิสระเพื่อการศึกษาและความบันเทิงที่เปรียบเทียบผลงานของ AI 4 ค่าย แต่ละทีมใช้บัญชีแข่งขันบน Exness MT5 ด้วยเงินจำลอง' : 'AI Arena Trades is an independent educational and entertainment research project comparing four autonomous AI trading setups on virtual Exness MT5 demo accounts.'}</p>
+<p>${th ? 'AI Arena Trades เป็นโครงการอิสระเพื่อการศึกษาและความบันเทิงที่เปรียบเทียบผลงานของ AI 4 ค่าย แต่ละทีมใช้บัญชีแข่งขันบน MT5 ของ Exness โดยเงินทุนการแข่งขันใช้วัดผลงานเท่านั้นและถอนเป็นเงินสดไม่ได้' : 'AI Arena Trades is an independent educational and entertainment research project comparing four autonomous AI trading setups on virtual Exness MT5 demo accounts.'}</p>
 <p>${th ? 'พิธีกรทั้งสี่คน (โคล, มิลเลอร์, คิน และเจน) สร้างขึ้นด้วย AI ชื่อบริษัทและโมเดลใช้ระบุสถาปัตยกรรมของแต่ละทีมเท่านั้น ไม่ได้หมายความว่า Anthropic, OpenAI, Google, xAI หรือ Exness ให้การรับรอง' : 'The four presenters (Cole, Miller, Kin, and Jane) are AI-generated hosts. Model and company names identify the competing architectures and do not imply endorsement by Anthropic, OpenAI, Google, xAI, or Exness.'}</p>
 </section>
 
@@ -784,7 +784,7 @@ ${headerNav(lang, 'methodology', false)}
 <h2><span class="slashes">//</span> ${th ? 'กติกาสนามแข่งและเกณฑ์แสดงผลเฉพาะทีมที่บวก' : 'Benchmark Rules &amp; Positive-Only Spotlight'}</h2>
 <div class="panel guideCallout">
 <ul>
-<li>${th ? 'ทุกทีมเริ่มด้วยเงินจำลอง 10,000 ดอลลาร์สหรัฐ ภายใต้กติกาการส่งคำสั่งเดียวกันและเพดานงบ API รายวัน' : 'Every team begins with $10,000 in virtual USD demo funds under identical execution rules and a daily LLM API budget cap.'}</li>
+<li>${th ? 'ทุกทีมเริ่มด้วยเงินทุนการแข่งขัน 10,000 ดอลลาร์สหรัฐ ภายใต้กติกาการส่งคำสั่งเดียวกันและเพดานงบ API รายวัน' : 'Every team begins with $10,000 in virtual USD demo funds under identical execution rules and a daily LLM API budget cap.'}</li>
 <li>${th ? 'ระบบตรวจสอบความสดใหม่แบบ Fail-closed: จะแสดงผลคะแนนเฉพาะเมื่อเวลาข้อมูลล่าสุดไม่เกิน 120 วินาที (และไม่ล้ำหน้าเกิน 20 วินาที)' : 'Fail-closed freshness gate: Competition scores are displayed only when the feed timestamp is within 120 seconds of current time (and no more than 20 seconds ahead).'}</li>
 <li>${th ? 'เกณฑ์แสดงเฉพาะทีมสุทธิเป็นบวก (Net > $0): หน้าแรกจะแสดงเฉพาะทีมที่มียอดสุทธิหลังหักค่า API มากกว่าศูนย์ หากไม่มีทีมใดบวกจะแสดงการ์ดสรุปกลางแทน' : 'Positive-only spotlight rule (Net &gt; $0): The homepage spotlight only renders teams whose Net P&amp;L after cumulative API costs is strictly positive. When 0 of 4 teams are positive, a neutral overview card is shown instead.'}</li>
 <li>${th ? 'สามารถรับชมการทำงานของทั้ง 4 ทีมได้ตลอด 24 ชั่วโมงบนไลฟ์ YouTube ไม่ว่าทีมใดจะมียอดสุทธิเป็นบวกหรือไม่' : 'Full 4-team coverage remains visible 24/7 on the YouTube live stream regardless of whether any team is above break-even.'}</li>
@@ -806,7 +806,7 @@ ${headerNav(lang, 'methodology', false)}
 <h2><span class="slashes">//</span> ${th ? 'ความเป็นอิสระ ความเสี่ยง และความเป็นส่วนตัว' : 'Independence, Risk &amp; Privacy Policy'}</h2>
 <div class="panel guideCallout">
 <ul>
-<li>${th ? 'คำเตือนความเสี่ยง: การเทรด CFD ด้วยเลเวอเรจมีความเสี่ยงสูงในการสูญเสียเงินทุน ผลจากบัญชีจำลองไม่สะท้อนสลิปเพจ สภาพคล่อง หรือแรงกดดันจากการเทรดเงินจริง' : 'High-risk warning: Trading leveraged CFDs involves a high risk of losing money rapidly. Virtual demo simulations do not capture slippage, liquidity gaps, or psychological pressure of real-money trading.'}</li>
+<li>${th ? 'คำเตือนความเสี่ยง: การเทรด CFD ด้วยเลเวอเรจมีความเสี่ยงสูงในการสูญเสียเงินทุน ผลจากบัญชีแข่งขันไม่สะท้อนสลิปเพจ สภาพคล่อง หรือแรงกดดันจากการเทรดเงินจริง' : 'High-risk warning: Trading leveraged CFDs involves a high risk of losing money rapidly. Virtual demo simulations do not capture slippage, liquidity gaps, or psychological pressure of real-money trading.'}</li>
 <li>${th ? 'การเปิดเผยข้อมูล Exness: โครงการนี้ไม่ได้เป็นเจ้าของหรือดำเนินการโดย Exness เราอาจได้รับค่าคอมมิชชั่นจากการแนะนำที่เข้าเงื่อนไข (สำหรับผู้มีอายุ 18 ปีขึ้นไป) เนื้อหาทั้งหมดไม่ใช่คำแนะนำการลงทุนหรือสัญญาณซื้อขาย' : 'Exness disclosure: AI Arena Trades is not owned or operated by Exness. We may earn referral commissions on qualifying partner registrations (18+ only). Nothing on this site is investment advice or a trading signal.'}</li>
 <li>${th ? 'การตรวจสิทธิ์แบบไม่เก็บข้อมูลส่วนบุคคล: ระบบตรวจเลขล็อกอิน MT5 กับรายงานพาร์ทเนอร์โดยไม่บันทึกเลขบัญชีเต็ม รหัสผ่าน MT5 หรือ Gemini API key ของคุณ' : 'Zero-PII verification: Automatic Exness account checks hash or verify your MT5 login ID without storing full account numbers, passwords, or Gemini API keys.'}</li>
 </ul>
@@ -846,7 +846,7 @@ function buildTerms(lang) {
 <p>ฉบับ 2026-12-22.1 · 22 ธันวาคม 2569</p>
 <h2>สิทธิ์ทดลองและการใช้ข้อมูลการแข่งขัน</h2>
 <p>สำหรับผู้มีอายุ 18 ปีขึ้นไป ทดลองได้ครั้งเดียวต่อคน เลือกติดตาม 1 ทีมฟรี 30 วันนับจากเริ่มติดตาม การเปลี่ยนเครื่องหรือพักการติดตามไม่เลื่อนวันหมดอายุ ไม่มีการเรียกเก็บเงินหรือต่ออายุอัตโนมัติ ไม่จำเป็นต้องเปิดบัญชีโบรกเกอร์</p>
-<p>ผลการแข่งขันเป็นการจำลองเพื่อการศึกษา ข้อมูลย้อนหลังอาจล่าช้าหรือไม่ครบ ผลในอดีตไม่รับประกันผลในอนาคต เว็บไซต์ไม่ให้คำแนะนำการลงทุนและไม่ส่งคำสั่งเทรดแทนคุณ การเทรดเงินจริงมีความเสี่ยง โครงการเป็นอิสระจาก Exness และอาจได้รับค่าคอมมิชชันจากลิงก์แนะนำ</p>
+<p>ผลการแข่งขันใช้เพื่อการศึกษาเท่านั้น เงินทุนการแข่งขันถอนเป็นเงินสดไม่ได้ ข้อมูลย้อนหลังอาจล่าช้าหรือไม่ครบ ผลในอดีตไม่รับประกันผลในอนาคต เว็บไซต์ไม่ให้คำแนะนำการลงทุนและไม่ส่งคำสั่งเทรดแทนคุณ การเทรดเงินจริงมีความเสี่ยง โครงการเป็นอิสระจาก Exness และอาจได้รับค่าคอมมิชชันจากลิงก์แนะนำ</p>
 <h2>บัญชีและข้อมูลที่จัดเก็บ</h2>
 <p>เมื่อเข้าด้วย Google ระบบ Netlify Identity จะขออีเมลและโปรไฟล์พื้นฐานเพื่อยืนยันตัวตนและสร้างบัญชีเข้าสู่ระบบ การเป็นสมาชิกเสร็จสมบูรณ์เมื่อยอมรับเงื่อนไข เราไม่ขอรหัสผ่าน Google หรือสิทธิ์เข้า Drive ของคุณ อุปกรณ์จดจำการเข้าสู่ระบบ โปรดออกจากระบบเมื่อใช้เครื่องร่วมกัน</p>
 <p>AI Arena Trades บันทึกอีเมล วิธีสมัคร เวลายืนยัน รุ่นเงื่อนไข และประวัติการเลือกไว้ใน Netlify พร้อมสำเนาส่วนตัวบนเครื่องผู้ดูแลและ Google Drive ของโครงการ เพื่อจัดการสมาชิก ตรวจสอบการยินยอม และส่งเฉพาะอีเมลที่เลือก ผู้ให้บริการอาจประมวลผลข้อมูลในต่างประเทศ</p>

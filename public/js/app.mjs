@@ -1,11 +1,12 @@
 import { installLivePlayer } from './live-player.mjs?v=2.14.0'
+import { installHighlights } from './highlights.mjs?v=2.15.0'
 import { masterCurve } from './master-curve.mjs?v=2.12.0'
-import { renderCurve, sparkline } from './master-chart.mjs?v=2.14.0'
+import { renderCurve, sparkline } from './master-chart.mjs?v=2.15.0'
 import { landingSource } from './campaigns.mjs?v=2.9.0'
 import { cash, current, escapeHtml, teams } from './core.mjs'
-import { currentLang, startLanguage, t } from './language.mjs?v=2.14.0'
-import { renderJourney, renderConnection, accountCard, friendlyError } from './portal.mjs?v=2.14.0'
-import { createTrial } from './trial.mjs?v=2.14.0'
+import { currentLang, startLanguage, t } from './language.mjs?v=2.15.0'
+import { renderJourney, renderConnection, accountCard, friendlyError } from './portal.mjs?v=2.15.0'
+import { createTrial } from './trial.mjs?v=2.15.0'
 import { liveResult, freshnessMs, capitalSimulations } from './master-results.mjs?v=2.12.0'
 
 const $ = (s) => document.querySelector(s)
@@ -236,7 +237,7 @@ function renderFeed() {
     return
   }
 
-  $('#chartCaption').textContent = t('Demo Arena Equity (USD · $10,000 start)', 'มูลค่าสุทธิของบัญชีแข่งขัน (USD · เงินจำลองเริ่มต้น $10,000)')
+  $('#chartCaption').textContent = t('Demo Arena Equity (USD · $10,000 start)', 'มูลค่าสุทธิของบัญชีแข่งขัน (USD · เงินทุนการแข่งขันเริ่มต้น $10,000)')
   if (!scores?.rows?.length) {
     $('#equityChart').innerHTML = `<p class="tiny mutedChart">${t('Waiting for feed…', 'กำลังรอข้อมูลสด…')}</p>`
     $('#killFeedBody').innerHTML = ''
@@ -652,6 +653,7 @@ if ('IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: re
 }
 
 const stopInlineLive = installLivePlayer(document)
+installHighlights(document, stopInlineLive)
 
 $('#eligibility').onchange = () => { $('#registerBtn').disabled = !$('#eligibility').checked }
 function openRegistration(path) {

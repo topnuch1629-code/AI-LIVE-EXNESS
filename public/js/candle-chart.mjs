@@ -138,7 +138,7 @@ function labels(){
   $('retryCandles').textContent=t('Retry','ลองอีกครั้ง')
   $('chartMethod').textContent=t('Chart data and arrows','ที่มาของแท่งเทียนและลูกศร')
   $('candleNote').textContent=t('Arrows mark actual simulated MT5 fills. Up means buy, down means sell. Your browser reads Exness daily Bid ticks for this market directly to draw candles. These reference prices may differ from MT5 fills and TradingView on the broadcast. Archives can arrive later. Empty intervals are skipped and marked with a dotted divider.',
-    'ลูกศรชี้ขึ้นคือซื้อ ชี้ลงคือขาย แสดงราคาในบัญชีจำลอง MT5 เบราว์เซอร์โหลดข้อมูลราคารับซื้อ (Bid) รายวันจาก Exness โดยตรงเพื่อสร้างแท่งเทียน ราคาอ้างอิงอาจต่างจากราคาที่เทรดได้และกราฟ TradingView ในไลฟ์ ไฟล์รายวันอาจมาช้า เส้นประแนวตั้งคั่นช่วงเวลาที่ไม่มีข้อมูล')
+    'ลูกศรชี้ขึ้นคือซื้อ ชี้ลงคือขาย แสดงราคาในบัญชีแข่งขัน MT5 เบราว์เซอร์โหลดข้อมูลราคารับซื้อ (Bid) รายวันจาก Exness โดยตรงเพื่อสร้างแท่งเทียน ราคาอ้างอิงอาจต่างจากราคาที่เทรดได้และกราฟ TradingView ในไลฟ์ ไฟล์รายวันอาจมาช้า เส้นประแนวตั้งคั่นช่วงเวลาที่ไม่มีข้อมูล')
   for(const btn of $('timeframes').children)btn.setAttribute('aria-pressed',String(+btn.dataset.minutes*60000===period))
 }
 for(const btn of $('timeframes').children)btn.onclick=()=>{

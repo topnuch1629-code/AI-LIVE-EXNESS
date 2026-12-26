@@ -1,4 +1,4 @@
-import {renderHistory} from './trade-history.mjs?v=2.0.1'
+import {renderHistory} from './trade-history.mjs?v=2.15.0'
 import {initAuth,renderAuth,session,resetLogin} from './membership.mjs?v=2.0.1'
 import {startLanguage,t} from './language.mjs?v=2.0.1'
 import {teams,youtube,current} from './core.mjs?v=2.14.0'
@@ -93,7 +93,7 @@ function showRounds(rounds){
 }
 function renderSummary(){
   const {state,summary}=pass
-  put('records','Competition recap','สรุปผลการแข่งขันจำลอง')
+  put('records','Competition recap','สรุปผลการแข่งขัน')
   const active=state==='active'
   show('counts',active&&!!summary)
   show('method',active&&!!summary)
@@ -217,7 +217,7 @@ function render(){
   $('watch').href=youtube.liveUrl
   put('back','← Back to results','← กลับไปดูผลการแข่งขัน')
   put('watch','Watch on YouTube ↗','ดูไลฟ์บน YouTube ↗')
-  put('warning','Educational simulation only. No trading signals or real orders. Past performance does not predict returns. AI Arena Trades is independent of Exness.','ใช้เงินจำลองเพื่อการศึกษาเท่านั้น ไม่มีสัญญาณให้เทรดตามหรือการส่งคำสั่งจริง ผลในอดีตไม่รับประกันผลในอนาคต AI Arena Trades เป็นโครงการอิสระจาก Exness')
+  put('warning','Educational simulation only. No trading signals or real orders. Past performance does not predict returns. AI Arena Trades is independent of Exness.','ใช้เงินทุนการแข่งขันเพื่อการศึกษาเท่านั้น ไม่มีสัญญาณให้เทรดตามหรือการส่งคำสั่งจริง ผลในอดีตไม่รับประกันผลในอนาคต AI Arena Trades เป็นโครงการอิสระจาก Exness')
   put('heading','Follow an AI team','ลองตามทีม AI')
   put('offer','Free for 30 days','ฟรี 30 วัน')
   put('lead','Pick a team and review entry prices, exits and net results on a chart. No MT5 or API key needed.','เลือกทีมจากไลฟ์ ดูราคาเข้า–ออกและกำไรขาดทุนย้อนหลังบนกราฟ ไม่ต้องติดตั้ง MT5 หรือใช้ API Key')

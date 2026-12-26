@@ -725,3 +725,62 @@ html:root .hero .resultsLead{max-width:43%;font-size:clamp(15px,1.2vw,18px);line
   @keyframes coverLight{to{transform:translateX(100%)}}
   @keyframes invitePlay{0%,46%,100%{transform:scale(1)}21%,73%{transform:scale(1.13)}}
 }
+
+/* English Shorts from the competition archive */
+#highlights{margin-block:44px;scroll-margin-top:28px}
+.highlightsHead,.highlightsHead p,.clipNav,.clipMeta{display:flex;align-items:center}
+.highlightsHead,.clipMeta,#highlightPlayer .clipNav{justify-content:space-between}
+.highlightsHead{gap:12px;margin-bottom:16px}
+.highlightsHead p{gap:6px;flex-wrap:wrap;margin-top:10px;font-size:14px;color:var(--muted)}
+.highlightsHead p b{color:var(--light);margin-right:6px}
+.highlightsHead p svg{width:23px;height:23px}
+#clipRail{display:grid;grid-auto-flow:column;grid-auto-columns:calc((100% - 64px)/5);gap:16px;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scrollbar-width:none;scroll-behavior:smooth}
+#clipRail::-webkit-scrollbar{display:none}
+.clipCard{isolation:isolate;position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-end;gap:12px;padding:16px;aspect-ratio:2/3;width:100%;background:#0b1524;border-radius:16px;border:1px solid #344359;scroll-snap-align:start;text-align:left;color:#fff}
+.clipCard img,.clipCard:after{position:absolute;inset:0;z-index:-1;width:100%;height:100%;object-fit:cover;object-position:top}
+.clipCard:after{content:'';background:linear-gradient(180deg,#04091496,transparent 25%,transparent 44%,#060d1a9c 63%,#070f1dfc 81%,#0e192a)}
+.clipCard img{transition:transform .24s ease;object-position:50% 8%}
+.clipCard[data-episode="11"] img{object-position:center bottom}
+.clipCard[data-episode="11"]:after{background:linear-gradient(#04091442,transparent 32%,#060d1a90 54%,#070f1d 67%,#0e192a)}
+.clipCard strong{font:800 clamp(16px,1.35vw,20px)/1.35 Manrope,Arial,sans-serif;min-height:2.7em;overflow-wrap:anywhere;text-wrap:balance}
+.clipMeta{width:100%;font:500 13px/1.35 Plex,monospace;gap:6px;text-shadow:0 1px 4px #000}
+.clipEpisode{position:absolute;top:13px;left:13px;border-radius:6px;padding:4px 8px;font:italic 800 16px/1 Barlow,sans-serif;letter-spacing:.04em;color:#10151e;background:var(--gold)}
+.clipPlay,.clipNav button{border-radius:50%;display:grid;place-items:center;width:42px;height:42px;flex:none}
+.clipPlay{background:#fffffff5;color:#080e18;box-shadow:0 3px 14px #0006}
+.clipCard:is(:hover,:focus-visible){border-color:var(--gold);outline-offset:-3px}
+.clipCard:is(:hover,:focus-visible) .clipPlay{background:var(--gold)}
+.clipNav{gap:8px}
+.clipNav button{border:1px solid #405065;color:var(--light);background:#122033}
+.clipNav button:first-child svg{transform:rotate(180deg)}
+.clipNav button:disabled{opacity:.4;cursor:default}
+.clipNav button:not(:disabled):hover{color:var(--gold);border-color:currentColor}
+#highlightPlayer{padding:12px;width:min(94vw,490px,max(270px,calc((100dvh - 148px)*9/16 + 26px)));max-width:96vw;max-height:98dvh}
+#highlightPlayer .dialogTop{margin-bottom:10px}
+#clipTitle{font-size:16px;line-height:1.35;overflow-wrap:anywhere}
+#clipFrame{background:#030811;border-radius:10px;overflow:hidden}
+#clipFrame iframe{display:block;width:100%;aspect-ratio:9/16;min-height:200px;max-height:max(200px,calc(100dvh - 152px));border:0}
+#highlightPlayer .clipNav{margin-top:10px}
+#highlightPlayer .footlink{color:var(--sky);font-size:13px;text-align:center}
+html:has(#highlightPlayer[open]){overflow:hidden}
+@media(max-width:1099px){
+  #clipRail{grid-auto-columns:clamp(194px,25vw,250px);gap:12px}
+  .clipCard{padding:14px}
+}
+@media(max-width:740px){
+  #highlights{margin-block:32px}
+  .highlightsHead{align-items:flex-end;flex-wrap:wrap;position:relative}
+  .highlightsHead h2{line-height:1.2}
+  .highlightsHead p{padding-right:94px;gap:2px 5px;font-size:13px}
+  .highlightsHead p span{flex-basis:100%}
+  .highlightsHead .clipNav{position:absolute;right:0;bottom:0}
+  .clipNav button{width:40px;height:40px}
+  #clipRail{grid-auto-columns:clamp(150px,calc((100% - 12px)/2),215px)}
+  .clipEpisode{top:10px;left:10px}
+  .clipCard{padding:12px;gap:9px}
+  .clipCard strong{font-size:clamp(14px,3.85vw,16px)}
+  .clipPlay{width:36px;height:36px}
+}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){
+  .clipCard:hover img{transform:scale(1.045)}
+}
+@media(prefers-reduced-motion:reduce){#clipRail{scroll-behavior:auto}}

@@ -1,6 +1,6 @@
-import {t,startLanguage,registerTranslations} from './language.mjs?v=2.3.0'
+import {t,startLanguage,registerTranslations} from './language.mjs?v=2.15.0'
 import {teams,normalizeSource} from './core.mjs?v=2.3.0'
-import {i18nDict} from './i18n-dict.mjs?v=2.0.1'
+import {i18nDict} from './i18n-dict.mjs?v=2.15.0'
 import {M5,groupBars,visibleBars} from './market-bars.mjs?v=2.0.1'
 
 registerTranslations(i18nDict)
