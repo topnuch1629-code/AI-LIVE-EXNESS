@@ -11,8 +11,8 @@
 <meta property="og:image" content="https://ai-arena.live/assets/arena.webp">
 <link rel="icon" href="/assets/mark.svg">
 <link rel="preload" href="/assets/type/display.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/styles.css?v=2.15.0">
-<script type="module" src="/js/app.mjs?v=2.15.0"></script>
+<link rel="stylesheet" href="/styles.css?v=2.16.0">
+<script type="module" src="/js/app.mjs?v=2.16.0"></script>
 </head>
 <body>
 <svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" width="0" height="0" class="sprite"><defs>
@@ -22,6 +22,12 @@
 <symbol id="close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
 <symbol id="chart" viewBox="0 0 24 24"><path d="M4 18v-4m5 4V9m5 9V5m5 13V3" stroke-width="3"/></symbol>
 <symbol id="shield" viewBox="0 0 24 24"><path d="M12 3 4 6v6c0 5 3.4 8.3 8 9 4.6-.7 8-4 8-9V6l-8-3Z"/><path d="m9 12 2 2 4-4"/></symbol>
+<symbol id="controls" viewBox="0 0 24 24"><path d="M3 7h4m5 0h9M3 17h9m5 0h4"/><circle cx="9.5" cy="7" r="2.5"/><circle cx="14.5" cy="17" r="2.5"/></symbol>
+<symbol id="clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></symbol>
+<symbol id="entryStop" viewBox="0 0 24 24"><path d="M8 2h8l6 6v8l-6 6H8l-6-6V8zM7.5 12h9"/></symbol>
+<symbol id="split" viewBox="0 0 24 24"><path d="M4 5h2c7 0 5 14 12 14h3m-3-3 3 3-3 3M4 19h2c2 0 3.5-2 4-3M14 8c1-2 2-3 4-3h3m-3-3 3 3-3 3"/></symbol>
+<symbol id="screen" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="13" rx="2"/><path d="M12 17v4m-4 0h8M9 10l2 2 4-4"/></symbol>
+<symbol id="pauseCopy" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M10 9v6m4-6v6"/></symbol>
 </defs></svg>
 
 <header><div class="wrap nav">
@@ -223,55 +229,67 @@
   <div id="clipRail"></div>
 </section>
 
-<!-- 4 Trust Badges -->
-<section class="wrap trustRow" aria-label="Safety highlights">
-  <article class="trustCard"><svg><use href="#shield"/></svg><div><strong>No Password Required</strong><span>Use MT5 account number + locked License Key only.</span></div></article>
-  <article class="trustCard"><svg><use href="#chart"/></svg><div><strong>Strict Top-2 + 2h Guard</strong><span>Leader must lead by $50+ for 2 hours before swapping.</span></div></article>
-  <article class="trustCard"><svg><use href="#shield"/></svg><div><strong>Daily entry limit</strong><span>The 5% setting covers new entries. Losses can exceed it.</span></div></article>
-  <article class="trustCard"><svg><use href="#right"/></svg><div><strong>Your MT5 controls</strong><span>Check open positions separately when you pause the EA.</span></div></article>
-</section>
-
-<!-- Lead with the website EA. The broker service has separate availability. -->
-<section class="wrap setup" id="systems">
-  <div class="sectionTitle"><h2><span class="slashes">//</span> Copy methods and availability</h2></div>
-  <div class="twoCol">
-    <article class="panel optionCard featured">
-      <div class="optionTop"><span class="badge mintBadge">MT5 · EA</span><span class="tiny">MT5 + VPS</span></div>
-      <h3>AIArenaCopier.ex5 (Free)</h3>
-      <p>Install the EA on your Windows PC or VPS. Use the portal to see the last connection or request setup support.</p>
-      <ul class="checkList">
-        <li>3-Layer Auto-Approve (Exness API + Postback + Fallback Queue)</li>
-        <li>License Key locked 1-to-1 to your MT5 login (never shares passwords)</li>
-        <li>Check EA connectivity and monitor open positions in MT5.</li>
+<!-- Copy services. The four rules belong to AI Arena's EA only. -->
+<section class="wrap setup" id="systems" aria-labelledby="systemsTitle">
+  <div class="sectionTitle"><h2 id="systemsTitle"><span class="slashes" aria-hidden="true">//</span> Copy trading services</h2></div>
+  <div class="serviceJump">
+    <a href="#arena-ea" translate="no">MT5 · EA <svg aria-hidden="true"><use href="#right"/></svg></a>
+    <a href="#exness-copy" translate="no">Exness Copy Trade <svg aria-hidden="true"><use href="#right"/></svg></a>
+  </div>
+  <div class="serviceOptions">
+    <article class="panel optionCard featured" id="arena-ea" tabindex="-1" aria-labelledby="eaTitle">
+      <div class="optionTop"><span class="badge mintBadge" translate="no">AI Arena</span><span translate="no">Windows PC / VPS</span></div>
+      <h3 id="eaTitle">Copy on MT5 with an EA</h3>
+      <p>Install AIArenaCopier.ex5 on your PC or VPS. Check the connection or request setup help in the member portal.</p>
+      <ul class="eaRules" aria-label="How the AI Arena EA works">
+        <li>
+          <svg aria-hidden="true"><use href="#shield"/></svg>
+          <div><strong>Keep your trading password private</strong><span>Use your MT5 account number and the license key linked to that account.</span></div>
+        </li>
+        <li>
+          <svg aria-hidden="true"><use href="#controls"/></svg>
+          <div><strong>You control your MT5</strong><span>Check open positions separately when you pause the EA.</span></div>
+        </li>
+        <li>
+          <svg aria-hidden="true"><use href="#clock"/></svg>
+          <div><strong>When the top two change</strong><span>A team must lead by at least $50 for 2 hours before Master Live switches teams.</span></div>
+        </li>
+        <li>
+          <svg aria-hidden="true"><use href="#entryStop"/></svg>
+          <div><strong>Daily stop for new entries</strong><span>New entries stop when Master Live hits its daily loss threshold of up to 5%. Actual losses can be higher.</span></div>
+        </li>
       </ul>
-      <div class="optionActions">
+      <p>Software is free for approved members. VPS costs are separate.</p>
+      <div class="serviceLinks">
+        <a href="#cent-table" class="footlink">Cent account and $100 requirement</a>
         <a href="#vps-list" class="footlink" id="vpsInterestLink">Need a VPS? Join the waitlist</a>
-        <p class="tiny" id="eaStatusNote" role="status"></p>
-        <a class="btn gold" data-choose-ea href="#portal">Check MT5 access <svg><use href="#right"/></svg></a>
-        <p class="tiny">Software is free for approved members. VPS costs are separate.</p>
+      </div>
+      <div class="optionActions">
+        <p id="eaStatusNote" role="status"></p>
+        <a class="btn gold" data-choose-ea href="#portal">Check MT5 access <svg aria-hidden="true"><use href="#right"/></svg></a>
       </div>
     </article>
 
-    <article class="panel optionCard">
-      <div class="optionTop"><span class="badge goldBadge">Exness</span><span class="tiny">No VPS Needed</span></div>
-      <h3>Exness Copy Trade</h3>
+    <article class="panel optionCard" id="exness-copy" tabindex="-1" aria-labelledby="exnessCopyTitle">
+      <div class="optionTop"><span class="badge goldBadge" translate="no">Exness</span><span>No VPS Needed</span></div>
+      <h3 id="exnessCopyTitle" translate="no">Exness Copy Trade</h3>
       <p>Exness manages its own copy service. Check existing access in your Exness account.</p>
       <ul class="checkList">
-        <li>Separate from the MT5 tool on this site</li>
-        <li>No EA installation through this option</li>
-        <li>A website account does not activate copying</li>
+        <li><svg aria-hidden="true"><use href="#split"/></svg><span>Separate from the MT5 tool on this site</span></li>
+        <li><svg aria-hidden="true"><use href="#screen"/></svg><span>No EA installation through this option</span></li>
+        <li><svg aria-hidden="true"><use href="#pauseCopy"/></svg><span>A website account does not activate copying</span></li>
       </ul>
       <div class="optionActions">
+        <p id="copyStrategyNote" role="status">Checking strategy availability…</p>
         <a id="copyStrategyBtn" class="btn gold" href="https://my.exness.com/pa/" target="_blank" rel="noopener noreferrer">Check access in Exness ↗</a>
-        <p class="tiny" id="copyStrategyNote">Checking strategy availability…</p>
       </div>
     </article>
   </div>
 </section>
 
-<!-- Why $100 on Exness Cent Table -->
-<section class="wrap setup" id="cent-table">
-  <div class="sectionTitle"><h2><span class="slashes">//</span> Why $100 on Exness Cent?</h2></div>
+<!-- EA eligibility -->
+<section class="wrap setup" id="cent-table" tabindex="-1" aria-labelledby="centTitle">
+  <div class="sectionTitle"><h2 id="centTitle"><span class="slashes" aria-hidden="true">//</span> EA access on Exness Cent</h2></div>
   <div class="panel tableWrap">
     <table class="centTable">
       <thead>

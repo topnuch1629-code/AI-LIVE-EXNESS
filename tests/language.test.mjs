@@ -36,7 +36,9 @@ test('All seven packs cover the same source strings, labels and dynamic portal s
     }
   }
   const page = readFileSync('public/index.html','utf8')
-  const landing = page.slice(page.indexOf('<section class="hero"'), page.indexOf('<!-- 4 Trust Badges -->'))
+  const services = page.indexOf('<section class="wrap setup" id="systems"')
+  assert.ok(services > page.indexOf('id="highlights"'))
+  const landing = page.slice(page.indexOf('<section class="hero"'), services)
   for (const [, label] of landing.matchAll(/>([^<>]+)</g)) {
     const key = label.trim().replaceAll('&amp;', '&')
     if (!key || ['01','02','03','//','—','Master Live','$100'].includes(key)) continue
@@ -50,6 +52,35 @@ test('All seven packs cover the same source strings, labels and dynamic portal s
       if (lang !== 'th') assert.doesNotMatch(value, /[\u0e00-\u0e7f]/)
     }
   }
+})
+
+test('Copy services keep the four EA rules and account requirements separate from Exness Copy Trade', () => {
+  const page = readFileSync('public/index.html','utf8')
+  const start = page.indexOf('id="systems"')
+  const services = page.slice(start, page.indexOf('</section>', start))
+  const ea = services.slice(services.indexOf('id="arena-ea"'), services.indexOf('</article>'))
+  const broker = services.slice(services.indexOf('id="exness-copy"'))
+  const rules = ea.slice(ea.indexOf('<ul class="eaRules"'), ea.indexOf('</ul>'))
+  assert.equal((rules.match(/<li>/g) || []).length, 4)
+  assert.match(rules, /trading password private/)
+  assert.match(rules, /open positions separately when you pause the EA/)
+  assert.match(rules, /at least \$50 for 2 hours/)
+  assert.match(rules, /up to 5%\. Actual losses can be higher/)
+  for (const anchor of ['arena-ea', 'exness-copy']) assert.ok(services.includes('href="#' + anchor + '"'))
+  assert.match(ea, /href="#cent-table"/)
+  assert.match(ea, /data-choose-ea href="#portal"/)
+  assert.match(ea, /id="eaStatusNote"/)
+  assert.match(ea, /id="vpsInterestLink"/)
+  assert.match(broker, /id="copyStrategyNote"/)
+  assert.match(broker, /id="copyStrategyBtn"/)
+  assert.doesNotMatch(broker, /eaRules|eaStatusNote|data-choose-ea|5%|\$100/)
+  for (const [, label] of services.matchAll(/>([^<>]+)</g)) {
+    const key = label.trim()
+    if (!key || ['//','MT5 · EA','Exness Copy Trade','AI Arena','Windows PC / VPS','Exness'].includes(key)) continue
+    assert.ok(Object.hasOwn(th, key), 'untranslated service label: ' + key)
+  }
+  assert.ok(Object.hasOwn(th, 'How the AI Arena EA works'))
+  assert.ok(Object.hasOwn(th, 'EA access on Exness Cent'))
 })
 
 test('Sign-in mail uses each selected language and keeps the one-time code out of subject lines', async () => {
