@@ -1,4 +1,8 @@
 export default {
+  "Pause motion": "ຢຸດພາບເຄື່ອນໄຫວ",
+  "Resume motion": "ຫຼິ້ນຕໍ່",
+  "All 4 teams": "ສະແດງຄົບ 4 ທີມ",
+  "Highlighting {team}": "ເນັ້ນເສັ້ນ {team}",
   "Choose two scales to compare": "ເລືອກ 2 ຕົວຄູນເພື່ອປຽບທຽບ",
   "Published": "ເຜີຍແຜ່",
   "Four AIs trade. Who’s leading?": "AI 4 ທີມແຂ່ງເທຣດ ໃຜນຳຢູ່?",

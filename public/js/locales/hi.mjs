@@ -1,4 +1,8 @@
 export default {
+  "Pause motion": "एनिमेशन रोकें",
+  "Resume motion": "फिर से चलाएँ",
+  "All 4 teams": "सभी 4 टीमें",
+  "Highlighting {team}": "{team} को हाइलाइट किया गया",
   "Choose two scales to compare": "तुलना के लिए दो गुणक चुनें",
   "Published": "प्रकाशित",
   "Four AIs trade. Who’s leading?": "चार AI टीमों की ट्रेडिंग में कौन आगे है?",

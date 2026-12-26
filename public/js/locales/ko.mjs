@@ -1,4 +1,8 @@
 export default {
+  "Pause motion": "애니메이션 정지",
+  "Resume motion": "다시 재생",
+  "All 4 teams": "전체 4팀",
+  "Highlighting {team}": "{team} 강조 중",
   "Choose two scales to compare": "비교할 배율 2개를 선택하세요",
   "Published": "게시일",
   "Four AIs trade. Who’s leading?": "AI 네 팀의 트레이딩 대결, 1위는?",

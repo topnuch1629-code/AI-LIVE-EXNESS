@@ -58,6 +58,8 @@
   Cache-Control: public, max-age=31536000, immutable
 /styles.css
   Cache-Control: public, max-age=31536000, immutable
+/team-motion.css
+  Cache-Control: public, max-age=31536000, immutable
 /follow.css
   Cache-Control: public, max-age=31536000, immutable
 /js/*
