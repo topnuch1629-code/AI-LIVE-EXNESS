@@ -11,8 +11,8 @@
 <meta property="og:image" content="https://ai-arena.live/assets/arena.webp">
 <link rel="icon" href="/assets/mark.svg">
 <link rel="preload" href="/assets/type/display.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/styles.css?v=2.14.0">
-<script type="module" src="/js/app.mjs?v=2.14.0"></script>
+<link rel="stylesheet" href="/styles.css?v=2.15.0">
+<script type="module" src="/js/app.mjs?v=2.15.0"></script>
 </head>
 <body>
 <svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" width="0" height="0" class="sprite"><defs>
@@ -207,6 +207,20 @@
       </div>
     </div>
   </details>
+</section>
+
+<section class="wrap" id="highlights" aria-labelledby="highlightsTitle" hidden>
+  <div class="highlightsHead">
+    <div>
+      <h2 id="highlightsTitle"><span class="slashes" aria-hidden="true">//</span> Competition highlights</h2>
+      <p><svg aria-hidden="true"><use href="#play"/></svg> <b translate="no">YouTube Shorts</b> <span>English audio · Past rounds with virtual funds</span></p>
+    </div>
+    <div class="clipNav" hidden>
+      <button type="button" aria-controls="clipRail" aria-label="Previous highlight"><svg aria-hidden="true"><use href="#right"/></svg></button>
+      <button type="button" aria-controls="clipRail" aria-label="Next highlight"><svg aria-hidden="true"><use href="#right"/></svg></button>
+    </div>
+  </div>
+  <div id="clipRail"></div>
 </section>
 
 <!-- 4 Trust Badges -->
@@ -455,6 +469,19 @@
   <p>This project is independent and is not owned or operated by Exness. Hosts are AI-generated.</p>
   <p>© 2026 AI Arena Live · Independent project</p>
 </div></footer>
+
+<dialog id="highlightPlayer" aria-labelledby="clipTitle">
+  <div class="dialogTop">
+    <h3 id="clipTitle" aria-live="polite"></h3>
+    <button type="button" class="x" aria-label="Close player" data-close autofocus><svg aria-hidden="true"><use href="#close"/></svg></button>
+  </div>
+  <div id="clipFrame"></div>
+  <div class="clipNav">
+    <button type="button" aria-label="Previous highlight"><svg aria-hidden="true"><use href="#right"/></svg></button>
+    <a class="footlink" target="_blank" rel="noopener">Open on YouTube <svg aria-hidden="true"><use href="#out"/></svg></a>
+    <button type="button" aria-label="Next highlight"><svg aria-hidden="true"><use href="#right"/></svg></button>
+  </div>
+</dialog>
 
 <dialog id="video" aria-labelledby="videoTitle">
   <div class="dialogTop">
