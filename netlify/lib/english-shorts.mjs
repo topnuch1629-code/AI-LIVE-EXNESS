@@ -6,6 +6,17 @@ const channel = youtube.channelId
 const feed = 'https://www.youtube.com/feeds/videos.xml?channel_id=' + channel
 export const clipStore = () => getStore({ name: 'arena-english-shorts-v1', consistency: 'strong' })
 export const catalogKey = 'catalog'
+const revision = 2
+const archive = new Map(highlights.map(c => [c.episode, c.id]))
+const lastReviewed = Math.max(...archive.keys())
+const english = /^en(?:-[a-z0-9]+)*$/i
+
+// Some older Thai uploads carry English language tags. Pin the reviewed
+// archive to exact cuts and reject conflicting language cues on new uploads.
+export function acceptedEdition({ episode, id, title }) {
+  if (episode <= lastReviewed) return archive.get(episode) === id
+  return /[a-z]{2}/i.test(title) && !/\p{Script=Thai}|\b(?:TH|Thai)\b/iu.test(title)
+}
 
 // Only the channel feed's actual /shorts/ links qualify. A short duration,
 // English title, subtitle track or #Shorts tag alone is not evidence.
@@ -23,7 +34,9 @@ export function shortIds(xml) {
 
 function clipFrom(item, now) {
   const { id, snippet: s, status, contentDetails } = item
-  if (s?.channelId !== channel || typeof s.title !== 'string' || !/^en(?:-[a-z0-9]+)*$/i.test(s.defaultAudioLanguage || '') ||
+  if (s?.channelId !== channel || typeof s.title !== 'string' || !english.test(s.defaultAudioLanguage || '') ||
+      (s.defaultLanguage && !english.test(s.defaultLanguage)) ||
+      /\p{Script=Thai}/u.test(s.description || '') ||
       s.liveBroadcastContent !== 'none' || status?.privacyStatus !== 'public' ||
       status.uploadStatus !== 'processed' || status.embeddable !== true ||
       contentDetails?.contentRating?.ytRating === 'ytAgeRestricted') return
@@ -32,7 +45,7 @@ function clipFrom(item, now) {
   const seconds = match && (Number(match[1] || 0) * 60 + Number(match[2] || 0))
   if (!Number.isFinite(stamp) || stamp > now || !seconds || seconds > 180) return
   const episode = /\bEP(?:ISODE)?\s*[.#-]?\s*0*([1-9]\d{0,4})\b/i.exec(s.title)
-  if (!episode) return
+  if (!episode || !acceptedEdition({ episode: Number(episode[1]), id, title: s.title })) return
   const text = s.title.replace(episode[0], '').replace(/#shorts?\b/ig, '')
     .replace(/^[\s|:—–.-]+|[\s|:—–.-]+$/g, '').replace(/\s+/g, ' ')
   const title = text.length > 49 ? Array.from(text).slice(0, 46).join('').trimEnd() + '…' : text
@@ -49,7 +62,7 @@ export async function syncShorts({ store = clipStore(), key = process.env.ARENA_
   const recent = shortIds(await feedResponse.text())
   // Compare feed IDs every ten minutes. Recheck even unchanged videos hourly
   // to catch edits to language, privacy, embedding or availability.
-  if (old && now >= old.verifiedAt && now - old.verifiedAt < 3600000 &&
+  if (old?.revision === revision && now >= old.verifiedAt && now - old.verifiedAt < 3600000 &&
       JSON.stringify(recent) === JSON.stringify(old.recent)) {
     return { count: old.clips.length, refreshed: false }
   }
@@ -59,19 +72,19 @@ export async function syncShorts({ store = clipStore(), key = process.env.ARENA_
   const url = new URL('https://youtube.googleapis.com/youtube/v3/videos')
   url.searchParams.set('id', ids.join(','))
   url.searchParams.set('part', 'snippet,status,contentDetails')
-  url.searchParams.set('fields', 'items(id,snippet(channelId,title,publishedAt,defaultAudioLanguage,liveBroadcastContent),status(privacyStatus,uploadStatus,embeddable),contentDetails(duration,contentRating))')
+  url.searchParams.set('fields', 'items(id,snippet(channelId,title,description,publishedAt,defaultLanguage,defaultAudioLanguage,liveBroadcastContent),status(privacyStatus,uploadStatus,embeddable),contentDetails(duration,contentRating))')
   const response = await send(url, { headers: { 'x-goog-api-key': key }, redirect: 'error',
     signal: AbortSignal.timeout(5500) })
   if (!response.ok) throw Error('metadata-unavailable')
   const { items } = await response.json()
   if (!Array.isArray(items)) throw Error('metadata-format')
   const valid = items.filter(item => ids.includes(item.id)).map(item => clipFrom(item, now))
-    .filter(Boolean).sort((a,b) => b.stamp - a.stamp)
+    .filter(clip => clip && acceptedEdition(clip)).sort((a,b) => b.stamp - a.stamp)
   const clips = []
   for (const { stamp, ...clip } of valid) {
     if (!clips.some(c => c.episode === clip.episode || c.id === clip.id)) clips.push(clip)
     if (clips.length === 20) break
   }
-  await store.setJSON(catalogKey, { recent, verifiedAt: now, clips })
+  await store.setJSON(catalogKey, { revision, recent, verifiedAt: now, clips })
   return { count: clips.length, refreshed: true }
 }
