@@ -2,14 +2,14 @@ import { readCapitalPair, selectScale } from './capital-pair.mjs?v=2.17.1'
 import { destination } from './destination.mjs'
 import { readyScores, yesterdayRanks } from './standings.mjs'
 import { installLivePlayer } from './live-player.mjs?v=2.14.0'
-import { installHighlights } from './highlights.mjs?v=2.17.0'
+import { installHighlights } from './highlights.mjs?v=2.19.0'
 import { masterCurve } from './master-curve.mjs?v=2.12.0'
-import { renderCurve, sparkline } from './master-chart.mjs?v=2.18.0'
+import { renderCurve, sparkline } from './master-chart.mjs?v=2.19.0'
 import { landingSource } from './campaigns.mjs?v=2.9.0'
 import { cash, escapeHtml, teams } from './core.mjs'
-import { currentLang, startLanguage, t } from './language.mjs?v=2.18.0'
-import { renderJourney, renderConnection, accountCard, friendlyError } from './portal.mjs?v=2.18.0'
-import { createTrial } from './trial.mjs?v=2.18.0'
+import { currentLang, startLanguage, t } from './language.mjs?v=2.19.0'
+import { renderJourney, renderConnection, accountCard, friendlyError } from './portal.mjs?v=2.19.0'
+import { createTrial } from './trial.mjs?v=2.19.0'
 import { liveResult, freshnessMs, capitalSimulations } from './master-results.mjs?v=2.12.0'
 
 const $ = (s) => document.querySelector(s)
@@ -679,6 +679,7 @@ function showIssuedKey(key, account) {
 }
 
 async function loadScores() {
+  void clipRail.refresh()
   try {
     const r = await fetch('/api/scores', { signal: AbortSignal.timeout(8000) })
     if (!r.ok) throw Error()
@@ -792,7 +793,8 @@ if ('IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: re
 }
 
 const stopInlineLive = installLivePlayer(document)
-installHighlights(document, stopInlineLive)
+const clipRail = installHighlights(document, stopInlineLive, t, currentLang)
+document.addEventListener('visibilitychange', clipRail.refresh)
 
 $('#eligibility').onchange = () => { $('#registerBtn').disabled = !$('#eligibility').checked }
 function openRegistration(path) {
@@ -1045,8 +1047,7 @@ const languageReady = startLanguage(() => {
   const prefix = currentLang() === 'th' ? '/th/' : '/'
   for (const link of $$('[data-rules]')) link.href = prefix + 'methodology'
   $('[data-replay]').href = prefix + 'replay'
-  const date = new Intl.DateTimeFormat(currentLang(), { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC', calendar: 'gregory' })
-  for (const time of $$('.clipDate time')) time.textContent = date.format(new Date(time.dateTime))
+  clipRail.localize()
   renderStandings()
   renderMaster()
   renderFeed()

@@ -179,3 +179,9 @@ html:root #scoreTitle{font:800 19px/1.4 Manrope,ArenaThai,sans-serif;letter-spac
 
 #languageSelect option{color:var(--light);background:#101e30}
 .nav .logo,.footbar .logo{min-height:44px}
+
+/* Keep the portrait artwork clear of the episode badge and date. */
+.clipCard[data-episode="13"] img{object-position:50% 100%}
+.clipCard.autoClip{background:radial-gradient(ellipse at 70% 10%,#244868,#0b1626)}
+.clipCard.autoClip img{object-position:center;scale:1.2}
+.clipCard.autoClip strong{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
