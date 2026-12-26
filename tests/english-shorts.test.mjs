@@ -136,3 +136,29 @@ test('client accepts new English episodes but rejects malformed fields, duplicat
   }
   assert.deepEqual(input([{...highlights[0],title:'External title'}]),[highlights[0]])
 })
+
+test('historical Thai uploads mislabeled as English stay out of old caches and refreshed lists', async () => {
+  const old = { episode: 5, id: 'LegacyClip5', title: 'AI Arena recap' }
+  const ok = highlights[0]
+  const env = mock([], { clips: [old, ok], verifiedAt: now, recent: [] })
+  const request = new Request('https://ai-arena.live/api/highlights')
+  assert.deepEqual((await (await readHighlights(request, env)).json()).clips, [ok])
+  const wrong = video(old.id)
+  wrong.snippet.title = 'EP5 AI Arena recap'
+  const verified = video(ok.id)
+  verified.snippet.title = 'EP14 Insight Zoom'
+  const cases = [
+    {title:'EP15 กำไรรอบนี้ AI'},
+    {title:'EP15 TH Edition'},
+    {title:'EP15 Market recap', description:'เสียงไทย ซับอังกฤษ'},
+    {title:'EP15 Market recap', defaultLanguage:'th'},
+    {title:'EP14 Insight Zoom'},
+  ]
+  for (const metadata of cases) {
+    const unverified = video()
+    Object.assign(unverified.snippet, { defaultLanguage: 'en', defaultAudioLanguage: 'en' }, metadata)
+    const sample = mock([verified, wrong, unverified], env.store.value)
+    await syncShorts(sample)
+    assert.deepEqual(sample.store.value.clips.map(c => c.id), [ok.id])
+  }
+})
