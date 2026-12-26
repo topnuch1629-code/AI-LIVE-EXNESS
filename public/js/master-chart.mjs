@@ -1,5 +1,5 @@
 import { cash, escapeHtml } from './core.mjs'
-import { currentLang, t } from './language.mjs?v=2.16.0'
+import { currentLang, t } from './language.mjs?v=2.17.0'
 
 const utc = ms => new Date(ms).toISOString().slice(11, 16)
 const tone = n => n < 0 ? 'down' : n > 0 ? 'up' : ''

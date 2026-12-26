@@ -41,7 +41,7 @@ test('All seven packs cover the same source strings, labels and dynamic portal s
   const landing = page.slice(page.indexOf('<section class="hero"'), services)
   for (const [, label] of landing.matchAll(/>([^<>]+)</g)) {
     const key = label.trim().replaceAll('&amp;', '&')
-    if (!key || ['01','02','03','//','—','Master Live','$100'].includes(key)) continue
+    if (!key || ['01','02','03','1×','10×','100×','1,000×','//','—','Master Live','$100'].includes(key)) continue
     assert.ok(Object.hasOwn(th, key), 'untranslated landing page label: ' + key)
   }
   for (const lang of Object.keys(languages).filter(code => code !== 'en')) {
@@ -76,7 +76,7 @@ test('Copy services keep the four EA rules and account requirements separate fro
   assert.doesNotMatch(broker, /eaRules|eaStatusNote|data-choose-ea|5%|\$100/)
   for (const [, label] of services.matchAll(/>([^<>]+)</g)) {
     const key = label.trim()
-    if (!key || ['//','MT5 · EA','Exness Copy Trade','AI Arena','Windows PC / VPS','Exness'].includes(key)) continue
+    if (!key || ['01','02','03','//','MT5 · EA','Exness Copy Trade','AI Arena','Windows PC / VPS','Exness'].includes(key)) continue
     assert.ok(Object.hasOwn(th, key), 'untranslated service label: ' + key)
   }
   assert.ok(Object.hasOwn(th, 'How the AI Arena EA works'))
@@ -131,11 +131,11 @@ test('The header opens an Exness demo handoff and the live badge keeps its real 
   const nav = html.slice(html.indexOf('<nav '), html.indexOf('</nav>'))
   assert.match(nav, /Copy methods[\s\S]*id="demoEntry"[^>]*aria-haspopup="dialog"[^>]*disabled>Demo account<\/button>[\s\S]*Sign in[\s\S]*FAQ/)
   assert.equal(th['Demo account'], 'บัญชีทดลอง')
-  const banner = html.slice(html.indexOf('<div class="demoBand">'), html.indexOf('<section class="hero">'))
+  const banner = html.slice(html.indexOf('<div class="demoBand">'), html.indexOf('<!-- Copy services'))
   assert.match(banner, /id="demoOpen"[^>]*aria-controls="access"[^>]*disabled>/)
-  assert.match(banner, /Register to get \$10,000<\/strong> <small>\(Virtual funds for trading practice\)<\/small>/)
-  assert.equal(th['Register to get $10,000'], 'ลงทะเบียนเพื่อรับ $10,000')
-  assert.match(th['(Virtual funds for trading practice)'], /เงินทุนการแข่งขัน.*ฝึกเทรด.*ถอนเป็นเงินสดไม่ได้/)
+  assert.match(banner, /Practice with a free \$10,000 demo account/)
+  assert.match(th['Practice with a free $10,000 demo account'], /ฝึกเทรดฟรีด้วยบัญชีทดลอง \$10,000/)
+  assert.match(th['No deposit · Practice funds cannot be withdrawn'], /ไม่ต้องฝากเงิน.*ถอนไม่ได้/)
   assert.equal(th['Real account'], 'บัญชีจริง')
   assert.match(html, /id="centLabel" hidden>Real account<\/span>/)
   assert.match(html, /Equity \(USD\)<\/small><strong id="realEquity"/)
@@ -151,15 +151,15 @@ test('The header opens an Exness demo handoff and the live badge keeps its real 
 test('Thai competition labels stay distinct from the Exness demo registration flow', () => {
   assert.equal(th['AI standings · Demo accounts'], 'อันดับ AI บนบัญชีแข่งขัน')
   assert.equal(th['UTC · DEMO'].trim(), 'UTC · บัญชีแข่งขัน')
-  assert.equal(th['Demo Arena (4 AIs)'], 'สนามแข่งขัน (AI 4 ทีม)')
-  assert.match(th['Demo Arena Equity (USD · $10,000 start)'], /บัญชีแข่งขัน.*เงินทุนการแข่งขัน.*\$10,000/)
+  assert.equal(th['Competition (4 AIs)'], 'สนามแข่งขัน (AI 4 ทีม)')
+  assert.match(th['Competition Equity (USD · $10,000 start)'], /บัญชีแข่งขัน.*เงินทุนการแข่งขัน.*\$10,000/)
   assert.match(th['English audio · Past MT5 rounds'], /เสียงภาษาอังกฤษ.*MT5/)
   assert.equal(th['Demo account'], 'บัญชีทดลอง')
   assert.equal(th['Exness demo account'], 'บัญชีทดลอง Exness')
   assert.match(th['My accounts → Demo → Standard MT5'], /บัญชีทดลอง → Standard MT5/)
   for (const [key, text] of Object.entries(th)) {
     if (text.includes('บัญชีทดลอง')) {
-      assert.match(key, /^(Demo account$|Exness demo account$|My accounts → Demo →|New demo accounts start)/)
+      assert.match(key, /^(Practice with a free|Demo account$|Exness demo account$|My accounts → Demo →|New demo accounts start)/)
     }
     if (key.startsWith('IB / Affiliate') || key.startsWith('Yes — leveraged')) {
       assert.match(text, /เงินทุนการแข่งขัน.*Master Live/)
@@ -185,5 +185,5 @@ test('Thai competition wording also covers static pages, fallbacks and page temp
   }
   assert.match(th['Capital Simulator'], /จำลองขนาดเงินทุน/)
   assert.match(th['Simulation · Not actual'], /ไม่ใช่ยอดจริง/)
-  assert.match(th['Compare teams with a virtual $100'], /เงินทุนการแข่งขัน \$100/)
+  assert.match(th['Compare teams with a sample $100 · No deposit'], /ทุนตัวอย่าง \$100.*ไม่ต้องฝากเงิน/)
 })

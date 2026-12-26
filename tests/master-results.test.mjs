@@ -16,17 +16,19 @@ const sample = (overrides = {}) => ({
   },
 })
 
-test('The first result is Master Live and the primary action uses the existing referral form', () => {
+test('Standings precede Master Live and the EA steps keep the existing referral form', () => {
   const html = readFileSync('public/index.html','utf8')
   assert.doesNotMatch(html, /challenge|gameStart|playChallenge|gameAuth/i)
   for (const file of ['challenge.css','js/challenge.mjs','js/challenge-chart.mjs','js/challenge-core.mjs']) {
     assert.equal(existsSync('public/' + file), false)
   }
-  const hero = html.slice(html.indexOf('<section class="hero"'), html.indexOf('<section class="wrap startPath"'))
+  const hero = html.slice(html.indexOf('<section class="hero"'), html.indexOf('<section class="wrap" id="highlights"'))
   assert.match(hero, /id="masterFigures" hidden/)
-  assert.match(hero, /id="heroRegister"[^>]+disabled/)
-  assert.match(hero, /id="heroMember" href="#portal"/)
-  assert.match(hero, /referral commission/)
+  assert.ok(hero.indexOf('id="standings"') > 0 && hero.indexOf('id="standings"') < hero.indexOf('id="masterProof"'))
+  const ea = html.slice(html.indexOf('id="arena-ea"'), html.indexOf('id="exness-copy"'))
+  assert.match(ea, /id="heroRegister"[^>]+disabled/)
+  assert.match(ea, /id="heroMember" href="#portal"/)
+  assert.match(ea, /referral commission/)
   assert.doesNotMatch(hero, /trialPicks|trialValue|trialJoin/)
   assert.match(html, /id="handoff" method="post" action="\/api\/register"/)
   assert.match(html, /<div class="copyInfo">[\s\S]*Copying AI trades on MT5[\s\S]*id="handoffStatus"[^>]*><\/p>\s*<\/div>/)
@@ -133,7 +135,8 @@ test('Capital Simulator cards scale 10x, 100x and 1,000x accurately with clear l
   const simStart = html.indexOf('id="capitalSimulator"')
   const simSection = html.slice(simStart, html.indexOf('</section>', simStart))
   assert.ok(simStart > html.indexOf('id="masterProof"'))
-  assert.ok(simStart < html.indexOf('id="live-feed"'))
+  assert.ok(simStart > html.indexOf('id="live-feed"'))
+  assert.deepEqual([...simSection.matchAll(/data-capital="(\d+)"/g)].map(m => Number(m[1])), [1, 10, 100, 1000])
   assert.match(simSection, /Simulation · Not actual/)
   assert.match(simSection, /Not real capital, not leverage, and not a prediction of returns/)
   assert.match(simSection, /Baseline \(1× actual\)/)

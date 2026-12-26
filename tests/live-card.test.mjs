@@ -5,7 +5,7 @@ import { youtube } from '../public/js/core.mjs'
 import { installLivePlayer } from '../public/js/live-player.mjs'
 
 const page = readFileSync('public/index.html', 'utf8')
-const feed = page.slice(page.indexOf('id="live-feed"'), page.indexOf('id="standings"'))
+const feed = page.slice(page.indexOf('id="live-feed"'), page.indexOf('id="capitalSimulator"'))
 const dialog = page.match(/<dialog id="video"[\s\S]*?<\/dialog>/)[0]
 
 test('No embedded resources are loaded with the local cover, and the two feeds remain distinct', () => {

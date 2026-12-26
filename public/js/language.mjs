@@ -1,4 +1,4 @@
-import thai from './locales/th.mjs?v=2.16.0'
+import thai from './locales/th.mjs?v=2.17.0'
 import { languages, preferred, supported } from './locale-config.mjs'
 export { preferred }
 
@@ -97,6 +97,7 @@ export function startLanguage(onChange) {
     picker.setAttribute('aria-label', t('Language'))
     picker.options[0].textContent = t('Automatic')
     picker.value = lang
+    if (multilingual) picker.parentElement.dataset.short = lang === 'th' ? 'ไทย' : lang.toUpperCase()
     const terms = document.getElementById('termsLink')
     if (terms) terms.href = '/terms.html#' + (lang === 'th' ? 'th' : 'en')
     for (const apply of entries) apply()
@@ -119,7 +120,7 @@ export function startLanguage(onChange) {
     }
     if (!Object.hasOwn(available, value)) value = 'en'
     if (!packs[value]) {
-      try { packs[value] = (await import(`./locales/${value}.mjs?v=2.16.0`)).default }
+      try { packs[value] = (await import(`./locales/${value}.mjs?v=2.17.0`)).default }
       catch { value = 'en' }
     }
     if (id === revision) paint(value)
