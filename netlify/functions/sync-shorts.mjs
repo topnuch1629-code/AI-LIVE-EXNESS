@@ -10,4 +10,4 @@ export default async function sync() {
   }
 }
 
-export const config = { schedule: '*/10 * * * *' }
+export const config = { schedule: '0 */6 * * *' }
