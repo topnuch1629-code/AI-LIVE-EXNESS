@@ -6,6 +6,7 @@ import { languages } from '../public/js/locale-config.mjs'
 
 test('English editions use unique video IDs, local posters and translated headlines', async () => {
   const approved = new Map([
+    [14, 'xly6wFFbl_U'], [13, 'w_ZFeL45iPA'], [12, 'k4zU0Gn-kgU'],
     [11, 'lduHpJJHLm4'], [10, 'VHuK7IUGv_c'], [9, 'UsvDD8Lt_dk'],
     [8, 'S7z5g7rlxHw'], [7, 'zzSmEsT8TtE'],
   ])
