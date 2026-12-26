@@ -1,4 +1,5 @@
 export default {
+  "Choose two scales to compare": "비교할 배율 2개를 선택하세요",
   "Published": "게시일",
   "Four AIs trade. Who’s leading?": "AI 네 팀의 트레이딩 대결, 1위는?",
   "Watch for free. No signup or deposit required.": "가입이나 입금 없이 무료로 시청하세요.",

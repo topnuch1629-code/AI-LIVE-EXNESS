@@ -551,30 +551,49 @@ html:root .hero .resultsLead{max-width:43%;font-size:clamp(15px,1.2vw,18px);line
 .simJumpLink{display:inline-flex;align-items:center;gap:6px;font:700 13px/1.35 Manrope,ArenaThai,sans-serif;color:#dfcaff}
 .simJumpLink:hover{color:var(--gold);text-decoration:underline}
 .capitalSimSection{margin-top:34px;scroll-margin-block-start:90px}
-.simHeading{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 .simBadge{background:#221f38;color:#dfcaff;border:1px dashed #8b79b6}
 .simBaseline{display:flex;align-items:baseline;gap:10px;padding:7px 14px;border-radius:10px;background:#0c1828;border:1px solid #2b4560;flex-wrap:wrap}
 .simBaseline small{font:700 12px/1.3 Manrope,ArenaThai,sans-serif;color:var(--sky)}
 .simBaseline strong{font:500 16px/1.3 Plex,monospace;color:#f3f7fc}
 .simDisclosure{margin:8px 0 16px;font-size:14px;line-height:1.55;color:#cbd3e6;max-width:78ch}
-.simGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
-.simCard{background:linear-gradient(120deg,#1a1b30,#111424);border:1px dashed #8272a4;box-shadow:0 12px 28px #02091438;border-radius:16px;padding:16px 18px 14px;min-width:0}
-.simCardTitle{font-size:17px;line-height:1.3;color:#f1ecff}
-.simCard small{display:block;font-size:12px;color:#c9c2e3;line-height:1.4}
-.simCard .pnlResult>div{width:100%}
-.simHeadline{display:flex;align-items:flex-end;flex-wrap:wrap;gap:0 8px;container-type:inline-size}
-.simHeadline>div:first-child{flex:1;min-width:0}
+.simHeading,.simContext,.simTop2,.simTop2 span{display:flex;align-items:center;flex-wrap:wrap;gap:7px 12px}
+.simHeading{margin-bottom:14px}
+#simHint{margin-left:auto;color:#c0cce0;font-size:13px}
+.simGrid{display:grid;container-type:inline-size;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:clamp(8px,1.6vw,20px)}
+.simCard{display:grid;grid-row:span 4;grid-template-rows:subgrid;min-width:0;padding:clamp(10px,2.6vw,24px);border:1px dashed #8272a4;border-radius:16px;background:linear-gradient(120deg,#1a1b30,#111424);box-shadow:0 12px 28px #02091438}
+.simCard[data-scale="1"]{background:#102138;border:1px solid #35546f}
+.simCardTitle{display:flex;justify-content:space-between;align-items:center;gap:4px;flex-wrap:wrap;color:#dfcaff;font:700 clamp(17px,4.8cqi,26px)/1.3 Manrope,sans-serif;letter-spacing:-.03em}
+.simCard[data-scale="1"] .simCardTitle{color:var(--sky)}
+.simCard small{display:block;font-size:clamp(12px,2.35cqi,14px);line-height:1.45;color:#c9c2e3}
+.simEquity,.simHeadline>div:first-child{display:flex;flex-direction:column;justify-content:flex-end;min-width:0}
+.simEquity{margin:clamp(12px,2.2cqi,20px) 0 10px}
+.simHeadline{display:flex;align-items:flex-end;justify-content:space-between;gap:0 8px}
 .simHeadline .pnlRate{margin-left:auto;max-width:36%}
-.simHeadline .cumulativePct{font-size:clamp(15px,5.9cqi,23px)}
-.simCard .totalPnl{font-size:clamp(21px,8.6cqi,34px);overflow-wrap:anywhere}
-.simCard .accountLine{display:grid;grid-template-columns:1fr auto;border-top:1px dashed #4a4168;gap:10px 14px;align-items:start}
-.simCard .accountLine>div:last-child{grid-column:1 / -1}
-.simCard .accountLine strong{font-size:15px;overflow-wrap:anywhere}
-.simCard .accountLine strong.simTop2{display:flex;font:800 13px/22px Manrope,sans-serif;gap:4px 12px;flex-wrap:wrap}
-.simCard .accountLine strong.simTop2 span{display:inline-flex;align-items:center;gap:5px}
+.simHeadline .cumulativePct{font-size:clamp(16px,2.65cqi,24px)}
+.simEquity strong,.simCard .totalPnl{display:block;font:600 clamp(16px,6.25cqi,42px)/1.12 Plex,monospace;letter-spacing:-.05em;margin:4px 0;overflow-wrap:anywhere}
+.wideAmounts :is(.simEquity strong,.totalPnl){font-size:clamp(13px,4.8cqi,35px)}
+.simCard .dailyLine{align-self:end;margin-top:12px;padding-top:10px;border-top:1px solid #8272a452}
+.simContext{margin-top:12px;gap:6px 20px;color:#b8c7dc;font-size:13px}
+.simContext .pnlSince{font-size:inherit;margin-right:auto}
+.simContext strong{margin-left:4px}
+.simTop2 span,.simContext strong{font-weight:700;color:var(--light);gap:5px}
 .simTop2 img{width:17px;height:17px;object-fit:contain}
-@media(max-width:1050px){.simGrid{grid-template-columns:1fr}}
-@media(max-width:600px){.simCard{padding:14px 15px}.simBaseline{width:100%;justify-content:space-between}}
+@container (max-width:1050px){
+  .simHeadline{flex-direction:column;align-items:stretch;justify-content:flex-end}
+  .simHeadline .pnlRate{display:flex;align-items:center;justify-content:space-between;gap:3px 6px;flex-wrap:wrap;margin:4px 0 0;max-width:100%;text-align:left}
+  .simHeadline .cumulativePct{margin:0 0 0 auto}
+}
+@container (max-width:584px){
+  .simCardTitle .badge{font-size:10px;padding-inline:6px;letter-spacing:0}
+  .simCard .pnlTitle{font-size:12px}
+  .simCard .dailyValue{font-size:clamp(11px,3.4cqi,13px);letter-spacing:-.04em}
+  .simCard .dailyLine{flex-direction:column;align-items:flex-start}
+  .simCard .pnlPending{font-size:13px}
+}
+@container (max-width:340px){
+  html:not([lang=th],[lang=zh]) .simCardTitle{flex-direction:column;align-items:flex-start}
+}
+
 
 /* The demo and member actions stay in the same navigation at every width. */
 .nav nav:has(#demoEntry){display:flex;gap:clamp(12px,1.55vw,24px);font-size:14px;line-height:1.4}

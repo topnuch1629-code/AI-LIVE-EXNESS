@@ -5,7 +5,9 @@ import { readyScores, yesterdayRanks } from '../public/js/standings.mjs'
 import { destination } from '../public/js/destination.mjs'
 import { highlights } from '../public/js/highlights.mjs'
 import { capitalSimulations } from '../public/js/master-results.mjs'
+import { readCapitalPair, selectScale } from '../public/js/capital-pair.mjs'
 
+const page = name => readFileSync('public/' + name + '.html','utf8')
 const day = 86400000
 const now = Date.parse('2026-12-25T00:01:00Z')
 const snapshot = (stamp, ids = ['Claude','Grok','Gemini','OpenAI']) => ({
@@ -40,16 +42,36 @@ test('Yesterday means the last observed ranks from the previous UTC day, never a
   assert.equal(yesterdayRanks(snapshot(now), {}, now), null)
 })
 
-test('One chosen scale keeps the real basis, percentage and current loss', () => {
+test('Capital comparison starts at 100× and 1,000× and rejects malformed or duplicate choices', () => {
+  const section = page('index').split('id="capitalSimulator"')[1].split('</section>')[0]
+  const pressed = [...section.matchAll(/data-capital="(\d+)" aria-pressed="true"/g)].map(m => Number(m[1]))
+  assert.deepEqual(pressed, [100, 1000])
+  for (const saved of [undefined, null, '10', 'oops', '{}', '[1]', '[1,1]', '[1,2]', '["10",100]', '[1,10,100]']) {
+    assert.deepEqual(readCapitalPair(saved), pressed)
+  }
+  assert.deepEqual(readCapitalPair('[1000,1]'), [1000, 1])
+  assert.deepEqual(selectScale(pressed, 0), pressed)
+  assert.deepEqual(selectScale(pressed, 1000), pressed)
+})
+
+test('Two distinct taps select any pair and scale dollars while keeping the actual basis and rates', () => {
   const result = { equity: 120.37, amount: -0.19, pct: -0.16, cumulative:{ amount:1.17, pct:0.98 } }
-  for (const scale of [1,10,100,1000]) {
-    const { tiers, actualEquity, pct } = capitalSimulations(result,[scale])
-    assert.equal(tiers.length,1)
-    assert.equal(actualEquity,120.37)
-    assert.equal(pct,-0.16)
-    assert.equal(tiers[0].cumulative.pct,0.98)
-    assert.equal(tiers[0].amount,-19*scale/100)
-    assert.equal(tiers[0].cumulative.amount,117*scale/100)
+  const scales = [1, 10, 100, 1000]
+  let pair = readCapitalPair(null)
+  for (const first of scales) for (const second of scales) {
+    if (first === second) continue
+    pair = selectScale(selectScale(pair, first), second)
+    assert.deepEqual(pair, [first, second])
+    const { tiers, actualEquity, pct } = capitalSimulations(result, pair)
+    assert.equal(tiers.length, 2)
+    assert.equal(actualEquity, 120.37)
+    assert.equal(pct, -0.16)
+    for (const tier of tiers) {
+      assert.equal(tier.equity, 12037 * tier.scale / 100)
+      assert.equal(tier.cumulative.pct, 0.98)
+      assert.equal(tier.amount, -19 * tier.scale / 100)
+      assert.equal(tier.cumulative.amount, 117 * tier.scale / 100)
+    }
   }
 })
 
@@ -59,7 +81,6 @@ test('Member destinations are panel choices only', () => {
 })
 
 test('Competition, past rounds, real account and practice remain distinct across the public pages', () => {
-  const page = name => readFileSync('public/' + name + '.html','utf8')
   assert.match(page('index'), /quickLinks[^]*id="standings"[^]*id="masterProof"[^]*id="highlights"[^]*id="capitalSimulator"[^]*id="demoOpen"[^]*id="arena-ea"[^]*id="ea-guide"[^]*id="exness-copy"/)
   assert.equal((page('index').match(/type="image\/avif"/g) || []).length, 2)
   for (const clip of highlights) assert.match(clip.published, /^2026-12-2[45]$/)

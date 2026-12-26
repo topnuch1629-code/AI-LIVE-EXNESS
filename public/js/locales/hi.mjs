@@ -1,4 +1,5 @@
 export default {
+  "Choose two scales to compare": "तुलना के लिए दो गुणक चुनें",
   "Published": "प्रकाशित",
   "Four AIs trade. Who’s leading?": "चार AI टीमों की ट्रेडिंग में कौन आगे है?",
   "Watch for free. No signup or deposit required.": "मुफ़्त देखें। पंजीकरण या जमा की ज़रूरत नहीं।",
