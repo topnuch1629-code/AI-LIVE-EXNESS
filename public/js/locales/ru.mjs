@@ -1,4 +1,5 @@
 export default {
+  "Choose two scales to compare": "Выберите два множителя для сравнения",
   "Published": "Опубликовано",
   "Four AIs trade. Who’s leading?": "Четыре ИИ в торговле. Кто лидирует?",
   "Watch for free. No signup or deposit required.": "Смотрите бесплатно без регистрации и пополнения.",

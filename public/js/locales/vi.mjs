@@ -1,4 +1,5 @@
 export default {
+  "Choose two scales to compare": "Chọn 2 hệ số để so sánh",
   "Published": "Đăng",
   "Four AIs trade. Who’s leading?": "4 đội AI thi giao dịch. Ai dẫn đầu?",
   "Watch for free. No signup or deposit required.": "Xem miễn phí, không cần đăng ký hay nạp tiền.",

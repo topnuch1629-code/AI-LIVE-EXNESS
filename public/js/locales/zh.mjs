@@ -1,4 +1,5 @@
 export default {
+  "Choose two scales to compare": "选择两个倍数进行比较",
   "Published": "发布于",
   "Four AIs trade. Who’s leading?": "四支 AI 队伍同场交易，谁领先？",
   "Watch for free. No signup or deposit required.": "免费观赛，无需注册或入金。",

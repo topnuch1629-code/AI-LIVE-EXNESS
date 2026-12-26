@@ -1,4 +1,5 @@
 export default {
+  "Choose two scales to compare": "ເລືອກ 2 ຕົວຄູນເພື່ອປຽບທຽບ",
   "Published": "ເຜີຍແຜ່",
   "Four AIs trade. Who’s leading?": "AI 4 ທີມແຂ່ງເທຣດ ໃຜນຳຢູ່?",
   "Watch for free. No signup or deposit required.": "ຊົມຟຣີ ບໍ່ຕ້ອງສະໝັກ ຫຼື ຝາກເງິນ",

@@ -1,14 +1,15 @@
+import { readCapitalPair, selectScale } from './capital-pair.mjs?v=2.17.1'
 import { destination } from './destination.mjs'
 import { readyScores, yesterdayRanks } from './standings.mjs'
 import { installLivePlayer } from './live-player.mjs?v=2.14.0'
 import { installHighlights } from './highlights.mjs?v=2.17.0'
 import { masterCurve } from './master-curve.mjs?v=2.12.0'
-import { renderCurve, sparkline } from './master-chart.mjs?v=2.17.0'
+import { renderCurve, sparkline } from './master-chart.mjs?v=2.17.1'
 import { landingSource } from './campaigns.mjs?v=2.9.0'
 import { cash, escapeHtml, teams } from './core.mjs'
-import { currentLang, startLanguage, t } from './language.mjs?v=2.17.0'
-import { renderJourney, renderConnection, accountCard, friendlyError } from './portal.mjs?v=2.17.0'
-import { createTrial } from './trial.mjs?v=2.17.0'
+import { currentLang, startLanguage, t } from './language.mjs?v=2.17.1'
+import { renderJourney, renderConnection, accountCard, friendlyError } from './portal.mjs?v=2.17.1'
+import { createTrial } from './trial.mjs?v=2.17.1'
 import { liveResult, freshnessMs, capitalSimulations } from './master-results.mjs?v=2.12.0'
 
 const $ = (s) => document.querySelector(s)
@@ -162,19 +163,23 @@ function cumulativePercent(cumulative) {
   </div>`
 }
 
+function pnlSince(cumulative) {
+  if (!cumulative) return ''
+  const date = new Intl.DateTimeFormat(currentLang(), {
+    day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC', calendar: 'gregory',
+  }).format(cumulative.since)
+  return `<small class="pnlSince">${escapeHtml(t('Since'))} <time datetime="${new Date(cumulative.since).toISOString()}">${escapeHtml(date)}</time>
+    · ${escapeHtml(t('Includes open P&L'))}</small>`
+}
+
 function pnlBlock({ cumulative, amount, pct }, simulated = false, inCard = false) {
   const label = simulated ? t('Simulated cumulative P&L') : t('Cumulative P&L')
   const percent = (pct > 0 ? '+' : '') + pct.toFixed(2) + '%'
   const daily = amount === null ? percent : cash(amount) + ' · ' + percent
   let total = `<div class="pnlPending">${escapeHtml(t('Awaiting verified history'))}</div>`
-  let since = ''
+  const since = inCard ? '' : pnlSince(cumulative)
   if (cumulative) {
-    const date = new Intl.DateTimeFormat(currentLang(), {
-      day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC', calendar: 'gregory',
-    }).format(cumulative.since)
     total = `<strong class="totalPnl${pnlClass(cumulative.amount)}">${cash(cumulative.amount)}</strong>`
-    since = `<small class="pnlSince">${escapeHtml(t('Since'))} <time datetime="${new Date(cumulative.since).toISOString()}">${escapeHtml(date)}</time>
-      · ${escapeHtml(t('Includes open P&L'))}</small>`
   }
   const headline = `<small class="pnlTitle">${escapeHtml(label)}</small>${total}`
   const top = inCard ? `<div class="simHeadline"><div>${headline}</div>${cumulativePercent(cumulative)}</div>` : headline
@@ -229,16 +234,14 @@ function renderMaster() {
   $('#spark').innerHTML = sparkline(masterCurve(telData.performance, result))
 }
 
-let capitalScale = 10
+let savedScales
+try { savedScales = sessionStorage.getItem('arena.scalePair') } catch { /* Optional preference. */ }
+let capitalPair = readCapitalPair(savedScales)
 const scales = $$('.scalePicker button')
-try {
-  const saved = sessionStorage.getItem('arena.scale')
-  if (Array.from(scales).some(button => button.dataset.capital === saved)) capitalScale = Number(saved)
-} catch { /* Current page only. */ }
 for (const button of scales) {
   button.onclick = () => {
-    capitalScale = Number(button.dataset.capital)
-    try { sessionStorage.setItem('arena.scale', button.dataset.capital) } catch { /* Optional preference. */ }
+    capitalPair = selectScale(capitalPair, Number(button.dataset.capital))
+    try { sessionStorage.setItem('arena.scalePair', JSON.stringify(capitalPair)) } catch { /* Current page only. */ }
     renderCapitalSimulator(liveResult(telData))
   }
 }
@@ -246,41 +249,42 @@ for (const button of scales) {
 function renderCapitalSimulator(result) {
   const section = $('#capitalSimulator')
   const grid = $('#simCards')
-  if (!section || !grid) return
-  const sim = capitalSimulations(result, [capitalScale])
+  const context = $('#simContext')
+  if (!section || !grid || !context) return
+  const sim = capitalSimulations(result, [...capitalPair].sort((a, b) => a - b))
   section.hidden = !sim
   if (!sim) {
     $('#simBaselineEquity').textContent = ''
     grid.replaceChildren()
+    context.replaceChildren()
     return
   }
   $('#simBaselineEquity').textContent = cash(sim.actualEquity, false)
-  const pairHtml = sim.pair.length ? sim.pair.map(id => `<span translate="no" class="notranslate">${mark(id)}${escapeHtml(id)}</span>`).join('') : '—'
-  const posText = String(sim.positions ?? '—')
-  for (const button of scales) button.setAttribute('aria-pressed', String(Number(button.dataset.capital) === capitalScale))
-  const scaled = capitalScale !== 1
-  $('.simHeading .simBadge').hidden = !scaled
-  const labelMap = {
-    1: 'Baseline (1× actual)',
-    10: 'Simulated 10×',
-    100: 'Simulated 100×',
-    1000: 'Simulated 1,000×',
+  for (const button of scales) {
+    button.setAttribute('aria-pressed', String(capitalPair.includes(Number(button.dataset.capital))))
   }
+  // Fit both amounts at the same size, including separators and the P&L sign.
+  const largest = sim.tiers.at(-1)
+  grid.classList.toggle('wideAmounts', cash(largest.equity, false).length > 12 ||
+    cash(largest.cumulative?.amount).length > 12)
   grid.innerHTML = sim.tiers.map(tier => {
-    const title = t(labelMap[tier.scale])
+    const scaled = tier.scale !== 1
     return `<article class="simCard" data-scale="${tier.scale}">
-      <div class="proofHead">
-        <strong class="simCardTitle">${escapeHtml(title)}</strong>
+      <h3 class="simCardTitle">
+        <span>${tier.scale.toLocaleString('en-US')}×</span>
         <span class="badge ${scaled ? 'simBadge' : 'mintBadge'}">${escapeHtml(scaled ? t('Simulation') : t('Real account'))}</span>
+      </h3>
+      <div class="simEquity">
+        <small>${escapeHtml(scaled ? t('Simulated equity (USD)') : t('Equity (USD)'))}</small>
+        <strong>${escapeHtml(cash(tier.equity, false))}</strong>
       </div>
-      <div class="pnlResult"><div>${pnlBlock({ ...tier, pct: sim.pct }, scaled, true)}</div></div>
-      <div class="accountLine">
-        <div><small>${escapeHtml(scaled ? t('Simulated equity (USD)') : t('Equity (USD)'))}</small><strong>${escapeHtml(cash(tier.equity, false))}</strong></div>
-        <div><small>${escapeHtml(t('Open Trades'))}</small><strong>${escapeHtml(posText)}</strong></div>
-        <div><small>${escapeHtml(t('Teams followed'))}</small><strong class="simTop2">${pairHtml}</strong></div>
-      </div>
+      ${pnlBlock({ ...tier, pct: sim.pct }, scaled, true)}
     </article>`
   }).join('')
+  const pairHtml = sim.pair.length ? sim.pair.map(id => `<span translate="no" class="notranslate">${mark(id)}${escapeHtml(id)}</span>`).join('') : '—'
+  context.innerHTML = `${pnlSince(result.cumulative)}
+    <span>${escapeHtml(t('Open Trades'))} <strong>${escapeHtml(String(sim.positions ?? '—'))}</strong></span>
+    <span class="simTop2">${escapeHtml(t('Teams followed'))} ${pairHtml}</span>`
 }
 
 function renderFeed() {
