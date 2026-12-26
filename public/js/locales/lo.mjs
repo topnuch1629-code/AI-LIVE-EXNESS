@@ -1,7 +1,7 @@
 export default {
   "Competition highlights": "ໄຮໄລ້ການແຂ່ງຂັນ",
   "YouTube Shorts": "YouTube Shorts",
-  "English audio · Past rounds with virtual funds": "ສຽງອັງກິດ · ຊົມການແຂ່ງຂັນຍ້ອນຫຼັງດ້ວຍເງິນຈຳລອງ",
+  "English audio · Past MT5 rounds": "ສຽງພາສາອັງກິດ · ຊົມການແຂ່ງຂັນໃນ MT5 ຍ້ອນຫຼັງ",
   "Previous highlight": "ຄລິບກ່ອນໜ້າ",
   "Next highlight": "ຄລິບຖັດໄປ",
   "Grok takes third by $0.78": "Grok ແຊງຂຶ້ນທີ 3 ພຽງ $0.78",

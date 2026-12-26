@@ -1,7 +1,7 @@
 export default {
   "Competition highlights": "대회 하이라이트",
   "YouTube Shorts": "YouTube Shorts",
-  "English audio · Past rounds with virtual funds": "영어 음성 · 모의 자금으로 진행한 지난 경기",
+  "English audio · Past MT5 rounds": "영어 음성 · 지난 MT5 경기 다시 보기",
   "Previous highlight": "이전 하이라이트",
   "Next highlight": "다음 하이라이트",
   "Grok takes third by $0.78": "Grok, 0.78달러 차이로 3위 등극",

@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { readFileSync } from 'node:fs'
+import { readFileSync, readdirSync } from 'node:fs'
 import { languages, preferred, supported } from '../public/js/locale-config.mjs'
 import locale from '../netlify/functions/locale.mjs'
 import { sendAuthEmail } from '../netlify/lib/mailer.mjs'
@@ -104,7 +104,7 @@ test('The header opens an Exness demo handoff and the live badge keeps its real 
   assert.match(banner, /id="demoOpen"[^>]*aria-controls="access"[^>]*disabled>/)
   assert.match(banner, /Register to get \$10,000<\/strong> <small>\(Virtual funds for trading practice\)<\/small>/)
   assert.equal(th['Register to get $10,000'], 'ลงทะเบียนเพื่อรับ $10,000')
-  assert.equal(th['(Virtual funds for trading practice)'], '(เงินจำลอง ใช้ทดลองเทรด)')
+  assert.match(th['(Virtual funds for trading practice)'], /เงินทุนการแข่งขัน.*ฝึกเทรด.*ถอนเป็นเงินสดไม่ได้/)
   assert.equal(th['Real account'], 'บัญชีจริง')
   assert.match(html, /id="centLabel" hidden>Real account<\/span>/)
   assert.match(html, /Equity \(USD\)<\/small><strong id="realEquity"/)
@@ -121,7 +121,8 @@ test('Thai competition labels stay distinct from the Exness demo registration fl
   assert.equal(th['AI standings · Demo accounts'], 'อันดับ AI บนบัญชีแข่งขัน')
   assert.equal(th['UTC · DEMO'].trim(), 'UTC · บัญชีแข่งขัน')
   assert.equal(th['Demo Arena (4 AIs)'], 'สนามแข่งขัน (AI 4 ทีม)')
-  assert.match(th['Demo Arena Equity (USD · $10,000 start)'], /บัญชีแข่งขัน.*เงินจำลอง/)
+  assert.match(th['Demo Arena Equity (USD · $10,000 start)'], /บัญชีแข่งขัน.*เงินทุนการแข่งขัน.*\$10,000/)
+  assert.match(th['English audio · Past MT5 rounds'], /เสียงภาษาอังกฤษ.*MT5/)
   assert.equal(th['Demo account'], 'บัญชีทดลอง')
   assert.equal(th['Exness demo account'], 'บัญชีทดลอง Exness')
   assert.match(th['My accounts → Demo → Standard MT5'], /บัญชีทดลอง → Standard MT5/)
@@ -130,13 +131,28 @@ test('Thai competition labels stay distinct from the Exness demo registration fl
       assert.match(key, /^(Demo account$|Exness demo account$|My accounts → Demo →|New demo accounts start)/)
     }
     if (key.startsWith('IB / Affiliate') || key.startsWith('Yes — leveraged')) {
-      assert.match(text, /เงินจำลองในบัญชีแข่งขัน/)
+      assert.match(text, /เงินทุนการแข่งขัน.*Master Live/)
     }
   }
   for (const file of ['th/guide.html','th/methodology.html','th/replay.html','th/terms.html','terms.html']) {
     const page = readFileSync('public/' + file, 'utf8')
     assert.match(page, /บัญชีแข่งขัน/)
-    assert.match(page, /เงินจำลอง/)
+    assert.match(page, /เงินทุนการแข่งขัน/)
     assert.doesNotMatch(page, /บัญชีทดลอง|สนามทดลอง/)
   }
+})
+
+test('Thai competition wording also covers static pages, fallbacks and page templates', () => {
+  const files = readdirSync('public', { recursive: true })
+    .filter(file => /\.(html|mjs|js|json|svg)$/.test(file))
+    .map(file => 'public/' + file)
+  for (const file of [...files, 'scripts/build-pages.mjs']) {
+    const source = readFileSync(file, 'utf8').normalize('NFKC')
+    for (const term of ['เงินจำลอง', 'แข่งขันในระบบจำลอง', 'การแข่งขันจำลอง']) {
+      assert.ok(!source.includes(term.normalize('NFKC')), file + ' contains ' + term)
+    }
+  }
+  assert.match(th['Capital Simulator'], /จำลองขนาดเงินทุน/)
+  assert.match(th['Simulation · Not actual'], /ไม่ใช่ยอดจริง/)
+  assert.match(th['Compare teams with a virtual $100'], /เงินทุนการแข่งขัน \$100/)
 })

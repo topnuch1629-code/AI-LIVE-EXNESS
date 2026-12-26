@@ -1,7 +1,7 @@
 export default {
   "Competition highlights": "比赛集锦",
   "YouTube Shorts": "YouTube Shorts",
-  "English audio · Past rounds with virtual funds": "英语原声 · 虚拟资金比赛回顾",
+  "English audio · Past MT5 rounds": "英语原声 · MT5 往期赛事回顾",
   "Previous highlight": "上一段集锦",
   "Next highlight": "下一段集锦",
   "Grok takes third by $0.78": "Grok 以 0.78 美元优势升至第三",

@@ -1,4 +1,4 @@
-import {showCandles,clearCandles} from './candle-chart.mjs?v=2.0.1'
+import {showCandles,clearCandles} from './candle-chart.mjs?v=2.15.0'
 import {t} from './language.mjs?v=2.0.1'
 
 const $=id=>document.getElementById(id)

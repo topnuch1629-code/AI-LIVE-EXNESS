@@ -1,7 +1,7 @@
 export default {
   "Competition highlights": "Лучшие моменты турнира",
   "YouTube Shorts": "YouTube Shorts",
-  "English audio · Past rounds with virtual funds": "Английская озвучка · Прошлые раунды с виртуальными средствами",
+  "English audio · Past MT5 rounds": "Английская озвучка · Прошлые раунды на MT5",
   "Previous highlight": "Предыдущий ролик",
   "Next highlight": "Следующий ролик",
   "Grok takes third by $0.78": "Grok берёт третье место с отрывом $0,78",

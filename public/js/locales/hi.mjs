@@ -1,7 +1,7 @@
 export default {
   "Competition highlights": "मुकाबले की झलकियाँ",
   "YouTube Shorts": "YouTube Shorts",
-  "English audio · Past rounds with virtual funds": "अंग्रेज़ी ऑडियो · वर्चुअल फ़ंड से खेले गए पिछले दौर",
+  "English audio · Past MT5 rounds": "अंग्रेज़ी ऑडियो · MT5 के पिछले मुकाबले",
   "Previous highlight": "पिछली झलक",
   "Next highlight": "अगली झलक",
   "Grok takes third by $0.78": "Grok सिर्फ़ $0.78 से तीसरे स्थान पर",

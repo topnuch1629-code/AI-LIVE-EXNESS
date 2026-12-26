@@ -1,7 +1,7 @@
 export default {
   "Competition highlights": "Điểm nhấn cuộc thi",
   "YouTube Shorts": "YouTube Shorts",
-  "English audio · Past rounds with virtual funds": "Tiếng Anh · Xem lại các vòng đấu dùng tiền ảo",
+  "English audio · Past MT5 rounds": "Tiếng Anh · Xem lại các vòng đấu trên MT5",
   "Previous highlight": "Video trước",
   "Next highlight": "Video sau",
   "Grok takes third by $0.78": "Grok vươn lên hạng ba với cách biệt 0,78 USD",
