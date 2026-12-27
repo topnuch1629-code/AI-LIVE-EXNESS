@@ -1,4 +1,9 @@
 export default {
+  "Race for first place": "Борьба за первое место",
+  "Lead": "Отрыв",
+  "{first} leads {second}": "{first} опережает {second}",
+  "Tied for first": "Делят первое место",
+  "Net P&L · Last 24 hours": "Чистый результат за 24 часа",
   "Pause motion": "Остановить анимацию",
   "Resume motion": "Включить анимацию",
   "All 4 teams": "Все 4 команды",

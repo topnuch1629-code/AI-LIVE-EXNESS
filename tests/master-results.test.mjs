@@ -124,7 +124,7 @@ test('FAQ is followed by the footer disclosure without a duplicate capital examp
 test('Demo standings use the net sign after costs without a fixed green total', () => {
   const app = readFileSync('public/js/app.mjs', 'utf8')
   const css = readFileSync('public/styles.css', 'utf8')
-  assert.match(app, /class="total"[^\n]*r\.net >= 0 \? 'up' : 'down'[^\n]*cash\(r\.net\)/)
+  assert.match(app, /const net = card\.querySelector\('\.total strong'\)\s+net\.className = r\.net >= 0 \? 'up' : 'down'\s+net\.textContent = cash\(r\.net\)/)
   assert.match(css, /\.down\s*\{\s*color:\s*var\(--red\)/)
   assert.doesNotMatch(css, /\.total\s+strong\s*[,\{][^}]*color:\s*var\(--mint\)/)
 })

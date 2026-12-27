@@ -1,15 +1,17 @@
 import { readCapitalPair, selectScale } from './capital-pair.mjs?v=2.17.1'
 import { destination } from './destination.mjs'
+import { lastObserved, missingTotals } from './race-data.mjs?v=2.20.0'
+import { watchTapes, renderRace, tapeText } from './race.mjs?v=2.20.0'
 import { readyScores, yesterdayRanks } from './standings.mjs'
 import { installLivePlayer } from './live-player.mjs?v=2.14.0'
 import { installHighlights } from './highlights.mjs?v=2.19.1'
 import { masterCurve } from './master-curve.mjs?v=2.12.0'
-import { renderCurve, sparkline } from './master-chart.mjs?v=2.19.0'
+import { renderCurve, sparkline } from './master-chart.mjs?v=2.20.0'
 import { landingSource } from './campaigns.mjs?v=2.9.0'
 import { cash, escapeHtml, teams } from './core.mjs'
-import { currentLang, startLanguage, t } from './language.mjs?v=2.19.0'
-import { renderJourney, renderConnection, accountCard, friendlyError } from './portal.mjs?v=2.19.0'
-import { createTrial } from './trial.mjs?v=2.19.0'
+import { currentLang, startLanguage, t } from './language.mjs?v=2.20.0'
+import { renderJourney, renderConnection, accountCard, friendlyError } from './portal.mjs?v=2.20.0'
+import { createTrial } from './trial.mjs?v=2.20.0'
 import { liveResult, freshnessMs, capitalSimulations } from './master-results.mjs?v=2.12.0'
 
 const $ = (s) => document.querySelector(s)
@@ -68,6 +70,8 @@ function feedTime(stamp, fresh) {
   return (fresh ? when : t('Feed paused')) + ' · ' + utc
 }
 
+watchTapes($('#teams'))
+
 function renderStandings() {
   clearTimeout(scoreExpiry)
   const fresh = readyScores(scores)
@@ -76,33 +80,55 @@ function renderStandings() {
   $('#health').textContent = feedTime(lastScoreTime, fresh)
   const ranks = yesterdayRanks(scores, window)
   $('#rankCompare').hidden = !ranks
-  if (!fresh) {
+  const board = fresh ? scores : lastObserved(scores?.hourly)
+  const points = renderRace(board)
+  if (!board) {
     $('#teams').innerHTML = '<div class="panel muted">' + t('Waiting for fresh results') + '</div>'
     return
   }
-  scoreExpiry = setTimeout(() => {
+  if (!fresh) $('#health').textContent = feedTime(board.stamp, false)
+  if (fresh) scoreExpiry = setTimeout(() => {
     renderStandings()
     if (activeFeed === 'demo') renderFeed()
   }, Math.max(1, scores.stamp + freshnessMs - Date.now() + 1))
 
-  const expanded = new Set(Array.from($$('.scoreRow[open]'), row => row.dataset.id))
+  const list = $('#teams')
   const focused = document.activeElement?.closest('.scoreRow')?.dataset.id
-  $('#teams').innerHTML = scores.rows.map(r => {
+  if (!list.querySelector('.scoreRow')) list.replaceChildren()
+  for (const [i, r] of board.rows.entries()) {
+    let card = list.querySelector('[data-id="' + r.id + '"]')
+    if (!card) {
+      card = document.createElement('details')
+      card.className = 'scoreRow'
+      card.dataset.id = r.id
+      card.style.setProperty('--ink', teams[r.id].color)
+      card.innerHTML = `<summary>
+        <b class="raceRank"></b>${mark(r.id)}
+        <span class="racer"><strong>${r.id}</strong><small class="hostName"></small></span>
+        <span class="total"><strong></strong></span>
+        <span class="raceLog" aria-hidden="true" translate="no"><span></span></span>
+      </summary><div class="scoreStats"></div>`
+    }
+    if (list.children[i] !== card) list.insertBefore(card, list.children[i] || null)
     const move = ranks ? ranks[r.id] - r.rank : 0
     const trend = move ? `<small class="${move > 0 ? 'up' : 'down'}">${move > 0 ? '↑' : '↓'}${Math.abs(move)}</small>` : ''
-    return `<details class="scoreRow" data-id="${r.id}" ${expanded.has(r.id) ? 'open' : ''}>
-      <summary><b>${r.rank}</b>${mark(r.id)}<span>${r.id}</span><small class="hostName">${teams[r.id].host}</small>${trend}
-        <span class="total"><strong class="${r.net >= 0 ? 'up' : 'down'}">${cash(r.net)}</strong></span>
-      </summary>
-      <div class="scoreStats">
-        <span>${teams[r.id].host}<b>${eventLabel(r.action)}</b></span>
-        <span>${t('Trading P&L')}<b class="${pnlClass(r.gross)}">${cash(r.gross)}</b></span>
-        <span>${t('API Cost')}<b>${cash(r.cost, false, 4)}</b></span>
-        <span>${t('Win / PF')}<b>${Number.isFinite(r.winRate) ? r.winRate + '%' : '—'} · ${Number.isFinite(r.profitFactor) ? r.profitFactor : '—'}</b></span>
-      </div>
-    </details>`
-  }).join('')
-  if (focused) $('#teams [data-id="' + focused + '"] summary')?.focus({ preventScroll: true })
+    card.querySelector('.raceRank').innerHTML = '#' + r.rank + trend
+    card.querySelector('.hostName').textContent = teams[r.id].host + ' · ' + (fresh ? eventLabel(r.action) : new Date(board.stamp).toISOString().slice(11,16))
+    const net = card.querySelector('.total strong')
+    net.className = r.net >= 0 ? 'up' : 'down'
+    net.textContent = cash(r.net)
+    const tape = card.querySelector('.raceLog span')
+    const code = tapeText(r, points)
+    if (tape.textContent !== code) tape.textContent = code
+    card.querySelector('.scoreStats').innerHTML = fresh ? `
+      <span>${teams[r.id].host}<b>${eventLabel(r.action)}</b></span>
+      <span>${t('Trading P&L')}<b class="${pnlClass(r.gross)}">${cash(r.gross)}</b></span>
+      <span>${t('API Cost')}<b>${cash(r.cost, false, 4)}</b></span>
+      <span>${t('Win / PF')}<b>${Number.isFinite(r.winRate) ? r.winRate + '%' : '—'} · ${Number.isFinite(r.profitFactor) ? r.profitFactor : '—'}</b></span>` : `
+      <span>${t('Net after API')}<b>${cash(r.net)}</b></span>
+      <span>${t('Feed paused')}<b>${new Date(board.stamp).toISOString().slice(0, 19).replace('T', ' ')} UTC</b></span>`
+  }
+  if (focused) list.querySelector('[data-id="' + focused + '"] summary')?.focus({ preventScroll: true })
 }
 
 // The Master tab never needs the motion assets. Keep the plain legend usable
@@ -683,9 +709,10 @@ async function loadScores() {
   try {
     const r = await fetch('/api/scores', { signal: AbortSignal.timeout(8000) })
     if (!r.ok) throw Error()
-    scores = await r.json()
+    const next = await r.json()
+    scores = missingTotals(next) ? { hourly: next.hourly?.length ? next.hourly : scores?.hourly } : next
   } catch {
-    scores = null
+    scores = { hourly: scores?.hourly }
   }
   renderTrial(scores, meState)
   renderStandings()
