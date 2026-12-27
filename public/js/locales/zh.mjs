@@ -3,7 +3,7 @@ export default {
   "Lead": "领先金额",
   "{first} leads {second}": "{first} 领先 {second}",
   "Tied for first": "并列第一",
-  "Net P&L · Last 24 hours": "过去 24 小时净盈亏",
+  "Equity since the start": "开赛以来的账户净值",
   "Pause motion": "暂停动画",
   "Resume motion": "继续播放",
   "All 4 teams": "显示全部 4 支队伍",

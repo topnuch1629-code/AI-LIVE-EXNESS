@@ -3,7 +3,7 @@ export default {
   "Lead": "Отрыв",
   "{first} leads {second}": "{first} опережает {second}",
   "Tied for first": "Делят первое место",
-  "Net P&L · Last 24 hours": "Чистый результат за 24 часа",
+  "Equity since the start": "Средства с начала турнира",
   "Pause motion": "Остановить анимацию",
   "Resume motion": "Включить анимацию",
   "All 4 teams": "Все 4 команды",

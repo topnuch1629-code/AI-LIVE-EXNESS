@@ -3,7 +3,7 @@ export default {
   "Lead": "Cách biệt",
   "{first} leads {second}": "{first} dẫn trước {second}",
   "Tied for first": "Đồng hạng nhất",
-  "Net P&L · Last 24 hours": "Lãi lỗ ròng 24 giờ qua",
+  "Equity since the start": "Vốn chủ sở hữu từ đầu giải",
   "Pause motion": "Dừng hiệu ứng",
   "Resume motion": "Tiếp tục hiệu ứng",
   "All 4 teams": "Cả 4 đội",

@@ -3,7 +3,7 @@ export default {
   "Lead": "बढ़त",
   "{first} leads {second}": "{first} आगे, {second} दूसरे स्थान पर",
   "Tied for first": "संयुक्त रूप से पहले स्थान पर",
-  "Net P&L · Last 24 hours": "पिछले 24 घंटे का शुद्ध लाभ या हानि",
+  "Equity since the start": "प्रतियोगिता की शुरुआत से इक्विटी",
   "Pause motion": "एनिमेशन रोकें",
   "Resume motion": "फिर से चलाएँ",
   "All 4 teams": "सभी 4 टीमें",

@@ -12,8 +12,8 @@
 <link rel="icon" href="/assets/mark.svg">
 <link rel="preload" href="/assets/type/display.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/styles.css?v=2.17.1">
-<link rel="stylesheet" href="/arena.css?v=2.20.0">
-<script type="module" src="/js/app.mjs?v=2.20.0"></script>
+<link rel="stylesheet" href="/arena.css?v=2.21.0">
+<script type="module" src="/js/app.mjs?v=2.21.0"></script>
 </head>
 <body>
 <svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" width="0" height="0" class="sprite"><defs>
@@ -54,6 +54,34 @@
 <main id="arena">
 <section class="hero">
 <div class="wrap arenaGrid">
+  <div class="poster">
+    <picture><source type="image/avif" srcset="/assets/arena-640.avif 640w, /assets/arena-960.avif 960w, /assets/arena-1536.avif 1536w" sizes="(max-width: 650px) calc(100vw - 32px), (max-width: 860px) 620px, (max-width: 1340px) 46vw, 620px"><img class="cast" width="1536" height="1024" fetchpriority="high" src="/assets/arena.webp" alt="Cole, Miller, Kin and Jane, the AI presenters in the trading arena."></picture>
+    <div class="names" id="hosts"></div>
+  </div>
+  <section id="masterProof" aria-labelledby="masterName">
+    <div class="proofHead">
+      <strong id="masterName">Master Live <span id="centLabel" hidden>Real account</span></strong>
+      <span id="masterStatus">Checking feed</span>
+    </div>
+    <div id="masterFigures" hidden>
+      <div class="pnlResult">
+        <div id="masterPnl"></div>
+        <div class="masterSide">
+          <div id="masterPercent"></div>
+          <a href="#live-feed" id="masterTrend"><span aria-hidden="true" id="spark"></span><small>P&amp;L chart <svg><use href="#right"/></svg></small></a>
+        </div>
+      </div>
+      <div class="accountLine">
+        <div><small>Equity (USD)</small><strong id="realEquity"></strong></div>
+        <div><small>Open Trades</small><strong id="realOpen"></strong></div>
+        <div><small>Teams followed</small><strong id="masterTop2"></strong></div>
+      </div>
+      <div class="simJumpRow">
+        <a href="#capitalSimulator" class="simJumpLink">Compare 10× / 100× / 1,000× simulation</a>
+      </div>
+    </div>
+    <p id="masterWait">Waiting for fresh results</p>
+  </section>
   <div class="pitch">
     <div class="raceIntro">
       <p class="resultsLead">Watch for free. No signup or deposit required.</p>
@@ -84,34 +112,6 @@
       </div>
     </section>
   </div>
-  <div class="poster">
-    <picture><source type="image/avif" srcset="/assets/arena-640.avif 640w, /assets/arena-960.avif 960w, /assets/arena-1536.avif 1536w" sizes="(max-width: 860px) 100vw, (max-width: 1340px) 46vw, 620px"><img class="cast" width="1536" height="1024" loading="lazy" src="/assets/arena.webp" alt="Cole, Miller, Kin and Jane, the AI presenters in the trading arena."></picture>
-    <div class="names" id="hosts"></div>
-  </div>
-    <section id="masterProof" aria-labelledby="masterName">
-      <div class="proofHead">
-        <strong id="masterName">Master Live <span id="centLabel" hidden>Real account</span></strong>
-        <span id="masterStatus">Checking feed</span>
-      </div>
-      <div id="masterFigures" hidden>
-        <div class="pnlResult">
-          <div id="masterPnl"></div>
-          <div class="masterSide">
-            <div id="masterPercent"></div>
-            <a href="#live-feed" id="masterTrend"><span aria-hidden="true" id="spark"></span><small>P&amp;L chart <svg><use href="#right"/></svg></small></a>
-          </div>
-        </div>
-        <div class="accountLine">
-          <div><small>Equity (USD)</small><strong id="realEquity"></strong></div>
-          <div><small>Open Trades</small><strong id="realOpen"></strong></div>
-          <div><small>Teams followed</small><strong id="masterTop2"></strong></div>
-        </div>
-        <div class="simJumpRow">
-          <a href="#capitalSimulator" class="simJumpLink">Compare 10× / 100× / 1,000× simulation</a>
-        </div>
-      </div>
-      <p id="masterWait">Waiting for fresh results</p>
-    </section>
 </div>
 </section>
 
