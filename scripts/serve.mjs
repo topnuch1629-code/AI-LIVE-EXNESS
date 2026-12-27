@@ -44,8 +44,8 @@ createServer(async (req, res) => {
       const p = url.pathname
       if (p === '/api/language') {
         out = Response.json({ th: process.env.THAI_PREVIEW === '1' })
-      } else if (p === '/api/highlights') {
-        // Preview uses the editorial fallback without a cloud store or API key.
+      } else if (p === '/api/race-equity' || p === '/api/highlights') {
+        // Local preview does not connect to production archives or APIs for these features.
         out = new Response(null, { status: 204 })
       } else if (p === '/api/scores') {
         if (!scoresCache || scoresExpires < Date.now()) {

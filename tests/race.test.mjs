@@ -2,7 +2,9 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { historyWindow, hour, lastObserved, missingTotals, sample } from '../public/js/race-data.mjs'
-import { plotMarkup, tapeText } from '../public/js/race.mjs'
+import { equityLayout, plotMarkup } from '../public/js/equity-plot.mjs'
+import { equityPoint } from '../public/js/equity-history.mjs'
+import { tapeText } from '../public/js/race.mjs'
 import { cachedHistory, recordHour } from '../netlify/lib/race.mjs'
 import { config } from '../netlify/functions/race-hourly.mjs'
 
@@ -87,13 +89,17 @@ test('One warm history read serves repeated views and faults cannot prevent fres
 })
 
 test('Four paths use actual time, missing hours break lines and overlapping traces stay visible', () => {
-  const points = [-4,-3,-1,0].map(i => sample(data(now + i * hour)))
-  const markup = plotMarkup(points, data().rows)
+  const points = [-4,-3,-1,0].map(i => equityPoint(data(now + i * hour)))
+  const layout = equityLayout(points)
+  const markup = plotMarkup(layout, 'home')
   assert.equal(markup.match(/class="raceLine/g).length, 4)
-  assert.equal(markup.match(/h0/g).length, 8)
-  assert.match(markup, /L100\.000 /)
+  for (const { stroke, area } of layout.paths) {
+    assert.equal(stroke.match(/M/g).length, 2)
+    assert.equal(area.match(/Z/g).length, 2)
+  }
+  assert.match(markup, /L100\.0000 /)
   for (const value of [0, 1, -1]) {
-    const single = plotMarkup([[now,value,value,value,value]],data().rows)
+    const single = plotMarkup(equityLayout([[now, ...Array(4).fill(1000000+value)]]), 'home')
     assert.doesNotMatch(single,/NaN|Infinity/)
     assert.match(single,/raceLine dashed/)
   }
@@ -113,7 +119,7 @@ test('The race is on the landing page and the tapes have no timers, network call
   const source = readFileSync('public/js/race.mjs','utf8')
   const home = readFileSync('public/index.html','utf8')
   const css = readFileSync('public/arena.css','utf8')
-  assert.match(home, /id="standings"[^]*id="racePlot"[^]*id="teams"[^]*id="masterProof"/)
+  assert.match(home, /id="masterProof"[^]*id="standings"[^]*id="racePlot"[^]*id="teams"/)
   assert.doesNotMatch(home.split('id="standings"')[1].split('</section>')[0], /button|[Pp]ause/)
   assert.doesNotMatch(source,/requestAnimationFrame|setInterval|setTimeout|fetch\(/)
   assert.match(source, /IntersectionObserver/)

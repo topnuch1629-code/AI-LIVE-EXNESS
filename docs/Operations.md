@@ -84,7 +84,22 @@ at minute 07 UTC each hour, even with no visitors. Netlify Blobs store
 costs. Keep the column order independent of rank. Never put source CSVs or
 credentials in the public directory. No Drive access is needed at runtime.
 
-Check `/api/scores` for the projected hourly rows. Gaps are left unconnected.
+The homepage and four-team tab plot account equity (balance plus floating
+P&L). The same sampler adds one row to the separate `equity-hourly-v1` key
+in the same store. Keep all competition hours, up to 100,000 rows. Before
+the first release, seed that key once from the verified hourly archive.
+Check four unique providers per UTC hour, a shared timestamp and consistency
+of equity with the $10,000 start plus trading P&L. Store only UTC milliseconds
+and four integer USD cent values in the order above. Preserve missing hours.
+A missing or invalid key is never reinitialized by the sampler. Restore a
+verified copy if necessary. Conditional writes protect concurrent updates.
+
+Check `/api/race-equity` for the full time span and `/api/scores` for
+the separate ranking tape. The browser refreshes the archive at minute 15
+UTC, adds the latest fresh observation locally and leaves gaps unconnected.
+Selecting a team rescales the visible curve. The chart supports touch, hover,
+arrow keys and Home/End. The $10,000 line is a reference level.
+No synthetic start or interpolated observations are added.
 If all four balances fall back to starting equity with zero trade counts but
 nonzero fees, the site holds the last observed results with their UTC time,
 and the sampler skips that reading. Historical results cannot qualify as

@@ -81,7 +81,7 @@ test('Member destinations are panel choices only', () => {
 })
 
 test('Competition, past rounds, real account and practice remain distinct across the public pages', () => {
-  assert.match(page('index'), /quickLinks[^]*id="standings"[^]*id="masterProof"[^]*id="highlights"[^]*id="capitalSimulator"[^]*id="demoOpen"[^]*id="arena-ea"[^]*id="ea-guide"[^]*id="exness-copy"/)
+  assert.match(page('index'), /id="masterProof"[^]*quickLinks[^]*id="standings"[^]*id="highlights"[^]*id="capitalSimulator"[^]*id="demoOpen"[^]*id="arena-ea"[^]*id="ea-guide"[^]*id="exness-copy"/)
   assert.equal((page('index').match(/type="image\/avif"/g) || []).length, 2)
   for (const clip of highlights) {
     assert.equal(clip.published, clip.episode >= 12 ? '2026-12-26' : clip.episode >= 10 ? '2026-12-25' : '2026-12-24')

@@ -16,7 +16,7 @@ const sample = (overrides = {}) => ({
   },
 })
 
-test('Standings precede Master Live and the EA steps keep the existing referral form', () => {
+test('The team photo and Master Live precede standings and the EA steps keep the existing referral form', () => {
   const html = readFileSync('public/index.html','utf8')
   assert.doesNotMatch(html, /challenge|gameStart|playChallenge|gameAuth/i)
   for (const file of ['challenge.css','js/challenge.mjs','js/challenge-chart.mjs','js/challenge-core.mjs']) {
@@ -24,7 +24,10 @@ test('Standings precede Master Live and the EA steps keep the existing referral 
   }
   const hero = html.slice(html.indexOf('<section class="hero"'), html.indexOf('<section class="wrap" id="highlights"'))
   assert.match(hero, /id="masterFigures" hidden/)
-  assert.ok(hero.indexOf('id="standings"') > 0 && hero.indexOf('id="standings"') < hero.indexOf('id="masterProof"'))
+  assert.match(hero, /class="poster"[^]*class="cast"[^>]*fetchpriority="high"[^]*id="masterProof"[^]*id="standings"/)
+  const layout = readFileSync('public/arena.css','utf8')
+  assert.match(layout, /grid-template-areas:"art account" "info info"/)
+  assert.doesNotMatch(layout, /\.arenaGrid \.poster\s*\{[^}]*display:\s*none/)
   const ea = html.slice(html.indexOf('id="arena-ea"'), html.indexOf('id="exness-copy"'))
   assert.match(ea, /id="heroRegister"[^>]+disabled/)
   assert.match(ea, /id="heroMember" href="#portal"/)

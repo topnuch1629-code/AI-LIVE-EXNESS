@@ -1,17 +1,19 @@
 import { readCapitalPair, selectScale } from './capital-pair.mjs?v=2.17.1'
 import { destination } from './destination.mjs'
-import { lastObserved, missingTotals } from './race-data.mjs?v=2.20.0'
-import { watchTapes, renderRace, tapeText } from './race.mjs?v=2.20.0'
+import { lastObserved, missingTotals } from './race-data.mjs?v=2.21.0'
+import { watchTapes, renderRace, tapeText } from './race.mjs?v=2.21.0'
+import { validEquity, withLatest } from './equity-history.mjs?v=2.21.0'
+import { renderEquity } from './equity-plot.mjs?v=2.21.0'
 import { readyScores, yesterdayRanks } from './standings.mjs'
 import { installLivePlayer } from './live-player.mjs?v=2.14.0'
 import { installHighlights } from './highlights.mjs?v=2.19.1'
 import { masterCurve } from './master-curve.mjs?v=2.12.0'
-import { renderCurve, sparkline } from './master-chart.mjs?v=2.20.0'
+import { renderCurve, sparkline } from './master-chart.mjs?v=2.21.0'
 import { landingSource } from './campaigns.mjs?v=2.9.0'
 import { cash, escapeHtml, teams } from './core.mjs'
-import { currentLang, startLanguage, t } from './language.mjs?v=2.20.0'
-import { renderJourney, renderConnection, accountCard, friendlyError } from './portal.mjs?v=2.20.0'
-import { createTrial } from './trial.mjs?v=2.20.0'
+import { currentLang, startLanguage, t } from './language.mjs?v=2.21.0'
+import { renderJourney, renderConnection, accountCard, friendlyError } from './portal.mjs?v=2.21.0'
+import { createTrial } from './trial.mjs?v=2.21.0'
 import { liveResult, freshnessMs, capitalSimulations } from './master-results.mjs?v=2.12.0'
 
 const $ = (s) => document.querySelector(s)
@@ -58,6 +60,10 @@ function analysis(r) {
 }
 
 let chosenLine = ''
+let homeTeam = ''
+let equityHistory = []
+let equityNext = 0
+let equityBusy = false
 let scoreExpiry
 let lastScoreTime
 let lastMasterTime
@@ -82,6 +88,7 @@ function renderStandings() {
   $('#rankCompare').hidden = !ranks
   const board = fresh ? scores : lastObserved(scores?.hourly)
   const points = renderRace(board)
+  showHomeEquity()
   if (!board) {
     $('#teams').innerHTML = '<div class="panel muted">' + t('Waiting for fresh results') + '</div>'
     return
@@ -152,56 +159,30 @@ function updateTeamMotion() {
   }
 }
 
-function renderTeamChart() {
-  const series = scores.rows.map(r => ({ id: r.id, values: Array.isArray(r.history) ? r.history.filter(Number.isFinite) : [] }))
-  const valid = series.filter(s => s.values.length > 1)
-  const chart = $('#equityChart')
-  if (!valid.length) {
-    chart.textContent = t('Waiting for enough history points to plot.')
-    updateTeamMotion()
-    return
-  }
-  if (!valid.some(s => s.id === chosenLine)) chosenLine = ''
-  const values = valid.flatMap(s => s.values)
-  const lo = Math.min(10000, ...values)
-  const hi = Math.max(10000, ...values)
-  const y = value => hi === lo ? 110 : 215 - (value - lo) * 210 / (hi - lo)
-  const count = Math.max(...valid.map(s => s.values.length))
-  const focused = document.activeElement?.dataset.line
-  const lines = valid.map(({ id, values }) => {
-    const pts = values.map((v,i) => (2 + 616 * i / (count - 1)).toFixed(1) + ',' + y(v).toFixed(1)).join(' ')
-    return `<polyline data-curve="${id}" stroke="${teams[id].color}" points="${pts}" vector-effect="non-scaling-stroke"/>`
-  })
-  // Preserve the buttons, focus and staggered cycle across score refreshes.
-  if (!chart.querySelector('.teamPlot')) chart.innerHTML = '<div class="teamPlot"></div>'
-  chart.querySelector('.teamPlot').innerHTML = `<div class="axisValue">${cash(hi, false)}</div>
-    <svg class="teamChart" viewBox="0 0 620 220" preserveAspectRatio="none" role="img" aria-label="${t('Equity curve')}">
-      <line x1="0" x2="620" y1="${y(10000)}" y2="${y(10000)}" stroke="#7890ad" stroke-dasharray="5 4"/>
-      ${lines.join('')}
-    </svg>
-    <div class="axisValue">${cash(lo, false)}</div>`
-  // Keep tap targets in place even when the standings change order.
-  if (series.some(({ id, values }) => chart.querySelector('[data-line="' + id + '"]')?.disabled !== (values.length < 2))) {
-    chart.querySelector('.curveKeys')?.remove()
-    chart.insertAdjacentHTML('beforeend', `<div class="curveKeys">${series.map(({ id, values }) =>
-      `<button type="button" data-line="${id}" style="--team:${teams[id].color}" ${values.length < 2 ? 'disabled' : ''}><span class="curveLabel">${id}</span></button>`
-    ).join('')}</div>`)
-    if (focused) chart.querySelector('[data-line="' + focused + '"]')?.focus({ preventScroll: true })
-  }
-  highlightLine()
+function equityPoints() {
+  return withLatest(equityHistory, readyScores(scores) ? scores : null)
 }
 
-function highlightLine() {
-  for (const key of $$('#equityChart [data-line]')) key.setAttribute('aria-pressed', String(chosenLine === key.dataset.line))
-  for (const line of $$('#equityChart [data-curve]')) line.classList.toggle('dim', !!chosenLine && line.dataset.curve !== chosenLine)
+function showHomeEquity() {
+  const host = $('#racePlot')
+  const points = equityPoints()
+  host.hidden = points.length < 2
+  if (!host.hidden) renderEquity(host, points, 'home', homeTeam, id => {
+    homeTeam = id === homeTeam ? '' : id
+    showHomeEquity()
+  })
+}
+
+function renderTeamChart() {
+  const chart = $('#equityChart')
+  const points = equityPoints()
+  if (points.length < 2) chart.textContent = t('Waiting for enough history points to plot.')
+  else renderEquity(chart, points, 'detail', chosenLine, id => {
+    chosenLine = id === chosenLine ? '' : id
+    renderTeamChart()
+  })
   updateTeamMotion()
 }
-$('#equityChart').addEventListener('click', event => {
-  const name = event.target.closest('[data-line]')?.dataset.line
-  if (!name) return
-  chosenLine = chosenLine === name ? '' : name
-  highlightLine()
-})
 
 const pnlClass = n => n > 0 ? ' up' : n < 0 ? ' down' : ''
 
@@ -704,7 +685,34 @@ function showIssuedKey(key, account) {
   $('#newKeyBanner').scrollIntoView({ behavior: 'smooth', block: 'center' })
 }
 
+// The hourly sampler runs at :07 UTC. Reuse the scores timer, leaving
+// room for the shared cache to expire before fetching the archive again.
+async function loadEquity() {
+  if (equityBusy || Date.now() < equityNext) return
+  equityBusy = true
+  try {
+    const response = await fetch('/api/race-equity', { signal: AbortSignal.timeout(6500) })
+    if (!response.ok || response.status === 204) throw Error('No equity history')
+    const { points } = await response.json()
+    const now = Date.now()
+    if (!validEquity(points, now + 20000) || (equityHistory.length &&
+        (points[0][0] > equityHistory[0][0] || points.at(-1)[0] < equityHistory.at(-1)[0]))) {
+      throw Error('Invalid or truncated equity history')
+    }
+    equityHistory = points
+    const hour = 3600000, offset = 15 * 60000
+    equityNext = (Math.floor((now - offset) / hour) + 1) * hour + offset
+    showHomeEquity()
+    if (activeFeed === 'demo' && readyScores(scores)) renderTeamChart()
+  } catch {
+    equityNext = Date.now() + 300000
+  } finally {
+    equityBusy = false
+  }
+}
+
 async function loadScores() {
+  void loadEquity()
   void clipRail.refresh()
   try {
     const r = await fetch('/api/scores', { signal: AbortSignal.timeout(8000) })
