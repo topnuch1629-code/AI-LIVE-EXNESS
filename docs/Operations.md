@@ -71,6 +71,26 @@ The production build runs npm test. Its packaging step reconstructs the server-o
 
 For a new starter version, test the complete archive privately, update the three parts together and change RELEASE_SHA in scripts/package.py for the same release. Keep the preceding protected release available for recovery. Do not commit the parts, the generated module, or the ZIP. After publication, the owner can send the action `kit-status` through the same authenticated endpoint as `probe` and compare the returned size and SHA-256. This check neither downloads the archive nor grants access. Confirm anonymous downloads still return 403. If a release fails after publication, lock publishing, restore the previous known-good deployment, correct main and check the new build before resuming automatic publication.
 
+## Homepage competition chart
+
+The four cards share the existing 30-second score refresh. Each CSS tape
+visualizes observed UTC values and rankings. Its speed is independent of the
+decision rate. Hidden tabs, offscreen cards and reduced motion skip the effect.
+
+The website's scheduled `race-hourly` function samples the public scoreboard
+at minute 07 UTC each hour, even with no visitors. Netlify Blobs store
+`arena-race-v1`, key `hourly`, retains at most 25 observations. Each row is
+`[UTC milliseconds, Gemini, Claude, Grok, OpenAI]` with net USD cents after API
+costs. Keep the column order independent of rank. Never put source CSVs or
+credentials in the public directory. No Drive access is needed at runtime.
+
+Check `/api/scores` for the projected hourly rows. Gaps are left unconnected.
+If all four balances fall back to starting equity with zero trade counts but
+nonzero fees, the site holds the last observed results with their UTC time,
+and the sampler skips that reading. Historical results cannot qualify as
+fresh signals. Check the public source before investigating the renderer.
+After 24 hours without usable data the board waits for a fresh feed.
+
 ## Arena Replay
 
 Arena Replay at /follow uses Google via Netlify Identity on the website project. Keep registration open, Google enabled, and automatic confirmation disabled. The Google authorization page can display Netlify Identity. No Drive permission is requested from members. The pinned GoTrue client persists login locally. The home page forwards Identity fragments to /follow, where the fragment is removed. An external login must start on this origin in the same tab and return within 10 minutes. Existing password users retain sign-in, recovery and outstanding confirmation links. Never capture real callback URLs, credentials or records in logs or screenshots. Sign out on shared devices.

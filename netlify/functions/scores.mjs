@@ -1,15 +1,15 @@
 import { arenaSnapshot } from '../../public/js/core.mjs'
+import { cachedHistory } from '../lib/race.mjs'
+import { readScores } from '../lib/score-source.mjs'
+
+const readHistory = cachedHistory()
 
 export default async function scores(request, context) {
   if (request.method !== 'GET') return new Response(null, { status: 405 })
   try {
-    const response = await fetch('https://ai-trading-arena-live.netlify.app/api/live-state', {
-      signal: AbortSignal.timeout(5500),
-      redirect: 'error',
-    })
-    if (!response.ok) throw Error('Upstream error')
-    const raw = await response.json()
+    const [raw, hourly] = await Promise.all([readScores(), readHistory()])
     const data = arenaSnapshot(raw)
+    data.hourly = hourly
     // Preserve /api/follow background replay snapshot capture without blocking /api/scores
     if (typeof context?.waitUntil === 'function') {
       try {

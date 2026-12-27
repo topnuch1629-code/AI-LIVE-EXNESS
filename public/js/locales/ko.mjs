@@ -1,4 +1,9 @@
 export default {
+  "Race for first place": "1위 경쟁",
+  "Lead": "격차",
+  "{first} leads {second}": "{first}, {second}에 앞서",
+  "Tied for first": "공동 1위",
+  "Net P&L · Last 24 hours": "최근 24시간 순손익",
   "Pause motion": "애니메이션 정지",
   "Resume motion": "다시 재생",
   "All 4 teams": "전체 4팀",

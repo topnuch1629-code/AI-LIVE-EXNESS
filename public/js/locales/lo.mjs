@@ -1,4 +1,9 @@
 export default {
+  "Race for first place": "ຊິງອັນດັບ 1",
+  "Lead": "ນຳຢູ່",
+  "{first} leads {second}": "{first} ນຳ {second}",
+  "Tied for first": "ສະເໝີກັນອັນດັບ 1",
+  "Net P&L · Last 24 hours": "ຜົນສຸດທິ 24 ຊົ່ວໂມງ",
   "Pause motion": "ຢຸດພາບເຄື່ອນໄຫວ",
   "Resume motion": "ຫຼິ້ນຕໍ່",
   "All 4 teams": "ສະແດງຄົບ 4 ທີມ",

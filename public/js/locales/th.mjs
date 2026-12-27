@@ -1,4 +1,9 @@
 export default {
+  "Race for first place": "ศึกชิงอันดับ 1",
+  "Lead": "นำอยู่",
+  "{first} leads {second}": "{first} นำ {second}",
+  "Tied for first": "เสมอกันที่อันดับ 1",
+  "Net P&L · Last 24 hours": "ผลงานสุทธิ 24 ชั่วโมง",
   "Pause motion": "พักการเคลื่อนไหว",
   "Resume motion": "เล่นต่อ",
   "All 4 teams": "แสดงครบ 4 ทีม",
