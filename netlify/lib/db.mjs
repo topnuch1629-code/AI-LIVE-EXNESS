@@ -1,4 +1,5 @@
 import { isDeepStrictEqual } from 'node:util'
+import { archivedPerformance } from './master-performance.mjs'
 import { postgresDelivery, memoryDelivery } from './delivery.mjs'
 import { postgresWaitlist, memoryWaitlist } from './vps-waitlist.mjs'
 import { isApproved, canUseEa } from './access.mjs'
@@ -462,6 +463,39 @@ export function createPostgresRepo(db = getDatabase()) {
       return typeof data === 'string' ? JSON.parse(data) : data ?? null
     },
 
+    async getLastVerifiedPerformance(firstFill, now) {
+      // Search the same ledger only. Use the source/time index on both sides.
+      // A new report can precede the matching heartbeat after a position closes.
+      const [row] = await sql`
+        SELECT (p.payload_json - 'curve_ref') ||
+          CASE WHEN p.payload_json ? 'curve_ref' THEN
+            jsonb_build_object('booked_cents', c.payload_json->'booked_cents')
+            ELSE '{}'::jsonb END AS basis, witness.payload_json AS heartbeat
+        FROM telemetry_snapshots p
+        JOIN LATERAL (
+          SELECT m.payload_json FROM telemetry_snapshots m
+          WHERE m.source = 'master_live'
+            AND m.updated_at > p.updated_at - interval '120 seconds'
+            AND m.updated_at < p.updated_at + interval '120 seconds'
+            AND m.updated_at <= ${new Date(now).toISOString()}
+            AND m.payload_json @> '{"account_type":"cent","currency":"USC","copier_mode":"LIVE","performance_basis_ready":true,"entry_guard_ready":true}'::jsonb
+            AND m.balance_usd * 100 = (p.payload_json->>'balance_cents')::numeric
+            AND m.open_positions_count = (p.payload_json->>'open_count')::integer
+            AND (m.open_positions_count > 0 OR m.equity_usd * 100 = (p.payload_json->>'equity_cents')::numeric)
+          ORDER BY m.updated_at DESC LIMIT 1
+        ) witness ON true
+        LEFT JOIN telemetry_snapshots c ON c.id = (p.payload_json->>'curve_ref')::bigint
+          AND c.source = 'master_pnl_curve'
+          AND c.payload_json->'first_fill_ms' = p.payload_json->'first_fill_ms'
+        WHERE p.source = 'master_performance' AND p.updated_at <= ${new Date(now).toISOString()}
+          AND p.payload_json->>'first_fill_ms' = ${String(firstFill)}
+          AND (NOT (p.payload_json ? 'curve_ref') OR c.id IS NOT NULL)
+        ORDER BY p.updated_at DESC LIMIT 1
+      `
+      const parse = v => typeof v === 'string' ? JSON.parse(v) : v
+      return row ? archivedPerformance(parse(row.heartbeat), parse(row.basis), now) : null
+    },
+
     async saveTelemetry(tel, nowIso) {
       await sql`
         INSERT INTO telemetry_snapshots (source, payload_json, equity_usd, balance_usd, daily_pnl_pct, open_positions_count, updated_at, created_at)
@@ -560,6 +594,7 @@ export function createMemoryRepo() {
   const fills = new Map()
   const claimed = new Set()
   let performanceBasis = null
+  const reports = []
   const telemetry = []
   const rates = new Map()
 
@@ -869,9 +904,22 @@ export function createMemoryRepo() {
         .map(s => ({ ...s, master_filled: fills.has(s.seq_id) }))
     },
     async savePerformanceBasis(b) {
-      if (!performanceBasis || b.checked_ms > performanceBasis.checked_ms) performanceBasis = { ...b }
+      if (!performanceBasis || b.checked_ms > performanceBasis.checked_ms) {
+        performanceBasis = { ...b }
+        reports.unshift(performanceBasis)
+      }
     },
     async getPerformanceBasis() { return performanceBasis },
+    async getLastVerifiedPerformance(firstFill, now) {
+      for (const report of reports) {
+        if (report.first_fill_ms !== firstFill) continue
+        for (const item of telemetry) {
+          const verified = archivedPerformance(item.payload_json, report, now)
+          if (verified) return verified
+        }
+      }
+      return null
+    },
     async saveTelemetry(tel, nowIso) {
       telemetry.push({ id: seqTel++, payload_json: tel, equity_usd: tel.equity_usd, daily_pnl_pct: tel.daily_pnl_pct, updated_at: tel.updated_utc, created_at: nowIso })
     },

@@ -1,4 +1,5 @@
 export default {
+  "P&L last verified": "Накопленный результат подтверждён",
   "Race for first place": "Борьба за первое место",
   "Lead": "Отрыв",
   "{first} leads {second}": "{first} опережает {second}",

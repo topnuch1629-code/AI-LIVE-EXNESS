@@ -1,4 +1,5 @@
 export default {
+  "P&L last verified": "累计盈亏最后确认时间",
   "Race for first place": "榜首之争",
   "Lead": "领先金额",
   "{first} leads {second}": "{first} 领先 {second}",

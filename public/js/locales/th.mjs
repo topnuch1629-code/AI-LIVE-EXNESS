@@ -1,4 +1,5 @@
 export default {
+  "P&L last verified": "ยอดสะสมยืนยันล่าสุด",
   "Race for first place": "ศึกชิงอันดับ 1",
   "Lead": "นำอยู่",
   "{first} leads {second}": "{first} นำ {second}",

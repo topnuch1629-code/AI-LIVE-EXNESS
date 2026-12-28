@@ -1,4 +1,5 @@
 export default {
+  "P&L last verified": "Lãi lỗ lũy kế xác nhận lần cuối",
   "Race for first place": "Cuộc đua giành hạng nhất",
   "Lead": "Cách biệt",
   "{first} leads {second}": "{first} dẫn trước {second}",
