@@ -1,6 +1,6 @@
 import { cash, escapeHtml, teams } from './core.mjs'
 import { columns, hour, slot } from './race-data.mjs?v=2.21.0'
-import { currentLang, t } from './language.mjs?v=2.21.0'
+import { currentLang, t } from './language.mjs?v=2.22.0'
 
 const base = 1000000 // $10,000 in cents
 const money = cents => cash(cents / 100, false)

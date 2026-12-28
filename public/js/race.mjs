@@ -1,6 +1,6 @@
 import { cash } from './core.mjs'
 import { columns, historyWindow, sample } from './race-data.mjs?v=2.21.0'
-import { t } from './language.mjs?v=2.21.0'
+import { t } from './language.mjs?v=2.22.0'
 
 const clock = ms => new Date(ms).toISOString().slice(11, 16)
 

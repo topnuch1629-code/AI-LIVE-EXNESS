@@ -16,12 +16,21 @@ export async function handleTelemetry(req, { repo = getRepo(), env, now = Date.n
       Promise.resolve().then(() => repo.getPerformanceBasis?.()).catch(() => null),
     ])
     const age = now - Date.parse(latest?.updated_utc)
+    const performance = performanceFor(latest, basis, now)
+    let previous = null
+    if (!performance && Number.isSafeInteger(basis?.first_fill_ms) &&
+        latest?.account_type === 'cent' && latest.currency === 'USC' && latest.copier_mode === 'LIVE') {
+      try {
+        previous = await repo.getLastVerifiedPerformance?.(basis.first_fill_ms, now)
+      } catch { /* Independent history must not block account telemetry. */ }
+    }
     return Response.json(
       {
         ok: true,
         online: age >= -30_000 && age < 180_000,
         telemetry: latest && { ...latest, performance_basis_ready: undefined },
-        performance: performanceFor(latest, basis, now),
+        performance,
+        ...(previous ? { last_verified_performance: previous } : {}),
         history,
         stats,
       },

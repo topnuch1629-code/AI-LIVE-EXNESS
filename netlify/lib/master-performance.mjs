@@ -46,3 +46,12 @@ export function performanceFor(m, b, now) {
     ...(withCurve ? { booked_cents: b.booked_cents } : {}),
   }
 }
+
+// Display only. Validate the two clocks as of the original observation,
+// never extend the trading heartbeat or the live performance window.
+export function archivedPerformance(m, b, now) {
+  const at = Math.max(Date.parse(m?.updated_utc), b?.checked_ms)
+  if (!Number.isSafeInteger(at) || at > now) return null
+  const verified = performanceFor(m, b, at)
+  return verified && { ...verified, equity_usd: b.equity_cents / 100 }
+}

@@ -18,6 +18,12 @@ The Windows reader, sender, account details, real data, executable packages and 
 4. GET /api/copier/master-telemetry returns an independent performance object only for fresh, compatible LIVE USC telemetry with matching balance and position count. Open equity can tick between reports. Flat accounts must match equity as well. The result has source mt5_history, history_complete, cash_flows_reconciled, first_fill_utc, checked_utc and cumulative_pnl_usd. Timestamps use canonical ISO UTC. The main card shows the check time for its total. The daily number is never included a second time.
 5. Both clocks expire independently after 120 seconds. Pending history must preserve fresh daily figures. A performance-only report can never make an offline Master appear live.
 
+## Last verified display
+
+When the live report expires or the next heartbeat has not matched it yet, the public endpoint keeps `performance` null and can return a separate `last_verified_performance`. This comes from stored, signed reports for the same first fill with a matching real USC heartbeat less than 120 seconds apart. The server rechecks their original timestamps, account eligibility, balance, position count, reconciled amounts and any curve reference. The field includes the report equity in USD for the offline illustration. The historical read uses the existing source and timestamp index and has no write path.
+
+The homepage, calculator and chart show the original verification time until a fresh pair arrives. A page already open can retain the last complete result in memory across transient errors. It never promotes it to live status. When account telemetry is stale too, hide current-day P&L, open positions and teams. A new page with no verified record must wait. No browser storage, new timer or polling endpoint is required. If this notice persists, check the history reporter independently of account telemetry. Roll back the web release if needed, keeping the ledger unchanged.
+
 ## Cumulative chart
 
 The v2 request to the same endpoint sets X-Master-Performance-Version to 2. Its signature covers the UTF-8 prefix `arena-master-performance-v2\n` and the exact raw body, up to 8192 bytes. This version adds one required field, `booked_cents`, to the six existing integers. It is an array of signed cumulative realized net results in USD cents. No identifiers, symbols, position details, deal timestamps or funding records are included. A v1 request continues to supply the main card and daily totals while the cumulative chart waits for verified checkpoints.

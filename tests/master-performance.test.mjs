@@ -204,3 +204,88 @@ test('Zero or negative net deposits omit only the percentage across both report 
     }
   }
 })
+
+test('New visitors recover the last confirmed amount, rate and curve without reviving stale data', async () => {
+  const { createMasterDisplay } = await import('../public/js/master-results.mjs')
+  const { masterCurve } = await import('../public/js/master-curve.mjs')
+  const repo = createMemoryRepo()
+  await pushCurve(repo,curveReport)
+  await send(repo,account)
+  const current = await get(repo)
+  assert.equal(current.last_verified_performance, undefined)
+  const later = now + 86400000
+  const expired = await get(repo,later)
+  assert.equal(expired.performance, null)
+  assert.equal(expired.online, false)
+  assert.equal(liveResult(expired,later), null)
+  const display = createMasterDisplay()
+  const { live, result, delayed, performance } = display(expired,later)
+  assert.equal(live,null)
+  assert.ok(delayed)
+  assert.equal(result.equity,118.01)
+  assert.equal(result.pct,undefined)
+  assert.equal(result.positions,null)
+  assert.equal(result.cumulative.checked,curveReport.checked_ms)
+  assert.equal(result.cumulative.amount,18.01)
+  assert.equal(result.cumulative.pct,18.01)
+  assert.equal(masterCurve(performance,result).latest.value,18.01)
+  assert.equal(capitalSimulations(result,[1000]).tiers[0].cumulative.amount,18010)
+  assert.doesNotMatch(JSON.stringify(expired),/curve_ref|balance_cents|equity_cents|net_pnl_cents|performance_basis_ready/)
+  assert.equal((await repo.getLatestTelemetry()).updated_utc,account.updated_utc)
+})
+
+test('A lagging history keeps the daily result current. Offline, recovery and reordered responses are independent', async () => {
+  const { createMasterDisplay } = await import('../public/js/master-results.mjs')
+  const repo=createMemoryRepo()
+  const older = { ...curveReport,checked_ms:now-360000, first_fill_ms:curveReport.first_fill_ms }
+  // An earlier receipt was already eligible when it was posted.
+  await repo.saveTelemetry({ ...account, account_type:'cent', entry_guard_ready:true, performance_basis_ready:true,
+    updated_utc:new Date(older.checked_ms).toISOString() },new Date(older.checked_ms).toISOString())
+  await repo.savePerformanceBasis(older,new Date(older.checked_ms).toISOString())
+  await send(repo,{...account,equity_usd:121,balance_usd:121,open_positions_count:0})
+  const cold = await get(repo)
+  assert.equal(cold.performance,null)
+  const display = createMasterDisplay()
+  const delayed=display(cold,now)
+  assert.equal(delayed.result.amount,-0.83)
+  assert.equal(delayed.result.equity,121)
+  assert.equal(delayed.result.cumulative.amount,18.01)
+  assert.equal(delayed.live.cumulative,null)
+  assert.ok(delayed.delayed)
+  const outage=display(null,now)
+  assert.equal(outage.live,null)
+  assert.equal(outage.result.cumulative.amount,18.01)
+  const recovered = {...report,first_fill_ms:older.first_fill_ms,open_count:0,equity_cents:12100,balance_cents:12100,net_pnl_cents:-321}
+  await push(repo,recovered)
+  const data=await get(repo)
+  const ready=display(data,now)
+  assert.equal(ready.delayed,false)
+  assert.equal(ready.result.cumulative.amount,-3.21)
+  assert.equal(display(cold,now).result.cumulative.amount,-3.21)
+  const stale = display(data,now+130000)
+  assert.equal(stale.live,null)
+  assert.equal(stale.delayed,true)
+  assert.equal(stale.result.cumulative.amount,-3.21)
+  const dry={...cold,telemetry:{...cold.telemetry,copier_mode:'DRY_RUN'}}
+  assert.equal(display(dry,now).result,null)
+  assert.equal(display(null,now).result,null)
+})
+
+test('Historical display needs an actual matching heartbeat and validated report, including for a zero result',async()=>{
+  const { createMasterDisplay }=await import('../public/js/master-results.mjs')
+  const repo=createMemoryRepo()
+  await push(repo,{...report,net_pnl_cents:0})
+  await send(repo,{...account,balance_usd:1000})
+  const mismatch=await get(repo,now+900000)
+  assert.equal(mismatch.last_verified_performance,undefined)
+  await send(repo,{...account,updated_utc:new Date(now).toISOString()})
+  const view=await get(repo,now+900000)
+  const record=view.last_verified_performance
+  assert.equal(createMasterDisplay()(view,now+900000).result.cumulative.amount,0)
+  for (const change of [{checked_utc:new Date(now+900001).toISOString()}, {source:'untrusted'},
+    {cash_flows_reconciled:false},{equity_usd:0},{cumulative_pnl_usd:null}]){
+    assert.equal(createMasterDisplay()({...view,last_verified_performance:{...record,...change}},now+900000).result,null)
+  }
+  repo.getLastVerifiedPerformance=async()=>{throw Error('archive unavailable')}
+  assert.equal((await get(repo,now+900000)).last_verified_performance,undefined)
+})

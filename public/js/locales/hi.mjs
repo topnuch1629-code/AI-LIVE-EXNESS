@@ -1,4 +1,5 @@
 export default {
+  "P&L last verified": "संचयी लाभ-हानि की पिछली पुष्टि",
   "Race for first place": "पहले स्थान की दौड़",
   "Lead": "बढ़त",
   "{first} leads {second}": "{first} आगे, {second} दूसरे स्थान पर",

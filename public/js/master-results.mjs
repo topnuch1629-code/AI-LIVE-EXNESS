@@ -113,3 +113,35 @@ export function capitalSimulations(result, scales = [10, 100, 1000]) {
     tiers,
   }
 }
+
+// Display-only archive. Keep the two values and the curve together and in
+// memory only. A newly opened tab gets its verified fallback from the server.
+export function createMasterDisplay() {
+  let saved
+  return (payload, now = Date.now()) => {
+    const live = liveResult(payload, now)
+    const m = payload?.telemetry
+    if (m && (m.account_type !== 'cent' || m.copier_mode !== 'LIVE' || m.currency !== 'USC')) {
+      saved = null
+      return { live, result:live, performance:null, delayed:false }
+    }
+    const fresh = live?.cumulative
+    const report = fresh ? payload.performance : payload?.last_verified_performance
+    const checked = utcMillis(report?.checked_utc)
+    const cumulative = fresh || (payload?.ok === true && m && checked <= now
+      ? inception(report, checked, checked) : null)
+    const equity = fresh ? live.equity : report?.equity_usd
+    if (cumulative && Number.isFinite(equity) && equity > 0 &&
+        (!saved || cumulative.checked >= saved.cumulative.checked)) {
+      saved = { cumulative, performance:report, equity }
+    }
+    if (!saved || saved.cumulative.checked > now) {
+      return { live, result:live, performance:null, delayed:false }
+    }
+    const delayed = !fresh || fresh.checked !== saved.cumulative.checked
+    // When telemetry also stops, omit daily figures, positions and selected
+    // teams. Only historical P&L and the corresponding equity may be shown.
+    const result = { ...(live || { equity:saved.equity, positions:null, pair:[] }), cumulative:saved.cumulative }
+    return { live, result, performance:saved.performance, delayed }
+  }
+}

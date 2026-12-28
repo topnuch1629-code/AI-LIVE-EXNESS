@@ -1,4 +1,5 @@
 export default {
+  "P&L last verified": "누적 손익 최종 확인",
   "Race for first place": "1위 경쟁",
   "Lead": "격차",
   "{first} leads {second}": "{first}, {second}에 앞서",

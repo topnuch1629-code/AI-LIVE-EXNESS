@@ -1,20 +1,20 @@
 import { readCapitalPair, selectScale } from './capital-pair.mjs?v=2.17.1'
 import { destination } from './destination.mjs'
 import { lastObserved, missingTotals } from './race-data.mjs?v=2.21.0'
-import { watchTapes, renderRace, tapeText } from './race.mjs?v=2.21.0'
+import { watchTapes, renderRace, tapeText } from './race.mjs?v=2.22.0'
 import { validEquity, withLatest } from './equity-history.mjs?v=2.21.0'
-import { renderEquity } from './equity-plot.mjs?v=2.21.0'
+import { renderEquity } from './equity-plot.mjs?v=2.22.0'
 import { readyScores, yesterdayRanks } from './standings.mjs'
 import { installLivePlayer } from './live-player.mjs?v=2.14.0'
 import { installHighlights } from './highlights.mjs?v=2.19.1'
 import { masterCurve } from './master-curve.mjs?v=2.12.0'
-import { renderCurve, sparkline } from './master-chart.mjs?v=2.21.0'
+import { renderCurve, sparkline } from './master-chart.mjs?v=2.22.0'
 import { landingSource } from './campaigns.mjs?v=2.9.0'
 import { cash, escapeHtml, teams } from './core.mjs'
-import { currentLang, startLanguage, t } from './language.mjs?v=2.21.0'
-import { renderJourney, renderConnection, accountCard, friendlyError } from './portal.mjs?v=2.21.0'
-import { createTrial } from './trial.mjs?v=2.21.0'
-import { liveResult, freshnessMs, capitalSimulations } from './master-results.mjs?v=2.12.0'
+import { currentLang, startLanguage, t } from './language.mjs?v=2.22.0'
+import { renderJourney, renderConnection, accountCard, friendlyError } from './portal.mjs?v=2.22.0'
+import { createTrial } from './trial.mjs?v=2.22.0'
+import { liveResult, createMasterDisplay, freshnessMs, capitalSimulations } from './master-results.mjs?v=2.22.0'
 
 const $ = (s) => document.querySelector(s)
 const $$ = (s) => document.querySelectorAll(s)
@@ -28,6 +28,7 @@ $('#hosts').innerHTML = Object.keys(teams)
 
 let scores = null
 let telData = null
+const masterDisplay = createMasterDisplay()
 let meState = null
 let entryMode = 'sign_in'
 const entryUrl = new URL(location.href)
@@ -199,6 +200,13 @@ function cumulativePercent(cumulative) {
   </div>`
 }
 
+function lastVerified(cumulative) {
+  const day = new Intl.DateTimeFormat(currentLang(), {
+    day:'numeric', month:'short', year:'numeric', timeZone:'UTC', calendar:'gregory',
+  }).format(cumulative.checked)
+  return t('P&L last verified') + ' · ' + day + ' ' + new Date(cumulative.checked).toISOString().slice(11, 16) + ' UTC'
+}
+
 function pnlSince(cumulative) {
   if (!cumulative) return ''
   const date = new Intl.DateTimeFormat(currentLang(), {
@@ -210,7 +218,7 @@ function pnlSince(cumulative) {
 
 function pnlBlock({ cumulative, amount, pct }, simulated = false, inCard = false) {
   const label = simulated ? t('Simulated cumulative P&L') : t('Cumulative P&L')
-  const percent = (pct > 0 ? '+' : '') + pct.toFixed(2) + '%'
+  const percent = Number.isFinite(pct) ? (pct > 0 ? '+' : '') + pct.toFixed(2) + '%' : ''
   const daily = amount === null ? percent : cash(amount) + ' · ' + percent
   let total = `<div class="pnlPending">${escapeHtml(t('Awaiting verified history'))}</div>`
   const since = inCard ? '' : pnlSince(cumulative)
@@ -219,14 +227,16 @@ function pnlBlock({ cumulative, amount, pct }, simulated = false, inCard = false
   }
   const headline = `<small class="pnlTitle">${escapeHtml(label)}</small>${total}`
   const top = inCard ? `<div class="simHeadline"><div>${headline}</div>${cumulativePercent(cumulative)}</div>` : headline
+  if (!percent) return top + since
   return `${top}${since}
     <div class="dailyLine"><small>${escapeHtml(t('Today’s P&L'))}</small>
     <strong class="dailyValue${pnlClass(amount ?? pct)}">${escapeHtml(daily)}</strong></div>`
 }
 
 function renderMaster() {
-  const result = liveResult(telData)
-  renderCapitalSimulator(result)
+  const view = masterDisplay(telData)
+  const { live, result, performance, delayed } = view
+  renderCapitalSimulator(view)
   const stats = telData?.stats
   const hasEvent = Number.isFinite(Date.parse(stats?.last_signal_utc))
   $('#relayNote').textContent = !stats ? t('Relay data unavailable')
@@ -234,7 +244,7 @@ function renderMaster() {
       : t('No trade events received. Master status is separate.')
   $('#statMembers').textContent = String(stats?.active_members ?? '—')
   $('#statSignals').textContent = String(stats?.total_signals ?? '—')
-  const availability = !result || !stats ? t('Signal availability unknown.')
+  const availability = !live || !stats ? t('Signal availability unknown.')
     : !hasEvent ? t('No signals for members have arrived yet. Wait before depositing to copy trades.')
       : t('Trade events received. Confirm execution in your MT5 terminal.')
   for (const node of $$('#eaStatusNote,#handoffStatus')) node.textContent = availability
@@ -245,7 +255,10 @@ function renderMaster() {
   clearTimeout(masterExpiry)
   $('#masterFigures').hidden = $('#centLabel').hidden = !result
   $('#masterWait').hidden = !!result
-  $('#masterStatus').classList.toggle('current', !!result)
+  $('#masterStatus').classList.toggle('current', !!live && !delayed)
+  $('#masterProof .accountLine').hidden = !live
+  $('#masterVerified').hidden = !delayed
+  $('#masterVerified').textContent = delayed ? lastVerified(result.cumulative) : ''
   if (!result) {
     const m = telData?.telemetry
     const last = Date.parse(m?.updated_utc)
@@ -255,19 +268,19 @@ function renderMaster() {
     return
   }
   const { stamp, cumulative, equity, positions, pair } = result
-  masterExpiry = setTimeout(() => {
+  if (live) masterExpiry = setTimeout(() => {
     renderMaster()
     if (activeFeed === 'master') renderFeed()
-  }, Math.max(1, Math.min(stamp, cumulative?.checked ?? stamp) + freshnessMs - Date.now() + 1))
+  }, Math.max(1, Math.min(stamp, live.cumulative?.checked ?? stamp) + freshnessMs - Date.now() + 1))
   // The performance reader and the ordinary account updates tick independently.
-  lastMasterTime = cumulative?.checked ?? stamp
-  $('#masterStatus').textContent = feedTime(lastMasterTime, true)
+  lastMasterTime = live?.cumulative?.checked ?? stamp ?? cumulative.checked
+  $('#masterStatus').textContent = live ? feedTime(lastMasterTime, true) : t('Feed paused')
   $('#masterPnl').innerHTML = pnlBlock(result)
   $('#masterPercent').innerHTML = cumulativePercent(cumulative)
-  $('#realEquity').textContent = cash(equity, false)
+  $('#realEquity').textContent = live ? cash(equity, false) : ''
   $('#realOpen').textContent = String(positions ?? '—')
   $('#masterTop2').innerHTML = pair.length ? pair.map(id => `<span>${mark(id)}${id}</span>`).join('') : '—'
-  $('#spark').innerHTML = sparkline(masterCurve(telData.performance, result))
+  $('#spark').innerHTML = sparkline(masterCurve(performance, delayed ? { cumulative } : result))
 }
 
 let savedScales
@@ -278,17 +291,19 @@ for (const button of scales) {
   button.onclick = () => {
     capitalPair = selectScale(capitalPair, Number(button.dataset.capital))
     try { sessionStorage.setItem('arena.scalePair', JSON.stringify(capitalPair)) } catch { /* Current page only. */ }
-    renderCapitalSimulator(liveResult(telData))
+    renderCapitalSimulator(masterDisplay(telData))
   }
 }
 
-function renderCapitalSimulator(result) {
+function renderCapitalSimulator({ live, result, delayed }) {
   const section = $('#capitalSimulator')
   const grid = $('#simCards')
   const context = $('#simContext')
   if (!section || !grid || !context) return
   const sim = capitalSimulations(result, [...capitalPair].sort((a, b) => a - b))
   section.hidden = !sim
+  $('#simVerified').hidden = !delayed
+  $('#simVerified').textContent = delayed ? lastVerified(result.cumulative) : ''
   if (!sim) {
     $('#simBaselineEquity').textContent = ''
     grid.replaceChildren()
@@ -317,6 +332,10 @@ function renderCapitalSimulator(result) {
       ${pnlBlock({ ...tier, pct: sim.pct }, scaled, true)}
     </article>`
   }).join('')
+  if (!live) {
+    context.innerHTML = pnlSince(result.cumulative)
+    return
+  }
   const pairHtml = sim.pair.length ? sim.pair.map(id => `<span translate="no" class="notranslate">${mark(id)}${escapeHtml(id)}</span>`).join('') : '—'
   context.innerHTML = `${pnlSince(result.cumulative)}
     <span>${escapeHtml(t('Open Trades'))} <strong>${escapeHtml(String(sim.positions ?? '—'))}</strong></span>
@@ -334,9 +353,10 @@ function renderFeed() {
   $('.liveCard').hidden = $('.masterDetails').hidden = !master
   $('.killFeed').hidden = master
   if (master) {
-    const result = liveResult(telData)
-    const curve = masterCurve(telData?.performance, result)
-    $('#chartCaption').textContent = t('Master Live cumulative P&L (Real Cent · USD)')
+    const { result, performance, delayed } = masterDisplay(telData)
+    const curve = masterCurve(performance, delayed ? { cumulative: result.cumulative } : result)
+    $('#chartCaption').textContent = t('Master Live cumulative P&L (Real Cent · USD)') +
+      (delayed ? ' · ' + lastVerified(result.cumulative) : '')
     if (curve) renderCurve($('#equityChart'), curve)
     else $('#equityChart').textContent = result ? t('Awaiting verified history') : t('Waiting for fresh results')
     $('#masterChartNote').textContent = curve

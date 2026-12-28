@@ -1,4 +1,5 @@
 export default {
+  "P&L last verified": "ຢືນຢັນກຳໄລຂາດທຶນສະສົມລ່າສຸດ",
   "Race for first place": "ຊິງອັນດັບ 1",
   "Lead": "ນຳຢູ່",
   "{first} leads {second}": "{first} ນຳ {second}",
